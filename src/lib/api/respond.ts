@@ -1,26 +1,25 @@
 import { ConfigError } from "@/lib/config/env";
 import { CoinGeckoError } from "@/lib/coingecko/client";
+import { UNAVAILABLE_MESSAGE } from "./messages";
 
 export function errorJson(status: number, code: string, message: string, headers?: HeadersInit): Response {
   return Response.json({ error: { code, message } }, { status, headers });
 }
 
-/** Maps known failures to status codes. Messages never contain the API key. */
+/** Maps failures to status codes. Logs the detail (never contains the API key); the client gets a generic message. */
 export function errorResponse(err: unknown): Response {
-  if (err instanceof ConfigError) return errorJson(503, "config_error", err.message);
-  if (err instanceof CoinGeckoError) {
-    switch (err.kind) {
-      case "rate_limit": {
-        const retry = err.retryAfterSeconds;
-        const headers = retry !== undefined ? { "retry-after": String(retry) } : undefined;
-        return errorJson(503, "rate_limited", "Price data is busy. Try again shortly.", headers);
-      }
-      case "timeout":
-        return errorJson(504, "upstream_timeout", err.message);
-      default:
-        return errorJson(502, `upstream_${err.kind}`, err.message);
-    }
+  const { status, code, headers } = classify(err);
+  console.error(`[api] ${code}:`, err instanceof Error ? `${err.name}: ${err.message}` : typeof err);
+  return errorJson(status, code, UNAVAILABLE_MESSAGE, headers);
+}
+
+function classify(err: unknown): { status: number; code: string; headers?: HeadersInit } {
+  if (err instanceof ConfigError) return { status: 503, code: "config_error" };
+  if (!(err instanceof CoinGeckoError)) return { status: 500, code: "internal_error" };
+  if (err.kind === "rate_limit") {
+    const retry = err.retryAfterSeconds;
+    return { status: 503, code: "rate_limited", headers: retry !== undefined ? { "retry-after": String(retry) } : undefined };
   }
-  console.error("Unhandled API error", err instanceof Error ? err.name : typeof err);
-  return errorJson(500, "internal_error", "Something went wrong.");
+  if (err.kind === "timeout") return { status: 504, code: "upstream_timeout" };
+  return { status: 502, code: `upstream_${err.kind}` };
 }

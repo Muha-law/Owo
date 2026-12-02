@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Hold dollars, US stocks, ETFs and gold. Self-custodial, on Solana.",
 };
 
-export const viewport: Viewport = { themeColor: "#F5F6F2" };
+export const viewport: Viewport = { themeColor: "#F5F6F2", viewportFit: "cover" }; // cover: lets the tab bar use safe-area insets
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

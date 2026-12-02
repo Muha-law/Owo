@@ -25,6 +25,7 @@ The app starts without a key. Routes that need CoinGecko return `503 config_erro
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Generates Next route types, then runs `tsc --noEmit` |
 | `npm test` | Vitest. Network is mocked, so no key is needed |
+| `npx tsx scripts/screenshot.ts [baseUrl] [outDir]` | Screenshots /explore at 390px and 1440px with the installed Chrome (server must be running) |
 | `npx tsx scripts/verify-registry.ts` | Checks every launch asset's CoinGecko ID, Solana mint and live USD/NGN price |
 
 ## API
@@ -36,7 +37,7 @@ The app starts without a key. Routes that need CoinGecko return `503 config_erro
 | `GET /api/assets/:id` | One asset with its quote and market stats |
 | `GET /api/assets/:id/chart?range=1D\|1W\|1M\|1Y\|All` | `{ id, range, days, prices: [timestampMs, priceUsd][] }` |
 
-Errors look like `{ error: { code, message } }`. 400 means bad input, 404 an unknown asset, 503 a missing
+Errors look like `{ error: { code, message } }`. The message is always the generic user-facing text; the detail is only in the server log (`[api] ...`). 400 means bad input, 404 an unknown asset, 503 a missing
 key or a CoinGecko rate limit (with `retry-after`), 502 any other CoinGecko failure, and 504 a timeout.
 Data is never mocked or filled in. A missing price is `null`.
 

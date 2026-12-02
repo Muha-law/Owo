@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { UNAVAILABLE_MESSAGE } from "@/lib/api/messages";
 import type { AssetWithQuote } from "@/lib/assets/quotes";
 import type { AssetKind } from "@/lib/assets/registry";
+import { pollWhileVisible } from "@/lib/poll";
 import { AssetRow, AssetRowSkeleton } from "./AssetRow";
 import { MarketBanner } from "./MarketBanner";
 
@@ -13,43 +15,54 @@ const CHIPS: { label: string; kind: AssetKind | null }[] = [
   { label: "Gold", kind: "commodity" },
 ];
 
-type Load = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; assets: AssetWithQuote[] };
+const REFRESH_MS = 30_000;
 
-async function fetchAssets(): Promise<Load> {
+/** Returns null on any failure; the reason is logged on the server, never shown here. */
+async function fetchAssets(): Promise<AssetWithQuote[] | null> {
   try {
     const res = await fetch("/api/assets");
-    const body = await res.json();
-    if (!res.ok) return { status: "error", message: body?.error?.message ?? "Could not load prices." };
-    return { status: "ready", assets: body.assets };
+    if (!res.ok) return null;
+    return (await res.json()).assets;
   } catch {
-    return { status: "error", message: "Could not reach the server. Check your connection." };
+    return null;
   }
 }
 
 export function ExploreView() {
-  const [load, setLoad] = useState<Load>({ status: "loading" });
+  // Old prices stay on screen while a refresh is in flight, so there is no flicker.
+  const [assets, setAssets] = useState<AssetWithQuote[] | null>(null);
+  const [lastFetchFailed, setLastFetchFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [kind, setKind] = useState<AssetKind | null>(null);
   const [search, setSearch] = useState("");
 
   useEffect(() => {
     let cancelled = false;
-    fetchAssets().then((result) => !cancelled && setLoad(result));
+    const refresh = async () => {
+      const result = await fetchAssets();
+      if (cancelled) return;
+      if (result) setAssets(result);
+      setLastFetchFailed(!result);
+    };
+    const stop = pollWhileVisible(() => void refresh(), REFRESH_MS);
     return () => {
       cancelled = true;
+      stop();
     };
   }, [attempt]);
 
+  const status = assets ? "ready" : lastFetchFailed ? "error" : "loading";
+
   const visible = useMemo(() => {
-    if (load.status !== "ready") return [];
+    if (!assets) return [];
     const q = search.trim().toLowerCase();
-    return load.assets.filter(
+    return assets.filter(
       (a) => (!kind || a.kind === kind) && (!q || a.name.toLowerCase().includes(q) || a.ticker.toLowerCase().includes(q)),
     );
-  }, [load, kind, search]);
+  }, [assets, kind, search]);
 
   const retry = () => {
-    setLoad({ status: "loading" });
+    setLastFetchFailed(false);
     setAttempt((n) => n + 1);
   };
 
@@ -82,8 +95,14 @@ export function ExploreView() {
 
       <MarketBanner />
 
-      <section aria-label="Assets" aria-busy={load.status === "loading"} className="rounded-card border border-line bg-surface">
-        {load.status === "loading" && (
+      {status === "ready" && lastFetchFailed && (
+        <p role="status" className="text-sm text-muted">
+          Prices may be delayed. We&apos;ll keep trying.
+        </p>
+      )}
+
+      <section aria-label="Assets" aria-busy={status === "loading"} className="rounded-card border border-line bg-surface">
+        {status === "loading" && (
           <ul className="divide-y divide-line">
             {Array.from({ length: 6 }, (_, i) => (
               <AssetRowSkeleton key={i} />
@@ -91,17 +110,16 @@ export function ExploreView() {
           </ul>
         )}
 
-        {load.status === "error" && (
+        {status === "error" && (
           <div role="alert" className="space-y-3 px-4 py-8 text-center">
-            <p className="font-semibold">Prices are unavailable right now.</p>
-            <p className="text-sm text-muted">{load.message}</p>
+            <p className="font-semibold">{UNAVAILABLE_MESSAGE}</p>
             <button type="button" onClick={retry} className="min-h-11 rounded-button bg-ink px-5 font-semibold text-surface">
-              Try again
+              Retry
             </button>
           </div>
         )}
 
-        {load.status === "ready" && visible.length === 0 && (
+        {status === "ready" && visible.length === 0 && (
           <div className="space-y-3 px-4 py-8 text-center">
             <p className="font-semibold">No matches{search.trim() ? ` for “${search.trim()}”` : ""}.</p>
             <button
@@ -117,7 +135,7 @@ export function ExploreView() {
           </div>
         )}
 
-        {load.status === "ready" && visible.length > 0 && (
+        {status === "ready" && visible.length > 0 && (
           <ul className="divide-y divide-line">
             {visible.map((a) => (
               <AssetRow key={a.id} asset={a} />
