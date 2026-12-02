@@ -1,0 +1,40 @@
+{
+  "id": "apple-xstock",
+  "symbol": "aaplx",
+  "name": "Apple xStock",
+  "web_slug": "apple-xstock",
+  "asset_platform_id": "arbitrum-one",
+  "platforms": {
+    "arbitrum-one": "0x9d275685dc284c8eb1c79f6aba7a63dc75ec890a",
+    "the-open-network": "EQDsjAwfKo-6FVZv2EYt-1CaZTY_ZL-pfkSId6jeQchNwmdo",
+    "ethereum": "0x9d275685dc284c8eb1c79f6aba7a63dc75ec890a",
+    "mantle": "0x9d275685dc284c8eb1c79f6aba7a63dc75ec890a",
+    "binance-smart-chain": "0x9d275685dc284c8eb1c79f6aba7a63dc75ec890a",
+    "solana": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp"
+  },
+  "detail_platforms": {
+    "solana": {
+      "decimal_place": 8,
+      "contract_address": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
+      "geckoterminal_url": "https://www.geckoterminal.com/solana/tokens/XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp"
+    }
+  },
+  "categories": [
+    "Tokenized Assets",
+    "BNB Chain Ecosystem",
+    "Solana Ecosystem",
+    "Arbitrum Ecosystem",
+    "Tokenized Stocks",
+    "Ethereum Ecosystem",
+    "Real World Assets (RWA)",
+    "Mantle Ecosystem",
+    "TON Ecosystem",
+    "BackedFi xStocks Ecosystem"
+  ],
+  "image": {
+    "thumb": "https://coin-images.coingecko.com/coins/images/55586/thumb/Ticker_AAPL__Company_Name_Apple_Inc.__size_200x200_2x.png?1746807196",
+    "small": "https://coin-images.coingecko.com/coins/images/55586/small/Ticker_AAPL__Company_Name_Apple_Inc.__size_200x200_2x.png?1746807196",
+    "large": "https://coin-images.coingecko.com/coins/images/55586/large/Ticker_AAPL__Company_Name_Apple_Inc.__size_200x200_2x.png?1746807196"
+  },
+  "last_updated": "2026-12-02T23:05:58.000Z"
+}

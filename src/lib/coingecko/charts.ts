@@ -1,0 +1,26 @@
+import type { CoinGeckoPlan } from "@/lib/config/env";
+import { coinGeckoConfig } from "@/lib/config/env";
+import { cgGet, type CallOptions } from "./client";
+import { TTL } from "./cache";
+
+import type { MarketChartResponse } from "./types";
+
+export const CHART_RANGES = ["1D", "1W", "1M", "1Y", "All"] as const;
+export type ChartRange = (typeof CHART_RANGES)[number];
+
+/** Demo keys are limited to the past 365 days (real 401, error_code 10012), so "All" is capped there. */
+export function daysForRange(range: ChartRange, plan: CoinGeckoPlan): string {
+  const days: Record<ChartRange, string> = { "1D": "1", "1W": "7", "1M": "30", "1Y": "365", All: "max" };
+  return range === "All" && plan === "demo" ? "365" : days[range];
+}
+
+export async function getPriceChart(id: string, range: ChartRange, opts: CallOptions = {}) {
+  const config = opts.config ?? coinGeckoConfig();
+  const days = daysForRange(range, config.plan);
+  const chart = await cgGet<MarketChartResponse>(
+    `/coins/${encodeURIComponent(id)}/market_chart`,
+    { vs_currency: "usd", days }, // auto granularity: 5-min for 1 day, hourly to 90 days, daily beyond
+    { ...opts, config, ttlMs: TTL.chart },
+  );
+  return { days, prices: chart.prices };
+}
