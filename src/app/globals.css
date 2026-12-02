@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/* Design tokens: each becomes a utility (bg-surface, text-ink, rounded-card...) and a CSS variable (--color-ink...). */
+@theme {
+  --color-bg: #f5f6f2;
+  --color-surface: #ffffff;
+  --color-ink: #101814;
+  --color-muted: #5b655f;
+  --color-line: #e3e6e0;
+  --color-brand: #0b6b45;
+  --color-brand-soft: #e6f2ec;
+  --color-brand-bright: #6fd3a0;
+  --color-warn-bg: #fdf3e3;
+  --color-warn-ink: #6b3a06;
+  --color-down: #b42318;
+
+  --radius-card: 22px;
+  --radius-button: 14px;
+  --radius-chip: 999px;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+}

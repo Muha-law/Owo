@@ -1,0 +1,52 @@
+import { z } from "zod";
+
+const EnvSchema = z.object({
+  // Empty string counts as missing, so `COINGECKO_API_KEY=` in .env.local behaves like no key.
+  COINGECKO_API_KEY: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
+  COINGECKO_PLAN: z.enum(["pro", "demo"]).default("pro"),
+  NEXT_PUBLIC_APP_URL: z.url().default("http://localhost:3000"),
+});
+
+export type Env = z.infer<typeof EnvSchema>;
+type EnvSource = Record<string, string | undefined>;
+export type CoinGeckoPlan = Env["COINGECKO_PLAN"];
+
+export interface CoinGeckoConfig {
+  plan: CoinGeckoPlan;
+  baseUrl: string;
+  headerName: string;
+  apiKey: string;
+}
+
+/** Thrown when server config is missing or invalid. Routes map it to 503. Never carries secret values. */
+export class ConfigError extends Error {
+  readonly name = "ConfigError";
+}
+
+const PLANS: Record<CoinGeckoPlan, { baseUrl: string; headerName: string }> = {
+  pro: { baseUrl: "https://pro-api.coingecko.com/api/v3", headerName: "x-cg-pro-api-key" },
+  demo: { baseUrl: "https://api.coingecko.com/api/v3", headerName: "x-cg-demo-api-key" },
+};
+
+/** Parsed lazily so the app (and /api/health) starts without a key. */
+export function readEnv(source: EnvSource = process.env): Env {
+  const result = EnvSchema.safeParse(source);
+  if (!result.success) {
+    // Only field names, never values.
+    const fields = result.error.issues.map((i) => i.path.join(".")).join(", ");
+    throw new ConfigError(`Invalid environment config: ${fields}`);
+  }
+  return result.data;
+}
+
+export function coinGeckoConfig(source: EnvSource = process.env): CoinGeckoConfig {
+  const env = readEnv(source);
+  if (!env.COINGECKO_API_KEY) {
+    throw new ConfigError("COINGECKO_API_KEY is not set. Add it to .env.local (see .env.example).");
+  }
+  return { plan: env.COINGECKO_PLAN, apiKey: env.COINGECKO_API_KEY, ...PLANS[env.COINGECKO_PLAN] };
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "apple",
+    "symbol": "aapl",
+    "name": "Apple",
+    "asset_type": "stock"
+  },
+  {
+    "id": "gold",
+    "symbol": "xau",
+    "name": "Gold",
+    "asset_type": "commodity"
+  },
+  {
+    "id": "nvidia",
+    "symbol": "nvda",
+    "name": "Nvidia",
+    "asset_type": "stock"
+  },
+  {
+    "id": "spdr-s-p-500-etf-trust",
+    "symbol": "spy",
+    "name": "SPDR S&P 500 ETF Trust",
+    "asset_type": "etf"
+  }
+]

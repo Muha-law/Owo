@@ -1,0 +1,40 @@
+[
+  {
+    "id": "gold",
+    "symbol": "xau",
+    "name": "Gold",
+    "asset_type": "commodity",
+    "image": "https://coin-images.coingecko.com/coins/images/10481/large/logo.png?1774627372",
+    "tokenized_market_data": {
+      "current_price": 3649.36,
+      "market_cap": 5181471485,
+      "total_volume": 226199926,
+      "high_24h": 3666.37,
+      "low_24h": 3567.03,
+      "price_change_24h": 48.75,
+      "price_change_percentage_24h": 1.35387,
+      "market_cap_change_24h": 68382923,
+      "market_cap_change_percentage_24h": 1.33741,
+      "last_updated": "2026-12-02T22:59:00Z"
+    }
+  },
+  {
+    "id": "nvidia",
+    "symbol": "nvda",
+    "name": "Nvidia",
+    "asset_type": "stock",
+    "image": "https://coin-images.coingecko.com/coins/images/102173743/large/nvidia-tokenized-bStocks-nvdab.png?1781196662",
+    "tokenized_market_data": {
+      "current_price": 151.12,
+      "market_cap": 433335784,
+      "total_volume": 125736070,
+      "high_24h": 156.93,
+      "low_24h": 149.53,
+      "price_change_24h": -4.709144929869609,
+      "price_change_percentage_24h": -3.02206,
+      "market_cap_change_24h": -10297272.503213644,
+      "market_cap_change_percentage_24h": -2.32112,
+      "last_updated": "2026-12-02T22:59:00Z"
+    }
+  }
+]
