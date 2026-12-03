@@ -47,13 +47,23 @@ body {
   background: #cde8d9;
 }
 
-/* Welcome's floating cards (Owo App.dc.html); used through motion-safe: only. */
-@keyframes owo-float {
-  0%,
-  100% {
+/* Welcome's moving asset columns and glow (Owo App.dc.html); used through motion-safe: only. */
+@keyframes owo-scroll {
+  from {
     transform: translateY(0);
   }
+  to {
+    transform: translateY(calc(-25% - 4.5px)); /* one of the four copies, plus a quarter of the 18px gap */
+  }
+}
+@keyframes owo-glow {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.7;
+  }
   50% {
-    transform: translateY(-6px);
+    transform: translate(-60px, 80px) scale(1.15);
+    opacity: 1;
   }
 }
