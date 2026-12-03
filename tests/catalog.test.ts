@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { formatTicker, listing, matchRwa, neutralAbout, toDiscoveredAsset } from "@/lib/assets/catalog";
-import { REGISTRY } from "@/lib/assets/registry";
+import { exclusion, formatTicker, listing, matchRwa, neutralAbout, toDiscoveredAsset } from "@/lib/assets/catalog";
+import snapshot from "@/lib/assets/catalog-snapshot.json";
+import { LEVERAGED_NAME, REGISTRY } from "@/lib/assets/registry";
 import type { CoinDetail, CoinMarket } from "@/lib/coingecko/types";
 
 const PITCH =
@@ -54,5 +55,25 @@ describe("catalog", () => {
     expect(listing(other, false, 49_999)).toEqual({ listed: false, reason: "$49k Solana liquidity (under $50k)" });
     expect(listing(other, false, null)).toEqual({ listed: false, reason: "no Solana pools" });
     expect(listing(other, false, undefined)).toEqual({ listed: false, reason: "liquidity lookup failed" });
+  });
+
+  it("never lists leveraged or inverse products, caught by name", () => {
+    for (const name of ["ProShares UltraPro QQQ", "Direxion Daily Semiconductor Bull 3X", "Tesla 2x xStock", "Nasdaq -1x Short", "Bear Market ETF", "MSTR 1.5x"]) {
+      expect(LEVERAGED_NAME.test(name), name).toBe(true);
+    }
+    for (const name of ["S&P 500 xStock", "3M xStock", "Bullish", "Nasdaq 100", "Exxon Mobil xStock", "TQQQ xStock"]) {
+      expect(LEVERAGED_NAME.test(name), name).toBe(false);
+    }
+    expect(exclusion({ id: "some-new-xstock", name: "Some xStock" }, "ProShares UltraPro S&P500")).toBe("excluded: leveraged or inverse product");
+    expect(exclusion({ id: "tqqq-xstock", name: "TQQQ xStock" }, null)).toBe("excluded: leveraged fund");
+    expect(exclusion({ id: "circle-xstock", name: "Circle xStock" }, "Circle Internet Group")).toBeNull();
+  });
+
+  it("ships a usable snapshot: curated first in order, STRC and DFDV last, nothing excluded listed", () => {
+    const listed = snapshot.entries.filter((e) => e.listed).map((e) => e.asset.coingeckoId);
+    expect(listed.slice(0, REGISTRY.length)).toEqual(REGISTRY.map((a) => a.coingeckoId));
+    expect(listed.slice(-2)).toEqual(["strategy-pp-variable-xstock", "dfdv-xstock"]);
+    expect(listed).not.toContain("tqqq-xstock");
+    expect(listed).not.toContain("vida-global-xstock");
   });
 });

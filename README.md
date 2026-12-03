@@ -1,7 +1,8 @@
 # owó
 
-**Own US stocks and dollars from Nigeria, in a wallet nobody can freeze.** Fractions of Apple, Nvidia, ETFs and gold
-from $0.50, priced in naira and dollars, held in your own Solana wallet.
+**Own US stocks and dollars from Nigeria, in a wallet nobody can freeze.** Fractions of 27 tokenized US stocks and
+ETFs (Apple, Nvidia, SpaceX, Anthropic, the S&P 500, gold and more) plus dollars, from $0.50, priced in naira and
+dollars, held in your own Solana wallet.
 
 **Live app:** _[link coming soon]_ · **Demo video:** _[link coming soon]_
 
@@ -21,6 +22,7 @@ Everything is real: mainnet, live CoinGecko data, real swaps and on-chain histor
 |---|---|---|
 | Home | <img src="docs/screenshots/home-390-top.png" width="220"> | <img src="docs/screenshots/home-1440-top.png" width="520"> |
 | Explore | <img src="docs/screenshots/explore-390-top.png" width="220"> | <img src="docs/screenshots/explore-1440-top.png" width="520"> |
+| Search | <img src="docs/screenshots/explore-search-390-top.png" width="220"> | <img src="docs/screenshots/explore-search-1440-top.png" width="520"> |
 | Asset + fair price check | <img src="docs/screenshots/asset-nvidia-390-top.png" width="220"> | <img src="docs/screenshots/asset-nvidia-1440-top.png" width="520"> |
 | Buy confirm | <img src="docs/screenshots/buy-nvidia-confirm-390-top.png" width="220"> | <img src="docs/screenshots/home-buy-confirm-1440-top.png" width="520"> |
 | Buy success | | <img src="docs/screenshots/success-buy.png" width="520"> |
@@ -39,14 +41,33 @@ the browser), with per-endpoint caching in `src/lib/coingecko/client.ts`.
 | Endpoint | What it powers | File |
 |---|---|---|
 | `/simple/price` (`vs_currencies=usd,ngn`) | Live USD **and NGN** prices on Explore, Home and asset pages; SOL price for showing fees in dollars | `src/lib/coingecko/prices.ts` → `src/lib/assets/quotes.ts`, `src/lib/trade/service.ts` |
-| `/coins/markets` | Market cap, 24h volume, 24h high/low on the asset page | `src/lib/coingecko/markets.ts` → `src/lib/assets/detail.ts` |
-| `/coins/{id}` | Description and the Solana mint (checked against our registry) | `src/lib/coingecko/coins.ts` → `src/lib/assets/detail.ts` |
+| **`/coins/markets?category=xstocks-ecosystem`** | **The asset catalogue:** every xStock CoinGecko tracks, with name, ticker, logo and 24h volume (Popular sort) | `src/lib/assets/catalog.ts` |
+| `/coins/list?include_platform=true` | Each xStock's Solana mint, in one call | `src/lib/assets/catalog.ts` |
+| `/rwas/list` | Matches each xStock to its underlying (ticker, stock or ETF, name) | `src/lib/assets/catalog.ts` |
+| `/coins/markets` (by id) | Market cap, 24h volume, 24h high/low on the asset page | `src/lib/coingecko/markets.ts` → `src/lib/assets/detail.ts` |
+| `/coins/{id}` | Categories (pre-IPO products are never listed) and description; the curated mints were checked against it | `src/lib/coingecko/coins.ts` → `src/lib/assets/catalog.ts`, `detail.ts` |
 | `/coins/{id}/market_chart` | Asset price charts (1D to All) and the 7-day portfolio chart on Home | `src/lib/coingecko/charts.ts` → `src/app/api/assets/[id]/chart/route.ts` |
 | **`/rwas/{id}/tickers`** | **Fair price check:** the xStock price compared with the volume-weighted price of the same stock from *other* issuers | `src/lib/coingecko/rwa.ts` → `src/lib/fairprice/service.ts` |
 | `/rwas/issuers/{id}` | Lists xStocks' own tokens so they're left out of the fair price reference | `src/lib/fairprice/service.ts` |
 | `/rwas/markets` | Fallback fair price reference (all-issuer RWA price) when per-issuer tickers are thin | `src/lib/fairprice/service.ts` |
 | `/rwas/issuers/list` | Issuer name and backing shown on the asset page | `src/lib/assets/detail.ts` |
-| **`/onchain/networks/solana/tokens/{mint}/pools`** | **Liquidity on Solana** (Deep / Okay / Thin) from real DEX pools for each token | `src/lib/coingecko/onchain.ts` → `src/lib/assets/detail.ts` |
+| **`/onchain/networks/solana/tokens/{mint}/pools`** | **Liquidity on Solana** (Deep / Okay / Thin) from real DEX pools for each token, and the **listing gate**: under $50k, an asset isn't listed or buyable | `src/lib/coingecko/onchain.ts` → `src/lib/assets/catalog.ts`, `detail.ts` |
+
+### Asset catalogue
+
+The 11 hand-checked assets in `src/lib/assets/registry.ts` are featured first. The rest of CoinGecko's xStocks
+category is added automatically when it passes every rule:
+
+- it has a Solana mint, and its underlying trades on a US exchange (US-listed ADRs count);
+- it has at least **$50k of liquidity** on Solana (top 5 pools); $50k to $100k is labelled **Thin**;
+- it isn't a **leveraged or inverse** product (caught by name: 2x, 3x, -1x, Ultra, Bull, Bear), a **pre-IPO** product
+  (CoinGecko category) or excluded in the override list (TQQQ; Vida Global, whose company details we couldn't verify).
+
+Assets that fail the liquidity or exclusion rules stay known: if you hold one, it still shows on Home and you can sell
+it, but not buy more. At the last snapshot (3 Dec 2026): 132 coins in the category, 106 with a Solana mint, **28
+listed**. The catalogue refreshes hourly in the background; a cold server serves the snapshot committed in
+`src/lib/assets/catalog-snapshot.json` and never waits for CoinGecko. Fair price for added assets compares only
+against **other issuers'** tokens; with none, the card says "No independent price reference for this stock".
 
 ## How we use Solana
 
@@ -112,9 +133,10 @@ Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 | Script | What it does |
 |---|---|
-| `npx tsx scripts/screenshot.ts [baseUrl] [outDir] [--fill=0.5] [--click=Name] [paths...]` | Screenshots at 390px and 1440px with the installed Chrome |
+| `npx tsx scripts/screenshot.ts [baseUrl] [outDir] [--fill=0.5] [--search=text] [--click=Name] [paths...]` | Screenshots at 390px and 1440px with the installed Chrome |
 | `npx tsx scripts/verify-registry.ts` | Checks each asset's CoinGecko ID, Solana mint and live price |
 | `npx tsx scripts/make-icons.ts` | Regenerates the PWA icons from the logo mark |
+| `npx tsx --env-file=.env.local scripts/snapshot-catalog.ts` | Rebuilds the committed catalogue snapshot (run after changing the overrides) |
 
 ## Limitations and what's next
 

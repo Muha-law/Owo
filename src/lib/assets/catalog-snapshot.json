@@ -1,0 +1,2968 @@
+{
+ "generatedAt": "2026-12-03T22:21:58.278Z",
+ "entries": [
+  {
+   "asset": {
+    "id": "apple",
+    "name": "Apple",
+    "ticker": "AAPLx",
+    "kind": "stock",
+    "coingeckoId": "apple-xstock",
+    "solanaMint": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
+    "rwaId": "apple",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Apple makes the iPhone, Mac, iPad and Apple Watch, and runs services such as the App Store, iCloud and Apple Music.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "A"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 644877.5135,
+   "liquidityLabel": "Okay",
+   "volume24hUsd": 8646344,
+   "image": "https://coin-images.coingecko.com/coins/images/55586/large/Ticker_AAPL__Company_Name_Apple_Inc.__size_200x200_2x.png?1746807196"
+  },
+  {
+   "asset": {
+    "id": "nvidia",
+    "name": "Nvidia",
+    "ticker": "NVDAx",
+    "kind": "stock",
+    "coingeckoId": "nvidia-xstock",
+    "solanaMint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+    "rwaId": "nvidia",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Nvidia designs graphics chips and the AI accelerators used in most of the world's data centres, plus the software that runs on them.",
+    "tile": {
+     "bg": "#2B7A3D",
+     "fg": "#FFFFFF",
+     "mark": "N"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 4036141.0517,
+   "liquidityLabel": "Deep",
+   "volume24hUsd": 20734577,
+   "image": "https://coin-images.coingecko.com/coins/images/55633/large/Ticker_NVDA__Company_Name_NVIDIA_Corp__size_200x200_2x.png?1746862704"
+  },
+  {
+   "asset": {
+    "id": "tesla",
+    "name": "Tesla",
+    "ticker": "TSLAx",
+    "kind": "stock",
+    "coingeckoId": "tesla-xstock",
+    "solanaMint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+    "rwaId": "tesla",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tesla makes electric cars, along with batteries and solar products for homes and power grids.",
+    "tile": {
+     "bg": "#CC0000",
+     "fg": "#FFFFFF",
+     "mark": "T"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 2712594.3425000003,
+   "liquidityLabel": "Deep",
+   "volume24hUsd": 10928825,
+   "image": "https://coin-images.coingecko.com/coins/images/55638/large/Ticker_TSLA__Company_Name_Tesla_Inc.__size_200x200_2x.png?1746863299"
+  },
+  {
+   "asset": {
+    "id": "microsoft",
+    "name": "Microsoft",
+    "ticker": "MSFTx",
+    "kind": "stock",
+    "coingeckoId": "microsoft-xstock",
+    "solanaMint": "XspzcW1PRtgf6Wj92HCiZdjzKCyFekVD8P5Ueh3dRMX",
+    "rwaId": "microsoft",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Microsoft makes Windows and Office, runs the Azure cloud and LinkedIn, and owns the Xbox gaming business.",
+    "tile": {
+     "bg": "#0067B8",
+     "fg": "#FFFFFF",
+     "mark": "MS"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 657129.2122000001,
+   "liquidityLabel": "Okay",
+   "volume24hUsd": 674600,
+   "image": "https://coin-images.coingecko.com/coins/images/55630/large/Ticker_MSFT__Company_Name_Microsoft_Inc.__size_200x200_2x.png?1746862508"
+  },
+  {
+   "asset": {
+    "id": "alphabet",
+    "name": "Alphabet",
+    "ticker": "GOOGLx",
+    "kind": "stock",
+    "coingeckoId": "alphabet-xstock",
+    "solanaMint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+    "rwaId": "alphabet-class-a",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Alphabet is Google's parent company: Search, YouTube, Android, Google Cloud and the Waymo self-driving business.",
+    "tile": {
+     "bg": "#1A5FD0",
+     "fg": "#FFFFFF",
+     "mark": "G"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 1746081.5378999999,
+   "liquidityLabel": "Deep",
+   "volume24hUsd": 4994158,
+   "image": "https://coin-images.coingecko.com/coins/images/55610/large/Ticker_GOOG__Company_Name_Alphabet_Inc.__size_200x200_2x.png?1746858803"
+  },
+  {
+   "asset": {
+    "id": "amazon",
+    "name": "Amazon",
+    "ticker": "AMZNx",
+    "kind": "stock",
+    "coingeckoId": "amazon-xstock",
+    "solanaMint": "Xs3eBt7uRfJX8QUs4suhyU8p2M6DoUDrJyWBa8LLZsg",
+    "rwaId": "amazon",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Amazon runs one of the world's largest online stores and Amazon Web Services (AWS), the biggest cloud provider.",
+    "tile": {
+     "bg": "#FF9900",
+     "fg": "#101814",
+     "mark": "a"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 643893.7264,
+   "liquidityLabel": "Okay",
+   "volume24hUsd": 6512391,
+   "image": "https://coin-images.coingecko.com/coins/images/55590/large/Ticker_AMZN__Company_Name_Amazon.com_Inc.__size_200x200_2x.png?1746809003"
+  },
+  {
+   "asset": {
+    "id": "meta",
+    "name": "Meta",
+    "ticker": "METAx",
+    "kind": "stock",
+    "coingeckoId": "meta-xstock",
+    "solanaMint": "Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu",
+    "rwaId": "meta-platforms",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Meta owns Facebook, Instagram, WhatsApp and Messenger, and builds virtual and augmented reality devices.",
+    "tile": {
+     "bg": "#0559D6",
+     "fg": "#FFFFFF",
+     "mark": "M"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 987475.2736,
+   "liquidityLabel": "Okay",
+   "volume24hUsd": 5366199,
+   "image": "https://coin-images.coingecko.com/coins/images/55628/large/Ticker_META__Company_Name_Meta_Platforms_Inc.__size_200x200_2x.png?1746862467"
+  },
+  {
+   "asset": {
+    "id": "sp500",
+    "name": "S&P 500",
+    "ticker": "SPYx",
+    "kind": "etf",
+    "coingeckoId": "sp500-xstock",
+    "solanaMint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+    "rwaId": "spdr-s-p-500-etf-trust",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the SPDR S&P 500 ETF (SPY), a fund holding the 500 largest US listed companies. One share spreads your money across all of them.",
+    "tile": {
+     "bg": "#1E3A8A",
+     "fg": "#FFFFFF",
+     "mark": "S&P"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 3811927.6656,
+   "liquidityLabel": "Deep",
+   "volume24hUsd": 6406235,
+   "image": "https://coin-images.coingecko.com/coins/images/66695/large/Ticker_SPX__Company_Name_SP500__size_200x200_2x.png?1750266819"
+  },
+  {
+   "asset": {
+    "id": "nasdaq100",
+    "name": "Nasdaq 100",
+    "ticker": "QQQx",
+    "kind": "etf",
+    "coingeckoId": "nasdaq-xstock",
+    "solanaMint": "Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ",
+    "rwaId": "invesco-qqq-etf",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the Invesco QQQ ETF, a fund holding the 100 largest non-financial companies on the Nasdaq, led by big tech.",
+    "tile": {
+     "bg": "#00668A",
+     "fg": "#FFFFFF",
+     "mark": "100"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 2629802.2655999996,
+   "liquidityLabel": "Deep",
+   "volume24hUsd": 1663039,
+   "image": "https://coin-images.coingecko.com/coins/images/66696/large/QQQx.png?1750266952"
+  },
+  {
+   "asset": {
+    "id": "gold",
+    "name": "Gold",
+    "ticker": "GLDx",
+    "kind": "commodity",
+    "coingeckoId": "gold-xstock",
+    "solanaMint": "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re",
+    "rwaId": "spdr-gold-shares",
+    "issuerId": "xstocks-ecosystem",
+    "subline": "SPDR Gold ETF · tokenized by xStocks",
+    "about": "Tracks the SPDR Gold Shares ETF (GLD), a fund backed by physical gold bars held in vaults. Its price follows the price of gold.",
+    "tile": {
+     "bg": "#C9A227",
+     "fg": "#101814",
+     "mark": "Au"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 1462690.3695,
+   "liquidityLabel": "Deep",
+   "volume24hUsd": 5431080,
+   "image": "https://coin-images.coingecko.com/coins/images/66699/large/Ticker_GLD__Company_Name_Gold__size_200x200_2x.png?1750267259"
+  },
+  {
+   "asset": {
+    "id": "usdc",
+    "name": "US Dollar",
+    "ticker": "USDC",
+    "kind": "cash",
+    "coingeckoId": "usd-coin",
+    "solanaMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "tile": {
+     "bg": "#E6F2EC",
+     "fg": "#0B6B45",
+     "mark": "$"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": null,
+   "liquidityLabel": null,
+   "volume24hUsd": null,
+   "image": "https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602"
+  },
+  {
+   "asset": {
+    "id": "circle",
+    "name": "Circle",
+    "ticker": "CRCLx",
+    "kind": "stock",
+    "coingeckoId": "circle-xstock",
+    "solanaMint": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
+    "rwaId": "circle-internet-group",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Circle Internet Group (CRCL) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "CRC"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 3456363.6056,
+   "liquidityLabel": "Deep",
+   "volume24hUsd": 15884690,
+   "image": "https://coin-images.coingecko.com/coins/images/66918/large/CRCLx.png?1751052233"
+  },
+  {
+   "asset": {
+    "id": "anthropic",
+    "name": "Anthropic",
+    "ticker": "ANTx",
+    "kind": "stock",
+    "coingeckoId": "anthropic-xstock",
+    "solanaMint": "XsYzw7XHj8K2WHeoeNQVyevMmzjzXfcJ8tQ4FmdN1DL",
+    "rwaId": "anthropic",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Anthropic (ANT) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "ANT"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 203010.8286,
+   "liquidityLabel": "Okay",
+   "volume24hUsd": 13662610,
+   "image": "https://coin-images.coingecko.com/coins/images/102180104/large/ANTx.png?1793861573"
+  },
+  {
+   "asset": {
+    "id": "coinbase",
+    "name": "Coinbase",
+    "ticker": "COINx",
+    "kind": "stock",
+    "coingeckoId": "coinbase-xstock",
+    "solanaMint": "Xs7ZdzSHLU9ftNJsii5fCeJhoRWSC32SQGzGQtePxNu",
+    "rwaId": "coinbase",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Coinbase (COIN) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "COI"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 1176776.1665,
+   "liquidityLabel": "Deep",
+   "volume24hUsd": 12796964,
+   "image": "https://coin-images.coingecko.com/coins/images/55602/large/Ticker_COIN__Company_Name_Coinbase__size_200x200_2x.png?1746858187"
+  },
+  {
+   "asset": {
+    "id": "spacex",
+    "name": "SpaceX",
+    "ticker": "SPCXx",
+    "kind": "stock",
+    "coingeckoId": "spacex-xstocks",
+    "solanaMint": "Xs3oZwbHvqis4NYcf4YKWmEia2eC84wSiVrcYcTqpH8",
+    "rwaId": "spacex",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of SpaceX (SPCX) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "SPC"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 2061649.1118,
+   "liquidityLabel": "Deep",
+   "volume24hUsd": 11981063,
+   "image": "https://coin-images.coingecko.com/coins/images/102173688/large/SPCXx.png?1780961372"
+  },
+  {
+   "asset": {
+    "id": "robinhood",
+    "name": "Robinhood",
+    "ticker": "HOODx",
+    "kind": "stock",
+    "coingeckoId": "robinhood-xstock",
+    "solanaMint": "XsvNBAYkrDRNhA7wPHQfX3ZUXZyZLdnCQDfHZ56bzpg",
+    "rwaId": "robinhood-markets",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Robinhood Markets (HOOD) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "HOO"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 1141003.7584000002,
+   "liquidityLabel": "Deep",
+   "volume24hUsd": 10399175,
+   "image": "https://coin-images.coingecko.com/coins/images/55613/large/Ticker_HOOD__Company_Name_Robinhood__size_200x200_2x.png?1746858880"
+  },
+  {
+   "asset": {
+    "id": "microstrategy",
+    "name": "Strategy",
+    "ticker": "MSTRx",
+    "kind": "stock",
+    "coingeckoId": "microstrategy-xstock",
+    "solanaMint": "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ",
+    "rwaId": "microstrategy",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Strategy (MSTR) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "MST"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 1016847.5934000001,
+   "liquidityLabel": "Deep",
+   "volume24hUsd": 8262385,
+   "image": "https://coin-images.coingecko.com/coins/images/55631/large/Ticker_MSTR__Company_Name_MicroStrategy__size_200x200_2x.png?1746862528"
+  },
+  {
+   "asset": {
+    "id": "berkshire-hathaway",
+    "name": "Berkshire Hathaway",
+    "ticker": "BRK.Bx",
+    "kind": "stock",
+    "coingeckoId": "berkshire-hathaway-xstock",
+    "solanaMint": "Xs6B6zawENwAbWVi7w92rjazLuAr5Az59qgWKcNb45x",
+    "rwaId": "berkshire-hathaway",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Berkshire Hathaway (BRK.B) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "BRK"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 267230.6276,
+   "liquidityLabel": "Okay",
+   "volume24hUsd": 2803740,
+   "image": "https://coin-images.coingecko.com/coins/images/55599/large/Ticker_BRK.B__Company_Name_berkshire-hathaway__size_200x200_2x.png?1746857982"
+  },
+  {
+   "asset": {
+    "id": "gamestop",
+    "name": "GameStop",
+    "ticker": "GMEx",
+    "kind": "stock",
+    "coingeckoId": "gamestop-xstock",
+    "solanaMint": "Xsf9mBktVB9BSU5kf4nHxPq5hCBJ2j2ui3ecFGxPRGc",
+    "rwaId": "gamestop",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of GameStop (GME) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "GME"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 405463.1819,
+   "liquidityLabel": "Okay",
+   "volume24hUsd": 1508182,
+   "image": "https://coin-images.coingecko.com/coins/images/55607/large/Ticker_GME__Company_Name_gamestop__size_200x200_2x.png?1746858467"
+  },
+  {
+   "asset": {
+    "id": "amd",
+    "name": "AMD",
+    "ticker": "AMDx",
+    "kind": "stock",
+    "coingeckoId": "amd-xstock",
+    "solanaMint": "XsXcJ6GZ9kVnjqGsjBnktRcuwMBmvKWh8S93RefZ1rF",
+    "rwaId": "amd",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Advanced Micro Devices (AMD) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "AMD"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 26354.014799999997,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 755338,
+   "image": "https://coin-images.coingecko.com/coins/images/69642/large/Ticker_AMDx__Company_Name_AMD__size_200x200.png?1759233775"
+  },
+  {
+   "asset": {
+    "id": "sandisk-corporation",
+    "name": "Sandisk Corporation",
+    "ticker": "SNDKx",
+    "kind": "stock",
+    "coingeckoId": "sandisk-corporation-xstock",
+    "solanaMint": "Xswbpc8UqU6e1j9QZEWCjBMjyvz4twqD7PCy6j2e7jj",
+    "rwaId": "sandisk",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of SanDisk (SNDK) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "SND"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 29574.945100000004,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 751988,
+   "image": "https://coin-images.coingecko.com/coins/images/102172849/large/sndkx.png?1776231942"
+  },
+  {
+   "asset": {
+    "id": "pfizer",
+    "name": "Pfizer",
+    "ticker": "PFEx",
+    "kind": "stock",
+    "coingeckoId": "pfizer-xstock",
+    "solanaMint": "XsAtbqkAP1HJxy7hFDeq7ok6yM43DQ9mQ1Rh861X8rw",
+    "rwaId": "pfizer",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Pfizer (PFE) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "PFE"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 2615.6536,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 331754,
+   "image": "https://coin-images.coingecko.com/coins/images/55635/large/Ticker_PFE__Company_Name_pfizer__size_200x200_2x.png?1746863254"
+  },
+  {
+   "asset": {
+    "id": "intel",
+    "name": "Intel",
+    "ticker": "INTCx",
+    "kind": "stock",
+    "coingeckoId": "intel-xstock",
+    "solanaMint": "XshPgPdXFRWB8tP1j82rebb2Q9rPgGX37RuqzohmArM",
+    "rwaId": "intel",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Intel (INTC) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "INT"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 268881.54589999997,
+   "liquidityLabel": "Okay",
+   "volume24hUsd": 316291,
+   "image": "https://coin-images.coingecko.com/coins/images/55615/large/Ticker_INTC__Company_Name_Intel_Corp__size_200x200_2x.png?1746858925"
+  },
+  {
+   "asset": {
+    "id": "mcdonald-s",
+    "name": "McDonald's",
+    "ticker": "MCDx",
+    "kind": "stock",
+    "coingeckoId": "mcdonald-s-xstock",
+    "solanaMint": "XsqE9cRRpzxcGKDXj1BJ7Xmg4GRhZoyY1KpmGSxAWT2",
+    "rwaId": "mcdonald-s",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of McDonald's (MCD) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "MCD"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 610450.0987,
+   "liquidityLabel": "Okay",
+   "volume24hUsd": 293323,
+   "image": "https://coin-images.coingecko.com/coins/images/55625/large/Ticker_MCD__Company_Name_McDonalds__size_200x200_2x.png?1746862066"
+  },
+  {
+   "asset": {
+    "id": "palantir",
+    "name": "Palantir",
+    "ticker": "PLTRx",
+    "kind": "stock",
+    "coingeckoId": "palantir-xstock",
+    "solanaMint": "XsoBhf2ufR8fTyNSjqfU71DYGaE6Z3SUGAidpzriAA4",
+    "rwaId": "palantir-technologies",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Palantir Technologies (PLTR) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "PLT"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 272639.2792,
+   "liquidityLabel": "Okay",
+   "volume24hUsd": 265838,
+   "image": "https://coin-images.coingecko.com/coins/images/55654/large/Ticker_PLTR__Company_Name_SP500__size_200x200_2x.png?1746864347"
+  },
+  {
+   "asset": {
+    "id": "coca-cola",
+    "name": "Coca-Cola",
+    "ticker": "KOx",
+    "kind": "stock",
+    "coingeckoId": "coca-cola-xstock",
+    "solanaMint": "XsaBXg8dU5cPM6ehmVctMkVqoiRG2ZjMo1cyBJ3AykQ",
+    "rwaId": "coca-cola",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Coca-Cola (KO) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "KO"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 163381.7066,
+   "liquidityLabel": "Okay",
+   "volume24hUsd": 205133,
+   "image": "https://coin-images.coingecko.com/coins/images/55622/large/Ticker_KO__Company_Name_CokeCola__size_200x200_2x.png?1746861996"
+  },
+  {
+   "asset": {
+    "id": "broadcom",
+    "name": "Broadcom",
+    "ticker": "AVGOx",
+    "kind": "stock",
+    "coingeckoId": "broadcom-xstock",
+    "solanaMint": "XsgSaSvNSqLTtFuyWPBhK9196Xb9Bbdyjj4fH3cPJGo",
+    "rwaId": "broadcom",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Broadcom (AVGO) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "AVG"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 358863.9917,
+   "liquidityLabel": "Okay",
+   "volume24hUsd": 178849,
+   "image": "https://coin-images.coingecko.com/coins/images/55592/large/Ticker_AVGO__Company_Name_Broadcom_Inc.__size_200x200_2x.png?1746809042"
+  },
+  {
+   "asset": {
+    "id": "oracle",
+    "name": "Oracle",
+    "ticker": "ORCLx",
+    "kind": "stock",
+    "coingeckoId": "oracle-xstock",
+    "solanaMint": "XsjFwUPiLofddX5cWFHW35GCbXcSu1BCUGfxoQAQjeL",
+    "rwaId": "oracle",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Oracle (ORCL) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "ORC"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 14066.547400000001,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 169357,
+   "image": "https://coin-images.coingecko.com/coins/images/55653/large/Ticker_ORCL__Company_Name_SP500__size_200x200_2x.png?1746864334"
+  },
+  {
+   "asset": {
+    "id": "micron-technology",
+    "name": "Micron Technology",
+    "ticker": "MUx",
+    "kind": "stock",
+    "coingeckoId": "micron-technology-xstock",
+    "solanaMint": "XsQLZycSZ7QnBBdBXQaTbQdiUcbRqjNJgyBGAMzhHav",
+    "rwaId": "micron-technology",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Micron Technology (MU) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "MU"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 38216.1793,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 168937,
+   "image": "https://coin-images.coingecko.com/coins/images/69649/large/Ticker_MUx__Company_Name_Micron_Technology__size_200x200.png?1759233782"
+  },
+  {
+   "asset": {
+    "id": "netflix",
+    "name": "Netflix",
+    "ticker": "NFLXx",
+    "kind": "stock",
+    "coingeckoId": "netflix-xstock",
+    "solanaMint": "XsEH7wWfJJu2ZT3UCFeVfALnVA6CP5ur7Ee11KmzVpL",
+    "rwaId": "netflix",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Netflix (NFLX) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "NFL"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 36669.86839999999,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 104286,
+   "image": "https://coin-images.coingecko.com/coins/images/55632/large/Ticker_NFLX__Company_Name_Netflix_Inc.__size_200x200_2x.png?1746862692"
+  },
+  {
+   "asset": {
+    "id": "tqqq",
+    "name": "TQQQ",
+    "ticker": "TQQQx",
+    "kind": "etf",
+    "coingeckoId": "tqqq-xstock",
+    "solanaMint": "XsjQP3iMAaQ3kQScQKthQpx9ALRbjKAjQtHg6TFomoc",
+    "rwaId": "proshares-ultrapro-qqq",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of ProShares UltraPro QQQ (TQQQ) fund. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "TQQ"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 99617.68119999999,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 89221,
+   "image": "https://coin-images.coingecko.com/coins/images/66700/large/TQQQx.png?1750267277"
+  },
+  {
+   "asset": {
+    "id": "ishares-silver-trust",
+    "name": "iShares Silver Trust",
+    "ticker": "SLVx",
+    "kind": "etf",
+    "coingeckoId": "ishares-silver-trust-xstock",
+    "solanaMint": "XsxAd6okt8y1RRK6gNg7iJaqiWNiq5Md5EDf3ZrF2dm",
+    "rwaId": "ishares-silver-trust",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of iShares Silver Trust (SLV) fund. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "SLV"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 5570.471399999999,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 85153,
+   "image": "https://coin-images.coingecko.com/coins/images/102171956/large/Ticker_SLVx__Company_Name_iShares_Silver_Trust__Size_64x64.png?1770653635"
+  },
+  {
+   "asset": {
+    "id": "cisco",
+    "name": "Cisco",
+    "ticker": "CSCOx",
+    "kind": "stock",
+    "coingeckoId": "cisco-xstock",
+    "solanaMint": "Xsr3pdLQyXvDJBFgpR5nexCEZwXvigb8wbPYp4YoNFf",
+    "rwaId": "cisco-systems",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Cisco Systems (CSCO) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "CSC"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 445.97869999999995,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 46266,
+   "image": "https://coin-images.coingecko.com/coins/images/55604/large/Ticker_CSCO__Company_Name_Cisco_Systems_Inc.__size_200x200_2x.png?1746858247"
+  },
+  {
+   "asset": {
+    "id": "mara",
+    "name": "MARA",
+    "ticker": "MARAx",
+    "kind": "stock",
+    "coingeckoId": "mara-xstock",
+    "solanaMint": "XsguBZPkM9BDmxspmWe29EmrYZBv21ENcC27Pqh7grB",
+    "rwaId": "mara-holdings",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of MARA Holdings (MARA) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "MAR"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.1518,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 45192,
+   "image": "https://coin-images.coingecko.com/coins/images/69623/large/Ticker_MARAx__Company_Name_MARA__size_200x200.png?1759233240"
+  },
+  {
+   "asset": {
+    "id": "eli-lilly",
+    "name": "Eli Lilly",
+    "ticker": "LLYx",
+    "kind": "stock",
+    "coingeckoId": "eli-lilly-xstock",
+    "solanaMint": "Xsnuv4omNoHozR6EEW5mXkw8Nrny5rB3jVfLqi6gKMH",
+    "rwaId": "eli-lilly",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Eli Lilly (LLY) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "LLY"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 7217.0414,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 40114,
+   "image": "https://coin-images.coingecko.com/coins/images/55623/large/Ticker_LLY__Company_Name_Lilly__size_200x200_2x.png?1746862036"
+  },
+  {
+   "asset": {
+    "id": "applovin",
+    "name": "AppLovin",
+    "ticker": "APPx",
+    "kind": "stock",
+    "coingeckoId": "applovin-xstock",
+    "solanaMint": "XsPdAVBi8Zc1xvv53k4JcMrQaEDTgkGqKYeh7AYgPHV",
+    "rwaId": "applovin",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of AppLovin (APP) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "APP"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 1178.8883,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 38744,
+   "image": "https://coin-images.coingecko.com/coins/images/55591/large/Ticker_APP__Company_Name_app_lovin__size_200x200_2x.png?1746809021"
+  },
+  {
+   "asset": {
+    "id": "vida-global",
+    "name": "Vida Global",
+    "ticker": "VIDAx",
+    "kind": "stock",
+    "coingeckoId": "vida-global-xstock",
+    "solanaMint": "XsfCC9VL4DamVGNgdJpfLXB3sBVa158Gbx8sh7NzmTk",
+    "rwaId": "vida-global",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Vida Global (VIDA) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "VID"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 89512.13089999999,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 32798,
+   "image": "https://coin-images.coingecko.com/coins/images/102176425/large/VIDAx.png?1787822930"
+  },
+  {
+   "asset": {
+    "id": "vanguard",
+    "name": "Vanguard",
+    "ticker": "VTIx",
+    "kind": "etf",
+    "coingeckoId": "vanguard-xstock",
+    "solanaMint": "XsssYEQjzxBCFgvYFFNuhJFBeHNdLWYeUSP8F45cDr9",
+    "rwaId": "vanguard-total-stock-market-etf",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Vanguard Total Stock Market ETF (VTI) fund. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "VTI"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 1773.0638,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 25032,
+   "image": "https://coin-images.coingecko.com/coins/images/66697/large/Ticker_VTI__Company_Name_Vanguard__size_200x200_2x.png?1750266977"
+  },
+  {
+   "asset": {
+    "id": "abbvie",
+    "name": "AbbVie",
+    "ticker": "ABBVx",
+    "kind": "stock",
+    "coingeckoId": "abbvie-xstock",
+    "solanaMint": "XswbinNKyPmzTa5CskMbCPvMW6G5CMnZXZEeQSSQoie",
+    "rwaId": "abbvie",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of AbbVie (ABBV) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "ABB"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 4.821700000000001,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 20753,
+   "image": "https://coin-images.coingecko.com/coins/images/55646/large/Ticker_ABBV__Company_Name_SP500__size_200x200_2x.png?1746864179"
+  },
+  {
+   "asset": {
+    "id": "mastercard",
+    "name": "Mastercard",
+    "ticker": "MAx",
+    "kind": "stock",
+    "coingeckoId": "mastercard-xstock",
+    "solanaMint": "XsApJFV9MAktqnAc6jqzsHVujxkGm9xcSUffaBoYLKC",
+    "rwaId": "mastercard",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Mastercard (MA) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "MA"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 1051.4705999999999,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 20161,
+   "image": "https://coin-images.coingecko.com/coins/images/55624/large/Ticker_MA__Company_Name_Mastercard__size_200x200_2x.png?1746862053"
+  },
+  {
+   "asset": {
+    "id": "unitedhealth",
+    "name": "UnitedHealth",
+    "ticker": "UNHx",
+    "kind": "stock",
+    "coingeckoId": "unitedhealth-xstock",
+    "solanaMint": "XszvaiXGPwvk2nwb3o9C1CX4K6zH8sez11E6uyup6fe",
+    "rwaId": "unitedhealth",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of UnitedHealth (UNH) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "UNH"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 23510.0159,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 19370.09,
+   "image": "https://coin-images.coingecko.com/coins/images/55640/large/Ticker_UNH__Company_Name_United_Health__size_200x200_2x.png?1746863336"
+  },
+  {
+   "asset": {
+    "id": "bitmine",
+    "name": "Bitmine",
+    "ticker": "BMNRx",
+    "kind": "stock",
+    "coingeckoId": "bitmine-xstock",
+    "solanaMint": "XsrBCwaH8c46xiqXBChzobgufRKxQxAWUWbndgBNzFn",
+    "rwaId": "bitmine-immersion-technologies",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of BitMine Immersion Technologies (BMNR) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "BMN"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 14979.5931,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 18957.89,
+   "image": "https://coin-images.coingecko.com/coins/images/69618/large/Ticker_BMNRx__Company_Name_Bitmine_xStock__size_200x200.png?1759233186"
+  },
+  {
+   "asset": {
+    "id": "salesforce",
+    "name": "Salesforce",
+    "ticker": "CRMx",
+    "kind": "stock",
+    "coingeckoId": "salesforce-xstock",
+    "solanaMint": "XsczbcQ3zfcgAEt9qHQES8pxKAVG5rujPSHQEXi4kaN",
+    "rwaId": "salesforce",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Salesforce (CRM) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "CRM"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 404.09950000000003,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 17703.05,
+   "image": "https://coin-images.coingecko.com/coins/images/55647/large/Ticker_CRM__Company_Name_SP500__size_200x200_2x.png?1746864230"
+  },
+  {
+   "asset": {
+    "id": "procter-gamble",
+    "name": "Procter & Gamble",
+    "ticker": "PGx",
+    "kind": "stock",
+    "coingeckoId": "procter-gamble-xstock",
+    "solanaMint": "XsYdjDjNUygZ7yGKfQaB6TxLh2gC6RRjzLtLAGJrhzV",
+    "rwaId": "procter-gamble",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Procter & Gamble (PG) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "PG"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 3435.8186,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 17360.74,
+   "image": "https://coin-images.coingecko.com/coins/images/55636/large/Ticker_PG__Company_Name_Proctor___Gamble__size_200x200_2x.png?1746863267"
+  },
+  {
+   "asset": {
+    "id": "marvell",
+    "name": "Marvell",
+    "ticker": "MRVLx",
+    "kind": "stock",
+    "coingeckoId": "marvell-xstock",
+    "solanaMint": "XsuxRGDzbLjnJ72v74b7p9VY6N66uYgTCyfwwRjVCJA",
+    "rwaId": "marvell-technology",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Marvell Technology (MRVL) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "MRV"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 14082.6315,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 14370.59,
+   "image": "https://coin-images.coingecko.com/coins/images/55650/large/Ticker_MRVL__Company_Name_SP500__size_200x200_2x.png?1746864281"
+  },
+  {
+   "asset": {
+    "id": "honeywell",
+    "name": "Honeywell",
+    "ticker": "HONx",
+    "kind": "stock",
+    "coingeckoId": "honeywell-xstock",
+    "solanaMint": "XsRbLZthfABAPAfumWNEJhPyiKDW6TvDVeAeW7oKqA2",
+    "rwaId": "honeywell",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Honeywell (HON) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "HON"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 1.5205,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 13995.51,
+   "image": "https://coin-images.coingecko.com/coins/images/55649/large/Ticker_HON__Company_Name_SP500__size_200x200_2x.png?1746864269"
+  },
+  {
+   "asset": {
+    "id": "accenture",
+    "name": "Accenture",
+    "ticker": "ACNx",
+    "kind": "stock",
+    "coingeckoId": "accenture-xstock",
+    "solanaMint": "Xs5UJzmCRQ8DWZjskExdSQDnbE6iLkRu2jjrRAB1JSU",
+    "rwaId": "accenture",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Accenture (ACN) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "ACN"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 453.69460000000004,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 13929.28,
+   "image": "https://coin-images.coingecko.com/coins/images/55589/large/Ticker_ACN__Company_Name_accenture__size_200x200_2x.png?1746808986"
+  },
+  {
+   "asset": {
+    "id": "tsmc",
+    "name": "TSMC",
+    "ticker": "TSMx",
+    "kind": "stock",
+    "coingeckoId": "tsmc-xstock",
+    "solanaMint": "XsafvsGtzFqqHgTnA3aPC83EAMkacU5mcGtcSayhpVV",
+    "rwaId": "taiwan-semiconductor-manufacturing",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Taiwan Semiconductor Manufacturing ADR (TSM) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "TSM"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 65916.9818,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 13330.19,
+   "image": "https://coin-images.coingecko.com/coins/images/69641/large/Ticker_TSMx__Company_Name_TSMC__size_200x200.png?1759233773"
+  },
+  {
+   "asset": {
+    "id": "pepsico",
+    "name": "PepsiCo",
+    "ticker": "PEPx",
+    "kind": "stock",
+    "coingeckoId": "pepsico-xstock",
+    "solanaMint": "Xsv99frTRUeornyvCfvhnDesQDWuvns1M852Pez91vF",
+    "rwaId": "pepsico",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of PepsiCo (PEP) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "PEP"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 20486.6084,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 11821.44,
+   "image": "https://coin-images.coingecko.com/coins/images/55634/large/Ticker_PEP__Company_Name_Pepsico__size_200x200_2x.png?1746862740"
+  },
+  {
+   "asset": {
+    "id": "abbott",
+    "name": "Abbott",
+    "ticker": "ABTx",
+    "kind": "stock",
+    "coingeckoId": "abbott-xstock",
+    "solanaMint": "XsHtf5RpxsQ7jeJ9ivNewouZKJHbPxhPoEy6yYvULr7",
+    "rwaId": "abbott",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Abbott (ABT) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "ABT"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 2030.1602,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 11816.95,
+   "image": "https://coin-images.coingecko.com/coins/images/55587/large/Ticker_ABT__Company_Name_Abbot__size_200x200_2x.png?1746807223"
+  },
+  {
+   "asset": {
+    "id": "home-depot",
+    "name": "Home Depot",
+    "ticker": "HDx",
+    "kind": "stock",
+    "coingeckoId": "home-depot-xstock",
+    "solanaMint": "XszjVtyhowGjSC5odCqBpW1CtXXwXjYokymrk7fGKD3",
+    "rwaId": "home-depot",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Home Depot (HD) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "HD"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 256.8361,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 11453.58,
+   "image": "https://coin-images.coingecko.com/coins/images/55612/large/Ticker_HD__Company_Name_Home_Depot__size_200x200_2x.png?1746858853"
+  },
+  {
+   "asset": {
+    "id": "asml",
+    "name": "ASML",
+    "ticker": "ASMLx",
+    "kind": "stock",
+    "coingeckoId": "asml-xstock",
+    "solanaMint": "XshuHQ6o6SVpUNawvnnTMxsZ4tacZsNgVCLorv7TkFq",
+    "rwaId": "asml-holding-nv",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of ASML Holding NV (ASML) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "ASM"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 384.3057,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 9282.08,
+   "image": "https://coin-images.coingecko.com/coins/images/69643/large/Ticker_ASMLx__Company_Name_ASML_xStock__size_200x200.png?1759233775"
+  },
+  {
+   "asset": {
+    "id": "crowdstrike",
+    "name": "CrowdStrike",
+    "ticker": "CRWDx",
+    "kind": "stock",
+    "coingeckoId": "crowdstrike-xstock",
+    "solanaMint": "Xs7xXqkcK7K8urEqGg52SECi79dRp2cEKKuYjUePYDw",
+    "rwaId": "crowdstrike",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of CrowdStrike (CRWD) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "CRW"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 201.56071099706907,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 6171.84,
+   "image": "https://coin-images.coingecko.com/coins/images/55603/large/Ticker_CRWD__Company_Name_Crowdstrike__size_200x200_2x.png?1746858221"
+  },
+  {
+   "asset": {
+    "id": "comcast",
+    "name": "Comcast",
+    "ticker": "CMCSAx",
+    "kind": "stock",
+    "coingeckoId": "comcast-xstock",
+    "solanaMint": "XsvKCaNsxg2GN8jjUmq71qukMJr7Q1c5R2Mk9P8kcS8",
+    "rwaId": "comcast",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Comcast (CMCSA) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "CMC"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 162037.42060000004,
+   "liquidityLabel": "Okay",
+   "volume24hUsd": 6101.17,
+   "image": "https://coin-images.coingecko.com/coins/images/55601/large/Ticker_CMCSA__Company_Name_Comcast__size_200x200_2x.png?1746858138"
+  },
+  {
+   "asset": {
+    "id": "danaher",
+    "name": "Danaher",
+    "ticker": "DHRx",
+    "kind": "stock",
+    "coingeckoId": "danaher-xstock",
+    "solanaMint": "Xseo8tgCZfkHxWS9xbFYeKFyMSbWEvZGFV1Gh53GtCV",
+    "rwaId": "danaher",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Danaher (DHR) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "DHR"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.3526,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 4940.21,
+   "image": "https://coin-images.coingecko.com/coins/images/55648/large/Ticker_DHR__Company_Name_SP500__size_200x200_2x.png?1746864250"
+  },
+  {
+   "asset": {
+    "id": "abrdn-physical-platinum-shares",
+    "name": "abrdn Physical Platinum Shares",
+    "ticker": "PPLTx",
+    "kind": "etf",
+    "coingeckoId": "abrdn-physical-platinum-shares-xstock",
+    "solanaMint": "Xst6eFD4YT6sz9RLMysN9SyvaZWtraSdVJQGu5ZkAme",
+    "rwaId": "abrdn-physical-platinum-shares-etf",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of abrdn Physical Platinum Shares ETF (PPLT) fund. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "PPL"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": null,
+   "liquidityLabel": null,
+   "volume24hUsd": 4896.16,
+   "image": "https://coin-images.coingecko.com/coins/images/102171960/large/Ticker_PPLTx__Company_Name_Physical_Platinum_Shares_ETF__Size_64x64.png?1770653933"
+  },
+  {
+   "asset": {
+    "id": "exxon-mobil",
+    "name": "Exxon Mobil",
+    "ticker": "XOMx",
+    "kind": "stock",
+    "coingeckoId": "exxon-mobil-xstock",
+    "solanaMint": "XsaHND8sHyfMfsWPj6kSdd5VwvCayZvjYgKmmcNL5qh",
+    "rwaId": "exxon-mobil",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Exxon Mobil (XOM) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "XOM"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 30515.282,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 4795.87,
+   "image": "https://coin-images.coingecko.com/coins/images/55644/large/Ticker_XOM__Company_Name_ExxonMobil__size_200x200_2x.png?1746863917"
+  },
+  {
+   "asset": {
+    "id": "moderna",
+    "name": "Moderna",
+    "ticker": "MRNAx",
+    "kind": "stock",
+    "coingeckoId": "moderna-xstock",
+    "solanaMint": "XsViHjyRbiSBskjizb1gszGTmZqtAH8TuqwJ7sB5AcP",
+    "rwaId": "moderna",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Moderna (MRNA) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "MRN"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 271.39070000000004,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 4482.45,
+   "image": "https://coin-images.coingecko.com/coins/images/102175802/large/MRNA.webp?1787656673"
+  },
+  {
+   "asset": {
+    "id": "abrdn-physical-palladium-shares",
+    "name": "abrdn Physical Palladium Shares",
+    "ticker": "PALLx",
+    "kind": "etf",
+    "coingeckoId": "abrdn-physical-palladium-shares-xstock",
+    "solanaMint": "XsTTtPA5V19YwHKDv4xeVXNM6kdsQNJvg3MyWkRUckt",
+    "rwaId": "abrdn-physical-palladium-shares-etf",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of abrdn Physical Palladium Shares ETF (PALL) fund. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "PAL"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": null,
+   "liquidityLabel": null,
+   "volume24hUsd": 4134.51,
+   "image": "https://coin-images.coingecko.com/coins/images/102171958/large/Ticker_PALLx__Company_Name_Physical_Palladium_Shares_ETF__Size_64x64.png?1770653740"
+  },
+  {
+   "asset": {
+    "id": "constellation-energy-corporation",
+    "name": "Constellation Energy Corporation",
+    "ticker": "CEGx",
+    "kind": "stock",
+    "coingeckoId": "constellation-energy-corporation-xstock",
+    "solanaMint": "Xssu2cDLdZXZYrq17frTVrb3meumRCAzEf7pXyxoWVN",
+    "rwaId": "constellation-energy",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Constellation Energy (CEG) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "CEG"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 38.3294,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 2503.26,
+   "image": "https://coin-images.coingecko.com/coins/images/102172728/large/CEGx-logo.png?1775052068"
+  },
+  {
+   "asset": {
+    "id": "amber",
+    "name": "Amber",
+    "ticker": "AMBRx",
+    "kind": "stock",
+    "coingeckoId": "amber-xstock",
+    "solanaMint": "XsaQTCgebC2KPbf27KUhdv5JFvHhQ4GDAPURwrEhAzb",
+    "rwaId": "amber",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Amber (AMBR) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "AMB"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 16367.081900000001,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 2264.61,
+   "image": "https://coin-images.coingecko.com/coins/images/66917/large/amber.png?1754983963"
+  },
+  {
+   "asset": {
+    "id": "paypal",
+    "name": "PayPal",
+    "ticker": "PYPLx",
+    "kind": "stock",
+    "coingeckoId": "paypal-xstock",
+    "solanaMint": "XshWQWYVp5ff8CrAEsGmLVKD47nBWi3Ygn5v8wXK27G",
+    "rwaId": "paypal",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of PayPal (PYPL) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "PYP"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.1113,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 1514.59,
+   "image": "https://coin-images.coingecko.com/coins/images/69635/large/Ticker_PYPLx__Company_Name_PYPLx__size_200x200.png?1759233606"
+  },
+  {
+   "asset": {
+    "id": "global-x-copper-miners",
+    "name": "Global X Copper Miners",
+    "ticker": "COPXx",
+    "kind": "etf",
+    "coingeckoId": "global-x-copper-miners-xstock",
+    "solanaMint": "XsybfiKkD4UmjkAGT2uR8X2sq9AWFtvGJM2KTffoALZ",
+    "rwaId": "global-x-copper-miners-etf",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Global X Copper Miners ETF (COPX) fund. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "COP"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.2134,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 1424.06,
+   "image": "https://coin-images.coingecko.com/coins/images/102171957/large/Ticker_COPXx__Company_Name_Global_X_Copper_Miners__Size_64x64.png?1770653709"
+  },
+  {
+   "asset": {
+    "id": "chevron",
+    "name": "Chevron",
+    "ticker": "CVXx",
+    "kind": "stock",
+    "coingeckoId": "chevron-xstock",
+    "solanaMint": "XsNNMt7WTNA2sV3jrb1NNfNgapxRF5i4i6GcnTRRHts",
+    "rwaId": "chevron",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Chevron (CVX) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "CVX"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 2493.0113,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 1238.32,
+   "image": "https://coin-images.coingecko.com/coins/images/55606/large/Ticker_CVX__Company_Name_chevron__size_200x200_2x.png?1746858451"
+  },
+  {
+   "asset": {
+    "id": "open",
+    "name": "OPEN",
+    "ticker": "OPENx",
+    "kind": "stock",
+    "coingeckoId": "open-xstock",
+    "solanaMint": "XsGtpmjhmC8kyjVSWL4VicGu36ceq9u55PTgF8bhGv6",
+    "rwaId": "opendoor-technologies",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Opendoor Technologies (OPEN) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "OPE"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.2747,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 1211.72,
+   "image": "https://coin-images.coingecko.com/coins/images/68187/large/Ticker_OPENx_200x200.png?1755024065"
+  },
+  {
+   "asset": {
+    "id": "jpmorgan-chase",
+    "name": "JPMorgan Chase",
+    "ticker": "JPMx",
+    "kind": "stock",
+    "coingeckoId": "jpmorgan-chase-xstock",
+    "solanaMint": "XsMAqkcKsUewDrzVkait4e5u4y8REgtyS7jWgCpLV2C",
+    "rwaId": "jpmorgan-chase",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of JPMorgan Chase (JPM) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "JPM"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 5972.3072,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 1085.36,
+   "image": "https://coin-images.coingecko.com/coins/images/55621/large/Ticker_JPM__Company_Name_JPMorganChase__size_200x200_2x.png?1746861978"
+  },
+  {
+   "asset": {
+    "id": "novo-nordisk",
+    "name": "Novo Nordisk",
+    "ticker": "NVOx",
+    "kind": "stock",
+    "coingeckoId": "novo-nordisk-xstock",
+    "solanaMint": "XsfAzPzYrYjd4Dpa9BU3cusBsvWfVB9gBcyGC87S57n",
+    "rwaId": "novo-nordisk",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Novo Nordisk (NVO) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "NVO"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 13546.3054,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 1070.51,
+   "image": "https://coin-images.coingecko.com/coins/images/55652/large/Ticker_NOVO_B__Company_Name_SP500__size_200x200_2x.png?1746864314"
+  },
+  {
+   "asset": {
+    "id": "international-business-machines",
+    "name": "International Business Machines",
+    "ticker": "IBMx",
+    "kind": "stock",
+    "coingeckoId": "international-business-machines-xstock",
+    "solanaMint": "XspwhyYPdWVM8XBHZnpS9hgyag9MKjLRyE3tVfmCbSr",
+    "rwaId": "ibm",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of IBM (IBM) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "IBM"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 5000.805399999999,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 957.74,
+   "image": "https://coin-images.coingecko.com/coins/images/55614/large/Ticker_IBM__Company_Name_IBM__size_200x200_2x.png?1746858898"
+  },
+  {
+   "asset": {
+    "id": "adobe",
+    "name": "Adobe",
+    "ticker": "ADBEx",
+    "kind": "stock",
+    "coingeckoId": "adobe-xstock",
+    "solanaMint": "XsDZMGEU8zadWFCkTtPBoPWYcUX3JHVmghnwf2Mve2q",
+    "rwaId": "adobe",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Adobe (ADBE) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "ADB"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 1.174,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 928.64,
+   "image": "https://coin-images.coingecko.com/coins/images/69626/large/Ticker_ADBEx__Company_Name_Adobe_Inc__size_200x200.png?1759233243"
+  },
+  {
+   "asset": {
+    "id": "walmart",
+    "name": "Walmart",
+    "ticker": "WMTx",
+    "kind": "stock",
+    "coingeckoId": "walmart-xstock",
+    "solanaMint": "Xs151QeqTCiuKtinzfRATnUESM2xTU6V9Wy8Vy538ci",
+    "rwaId": "walmart",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Walmart (WMT) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "WMT"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 24790.274199999996,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 797.05,
+   "image": "https://coin-images.coingecko.com/coins/images/55643/large/Ticker_WMT__Company_Name_Walmart__size_200x200_2x.png?1746863900"
+  },
+  {
+   "asset": {
+    "id": "core-msci-emerging-markets",
+    "name": "Core MSCI Emerging Markets",
+    "ticker": "IEMGx",
+    "kind": "etf",
+    "coingeckoId": "core-msci-emerging-markets-xstock",
+    "solanaMint": "XsFnZawJdLdXfBSEt5Vw29K5vdBiHotdPLjUPafpfHs",
+    "rwaId": "ishares-core-msci-emerging-markets-etf",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of iShares Core MSCI Emerging Markets ETF (IEMG) fund. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "IEM"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.3224,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 559.52,
+   "image": "https://coin-images.coingecko.com/coins/images/71029/large/Ticker_IEMGx__Company_Name_Core_MSCI_Emerging_Markets__size_200x200.png?1765377483"
+  },
+  {
+   "asset": {
+    "id": "vanguard-total-world",
+    "name": "Vanguard Total World",
+    "ticker": "VTx",
+    "kind": "etf",
+    "coingeckoId": "vanguard-total-world-xstock",
+    "solanaMint": "XsEdDDTcVGJU6nvdRdVnj53eKTrsCkvtrVfXGmUK68V",
+    "rwaId": "vanguard-total-world",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Vanguard Total World (VT) fund. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "VT"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.5106,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 496.4,
+   "image": "https://coin-images.coingecko.com/coins/images/71032/large/Ticker_VTx__Company_Name_Vanguard_Total_World__size_200x200.png?1765380211"
+  },
+  {
+   "asset": {
+    "id": "johnson-johnson",
+    "name": "Johnson & Johnson",
+    "ticker": "JNJx",
+    "kind": "stock",
+    "coingeckoId": "johnson-johnson-xstock",
+    "solanaMint": "XsGVi5eo1Dh2zUpic4qACcjuWGjNv8GCt3dm5XcX6Dn",
+    "rwaId": "johnson-johnson",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Johnson & Johnson (JNJ) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "JNJ"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 40.1769,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 451.25,
+   "image": "https://coin-images.coingecko.com/coins/images/55620/large/Ticker_JNJ__Company_Name_johnson-johnson__size_200x200_2x.png?1746861691"
+  },
+  {
+   "asset": {
+    "id": "merck",
+    "name": "Merck",
+    "ticker": "MRKx",
+    "kind": "stock",
+    "coingeckoId": "merck-xstock",
+    "solanaMint": "XsnQnU7AdbRZYe2akqqpibDdXjkieGFfSkbkjX1Sd1X",
+    "rwaId": "merck",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Merck (MRK) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "MRK"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 235.80419999999998,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 373.28,
+   "image": "https://coin-images.coingecko.com/coins/images/55629/large/Ticker_MRK__Company_Name_Merck__size_200x200_2x.png?1746862482"
+  },
+  {
+   "asset": {
+    "id": "visa",
+    "name": "Visa",
+    "ticker": "Vx",
+    "kind": "stock",
+    "coingeckoId": "visa-xstock",
+    "solanaMint": "XsqgsbXwWogGJsNcVZ3TyVouy2MbTkfCFhCGGGcQZ2p",
+    "rwaId": "visa",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Visa (V) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "V"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 3316.2099,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 314.19,
+   "image": "https://coin-images.coingecko.com/coins/images/55642/large/Ticker_V__Company_Name_Visa__size_200x200_2x.png?1746863879"
+  },
+  {
+   "asset": {
+    "id": "schwab-international-equity",
+    "name": "Schwab International Equity",
+    "ticker": "SCHFx",
+    "kind": "etf",
+    "coingeckoId": "schwab-international-equity-xstock",
+    "solanaMint": "XsWAnFM77x6YvpdaZoos79R12o4Yj4r7EVkaTWddzhU",
+    "rwaId": "schwab-international-equity-etf",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Schwab International Equity ETF (SCHF) fund. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "SCH"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.5484,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 297.18,
+   "image": "https://coin-images.coingecko.com/coins/images/71030/large/Ticker_SCHFx__Company_Name_Schwab_International_Equity__size_200x200.png?1765377495"
+  },
+  {
+   "asset": {
+    "id": "bank-of-america",
+    "name": "Bank of America",
+    "ticker": "BACx",
+    "kind": "stock",
+    "coingeckoId": "bank-of-america-xstock",
+    "solanaMint": "XswsQk4duEQmCbGzfqUUWYmi7pV7xpJ9eEmLHXCaEQP",
+    "rwaId": "bank-of-america",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Bank of America (BAC) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "BAC"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 1149.5891,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 278.61,
+   "image": "https://coin-images.coingecko.com/coins/images/55595/large/Ticker_BAC__Company_Name_Bank_of_America_Corporation__size_200x200_2x.png?1746809283"
+  },
+  {
+   "asset": {
+    "id": "thermo-fisher",
+    "name": "Thermo Fisher",
+    "ticker": "TMOx",
+    "kind": "stock",
+    "coingeckoId": "thermo-fisher-xstock",
+    "solanaMint": "Xs8drBWy3Sd5QY3aifG9kt9KFs2K3PGZmx7jWrsrk57",
+    "rwaId": "thermo-fisher-scientific",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Thermo Fisher Scientific (TMO) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "TMO"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 15378.686,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 196.85,
+   "image": "https://coin-images.coingecko.com/coins/images/55639/large/Ticker_TMO__Company_Name_Thermo_Fisher_Scientific__size_200x200_2x.png?1746863322"
+  },
+  {
+   "asset": {
+    "id": "goldman-sachs",
+    "name": "Goldman Sachs",
+    "ticker": "GSx",
+    "kind": "stock",
+    "coingeckoId": "goldman-sachs-xstock",
+    "solanaMint": "XsgaUyp4jd1fNBCxgtTKkW64xnnhQcvgaxzsbAq5ZD1",
+    "rwaId": "goldman-sachs",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Goldman Sachs (GS) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "GS"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 743.0025999999999,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 191.48,
+   "image": "https://coin-images.coingecko.com/coins/images/55611/large/Ticker_GS__Company_Name_Goldman_Sachs__size_200x200_2x.png?1746858834"
+  },
+  {
+   "asset": {
+    "id": "medtronic",
+    "name": "Medtronic",
+    "ticker": "MDTx",
+    "kind": "stock",
+    "coingeckoId": "medtronic-xstock",
+    "solanaMint": "XsDgw22qRLTv5Uwuzn6T63cW69exG41T6gwQhEK22u2",
+    "rwaId": "medtronic",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Medtronic (MDT) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "MDT"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.3704,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 142.44,
+   "image": "https://coin-images.coingecko.com/coins/images/55627/large/Ticker_MDT__Company_Name_Medtronic__size_200x200_2x.png?1746862451"
+  },
+  {
+   "asset": {
+    "id": "ast-spacemobile",
+    "name": "AST SpaceMobile",
+    "ticker": "ASTSx",
+    "kind": "stock",
+    "coingeckoId": "ast-spacemobile-xstock",
+    "solanaMint": "XsR4LAtaBgTKTRUhiijY1ba13nx4bepeEcag2Pr4dZ1",
+    "rwaId": "ast-spacemobile",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of AST SpaceMobile (ASTS) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "AST"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.3542,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 95.31,
+   "image": "https://coin-images.coingecko.com/coins/images/69630/large/Ticker_ASTSx__Company_Name_AST_SpaceMobile__size_200x200.png?1759233577"
+  },
+  {
+   "asset": {
+    "id": "bit-digital",
+    "name": "Bit Digital",
+    "ticker": "BTBTx",
+    "kind": "stock",
+    "coingeckoId": "bit-digital-xstock",
+    "solanaMint": "XsPLBFy59Q3hY59KLAJur8QyvziMF4xUxGTxXqXE7cT",
+    "rwaId": "bit-digital",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Bit Digital (BTBT) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "BTB"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": null,
+   "liquidityLabel": null,
+   "volume24hUsd": 82.84,
+   "image": "https://coin-images.coingecko.com/coins/images/69657/large/Ticker_BTBTx__Company_Name_Bit_Digital__size_200x200.png?1759233843"
+  },
+  {
+   "asset": {
+    "id": "linde",
+    "name": "Linde",
+    "ticker": "LINx",
+    "kind": "stock",
+    "coingeckoId": "linde-xstock",
+    "solanaMint": "XsSr8anD1hkvNMu8XQiVcmiaTP7XGvYu7Q58LdmtE8Z",
+    "rwaId": "linde-plc",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Linde plc (LIN) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "LIN"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 2111.4279,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 80.05,
+   "image": "https://coin-images.coingecko.com/coins/images/55651/large/Ticker_LIN__Company_Name_SP500__size_200x200_2x.png?1746864301"
+  },
+  {
+   "asset": {
+    "id": "energy-select-sector-spdr-fund",
+    "name": "Energy Select Sector SPDR Fund",
+    "ticker": "XLEx",
+    "kind": "etf",
+    "coingeckoId": "energy-select-sector-spdr-fund-xstock",
+    "solanaMint": "Xs54CrhmpVp6uxZXwgSTegrRH2kShh88XFPzgf4BExu",
+    "rwaId": "state-street-energy-select-sector-spdr-fund",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of State Street Energy Select Sector SPDR Fund (XLE) fund. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "XLE"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.1822,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 64.8,
+   "image": "https://coin-images.coingecko.com/coins/images/102172852/large/xlex.png?1776234964"
+  },
+  {
+   "asset": {
+    "id": "russell-2000",
+    "name": "Russell 2000",
+    "ticker": "IWMx",
+    "kind": "etf",
+    "coingeckoId": "russell-2000-xstock",
+    "solanaMint": "XsbELVbLGBkn7xfMfyYuUipKGt1iRUc2B7pYRvFTFu3",
+    "rwaId": "ishares-russell-2000-etf",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of iShares Russell 2000 ETF (IWM) fund. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "IWM"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": null,
+   "liquidityLabel": null,
+   "volume24hUsd": 59.79,
+   "image": "https://coin-images.coingecko.com/coins/images/69663/large/Ticker_IWMx__Company_Name_Russell_2000__size_200x200.png?1759233850"
+  },
+  {
+   "asset": {
+    "id": "galaxy-digital",
+    "name": "Galaxy Digital",
+    "ticker": "GLXYx",
+    "kind": "stock",
+    "coingeckoId": "galaxy-digital-xstock",
+    "solanaMint": "Xs3c2aZenyRQwXjki5MDxJEJ2km27ef2rWQMFWx7QKJ",
+    "rwaId": "galaxy-digital",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Galaxy Digital (GLXY) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "GLX"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.473,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 51.97,
+   "image": "https://coin-images.coingecko.com/coins/images/69621/large/Ticker_GLXYx__Company_Name_Galaxy_Digital__size_200x200.png?1759233208"
+  },
+  {
+   "asset": {
+    "id": "bitgo",
+    "name": "Bitgo",
+    "ticker": "BTGOx",
+    "kind": "stock",
+    "coingeckoId": "bitgo-xstock",
+    "solanaMint": "XsvHMmbDcd14DHHW16PkxPGW7ks77ehxUv1E9Zmxgj4",
+    "rwaId": "bitgo-holdings",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of BitGo Holdings (BTGO) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "BTG"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.6675,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 48.36,
+   "image": "https://coin-images.coingecko.com/coins/images/102171953/large/Ticker_BTGOx__Company_Name_Bitgo_holdings_Inc.__Size_64x64.png?1770653044"
+  },
+  {
+   "asset": {
+    "id": "jersey-mike-s-subs",
+    "name": "Jersey Mike's Subs",
+    "ticker": "JMKEx",
+    "kind": "stock",
+    "coingeckoId": "jersey-mike-s-subs-xstock",
+    "solanaMint": "XsBeB5z2oA2fvaVim3rRbqHV4Cxxz9nNCjqoUtFooXY",
+    "rwaId": "jersey-mike-s-subs",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Jersey Mike's Subs (JMKE) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "JMK"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": null,
+   "liquidityLabel": null,
+   "volume24hUsd": 38.24,
+   "image": "https://coin-images.coingecko.com/coins/images/102175179/large/JMKEx.png?1785403630"
+  },
+  {
+   "asset": {
+    "id": "palo-alto-networks",
+    "name": "Palo Alto Networks",
+    "ticker": "PANWx",
+    "kind": "stock",
+    "coingeckoId": "palo-alto-networks-xstock",
+    "solanaMint": "XsQ6NfzzLH8nspjrB9X8R2K64Zz7Tnxqu12juDiMPMW",
+    "rwaId": "palo-alto-networks",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Palo Alto Networks (PANW) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "PAN"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.5969,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 29.12,
+   "image": "https://coin-images.coingecko.com/coins/images/69647/large/Ticker_PANWx__Company_Name_Palo_Alto_Networks__size_200x200.png?1759233779"
+  },
+  {
+   "asset": {
+    "id": "tbll",
+    "name": "TBLL",
+    "ticker": "TBLLx",
+    "kind": "etf",
+    "coingeckoId": "tbll-xstock",
+    "solanaMint": "XsqBC5tcVQLYt8wqGCHRnAUUecbRYXoJCReD6w7QEKp",
+    "rwaId": "invesco-short-term-treasury-etf",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Invesco Short Term Treasury ETF (TBLL) fund. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "TBL"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.695,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 23.5,
+   "image": "https://coin-images.coingecko.com/coins/images/68188/large/Ticker_TBLLx_200x200.png?1755024227"
+  },
+  {
+   "asset": {
+    "id": "oklo",
+    "name": "Oklo",
+    "ticker": "OKLOx",
+    "kind": "stock",
+    "coingeckoId": "oklo-xstock",
+    "solanaMint": "XsJb1p4Ks6VFggq68JyMz7S3kdRfkqh4wA6EMyxi4DD",
+    "rwaId": "oklo",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Oklo (OKLO) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "OKL"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.3135,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 22.26,
+   "image": "https://coin-images.coingecko.com/coins/images/69622/large/Ticker_OKLOx__Company_Name_Oklo__size_200x200.png?1759233239"
+  },
+  {
+   "asset": {
+    "id": "fundrise-innovation-fund-llc",
+    "name": "Fundrise Innovation Fund, LLC",
+    "ticker": "VCXx",
+    "kind": "stock",
+    "coingeckoId": "fundrise-innovation-fund-llc-xstock",
+    "solanaMint": "Xs7UsqobM3EJgMeHwdAbmDBCZH1G5WTCjatpeYcCr8x",
+    "rwaId": "fundrise-innovation-fund",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Fundrise Innovation Fund (VCX) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "VCX"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.5,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 15.22,
+   "image": "https://coin-images.coingecko.com/coins/images/102172730/large/VCXx.png?1775058038"
+  },
+  {
+   "asset": {
+    "id": "uber",
+    "name": "Uber",
+    "ticker": "UBERx",
+    "kind": "stock",
+    "coingeckoId": "uber-xstock",
+    "solanaMint": "XsAsZLF4MmsvS1sDxRMrUz7REjHfwbC9UAMXSRBqgEB",
+    "rwaId": "uber",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Uber (UBER) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "UBE"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 25172.3452,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 12.53,
+   "image": "https://coin-images.coingecko.com/coins/images/69640/large/Ticker_UBERx__Company_Name_UBER__size_200x200.png?1759233658"
+  },
+  {
+   "asset": {
+    "id": "virgin-galactic",
+    "name": "Virgin Galactic",
+    "ticker": "SPCEx",
+    "kind": "stock",
+    "coingeckoId": "virgin-galactic-xstock",
+    "solanaMint": "Xsgrm4D6VBTfDx5bs7GNdjtmWDgZ8V79r3YpsYwf5py",
+    "rwaId": "virgin-galactic",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Virgin Galactic (SPCE) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "SPC"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.0416,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 10.05,
+   "image": "https://coin-images.coingecko.com/coins/images/69652/large/Ticker_Virgin_Galactic_xStock__Company_Name_SPCEx__size_200x200.png?1759233839"
+  },
+  {
+   "asset": {
+    "id": "philip-morris",
+    "name": "Philip Morris",
+    "ticker": "PMx",
+    "kind": "stock",
+    "coingeckoId": "philip-morris-xstock",
+    "solanaMint": "Xsba6tUnSjDae2VcopDB6FGGDaxRrewFCDa5hKn5vT3",
+    "rwaId": "philip-morris",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Philip Morris (PM) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "PM"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.002043202403,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 4.05,
+   "image": "https://coin-images.coingecko.com/coins/images/55637/large/Ticker_PM__Company_Name_philip_morris__size_200x200_2x.png?1746863284"
+  },
+  {
+   "asset": {
+    "id": "astrazeneca",
+    "name": "AstraZeneca",
+    "ticker": "AZNx",
+    "kind": "stock",
+    "coingeckoId": "astrazeneca-xstock",
+    "solanaMint": "Xs3ZFkPYT2BN7qBMqf1j1bfTeTm1rFzEFSsQ1z3wAKU",
+    "rwaId": "astrazeneca",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of AstraZeneca (AZN) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "AZN"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 4048.1087,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 0.772903,
+   "image": "https://coin-images.coingecko.com/coins/images/55594/large/Ticker_AZN__Company_Name_astrazeneca__size_200x200_2x.png?1746809263"
+  },
+  {
+   "asset": {
+    "id": "ton",
+    "name": "TON",
+    "ticker": "TONXx",
+    "kind": "stock",
+    "coingeckoId": "ton-xstock",
+    "solanaMint": "XscE4GUcsYhcyZu5ATiGUMmhxYa1D5fwbpJw4K6K4dp",
+    "rwaId": "ton",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of TON (TONX) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "TON"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": null,
+   "liquidityLabel": null,
+   "volume24hUsd": 0,
+   "image": "https://coin-images.coingecko.com/coins/images/69617/large/Ticker_TONx__Company_Name_TON__size_200x200.png?1759233179"
+  },
+  {
+   "asset": {
+    "id": "global-x-uranium-etf",
+    "name": "Global X Uranium ETF",
+    "ticker": "URAx",
+    "kind": "etf",
+    "coingeckoId": "global-x-uranium-etf-xstock",
+    "solanaMint": "Xsq9sEQjYiUTSZ55RrbHAzVfz8HotwFGrqgxkgiv4LB",
+    "rwaId": "global-x-uranium-etf",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Global X Uranium ETF (URA) fund. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "URA"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.1772,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 0,
+   "image": "https://coin-images.coingecko.com/coins/images/102176414/large/URAx.png?1787822889"
+  },
+  {
+   "asset": {
+    "id": "terawulf",
+    "name": "TeraWulf",
+    "ticker": "WULFx",
+    "kind": "stock",
+    "coingeckoId": "terawulf-xstock",
+    "solanaMint": "XsuwUbQSzCJN2wZabD1Gxf1MER2Ypa7hMzVMYB2WawJ",
+    "rwaId": "terawulf",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Terawulf (WULF) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "WUL"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 1.3863,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 0,
+   "image": "https://coin-images.coingecko.com/coins/images/69625/large/Ticker_WULFx__Company_Name_TeraWulf__size_200x200.png?1759233242"
+  },
+  {
+   "asset": {
+    "id": "cleanspark",
+    "name": "CleanSpark",
+    "ticker": "CLSKx",
+    "kind": "stock",
+    "coingeckoId": "cleanspark-xstock",
+    "solanaMint": "Xsn3H7ACEpSF2ULxeiD6kW4jRZXpurh8ZPttyfoS56W",
+    "rwaId": "cleanspark",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of CleanSpark (CLSK) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "CLS"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.5451,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 0,
+   "image": "https://coin-images.coingecko.com/coins/images/69638/large/Ticker_CLSKx__Company_Name_CleanSpark__size_200x200.png?1759233644"
+  },
+  {
+   "asset": {
+    "id": "riot-platforms",
+    "name": "Riot Platforms",
+    "ticker": "RIOTx",
+    "kind": "stock",
+    "coingeckoId": "riot-platforms-xstock",
+    "solanaMint": "Xs31mE5EiqjSHEaiX9QDKCN6NvSGCqpJ6f1FNq2wri5",
+    "rwaId": "riot-platforms",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Riot Platforms (RIOT) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "RIO"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 11334.582499999999,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 0,
+   "image": "https://coin-images.coingecko.com/coins/images/69624/large/Ticker_RIOTx__Company_Name_Riot_Platforms__size_200x200.png?1759233241"
+  },
+  {
+   "asset": {
+    "id": "vaneck-agribusiness-etf",
+    "name": "VanEck Agribusiness ETF",
+    "ticker": "MOOx",
+    "kind": "etf",
+    "coingeckoId": "vaneck-agribusiness-etf-xstock",
+    "solanaMint": "Xs72K1Ta1D5ccNy3RzSyQWGgZywWvphX78pL8WBk1Bo",
+    "rwaId": "vaneck-agribusiness-etf",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of VanEck Agribusiness ETF (MOO) fund. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "MOO"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.8108,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 0,
+   "image": "https://coin-images.coingecko.com/coins/images/102172851/large/vaneck.png?1776234552"
+  },
+  {
+   "asset": {
+    "id": "roblox",
+    "name": "Roblox",
+    "ticker": "RBLXx",
+    "kind": "stock",
+    "coingeckoId": "roblox-xstock",
+    "solanaMint": "Xss5RAku5EH6UViFdvW7ss9xQjwQLsrs2opPMhb3k43",
+    "rwaId": "roblox",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of Roblox (RBLX) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "RBL"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 0.1719,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 0,
+   "image": "https://coin-images.coingecko.com/coins/images/69648/large/Ticker_RBLXx__Company_Name_Roblox__size_200x200.png?1759233781"
+  },
+  {
+   "asset": {
+    "id": "sharplink-gaming",
+    "name": "SharpLink Gaming",
+    "ticker": "SBETx",
+    "kind": "stock",
+    "coingeckoId": "sharplink-gaming-xstock",
+    "solanaMint": "XsEoih2x6nZuUjFwzGoba6MFmtzCkzW2c4YAm6baQbq",
+    "rwaId": "sharplink-gaming-inc",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of SharpLink Gaming (SBET) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "SBE"
+    }
+   },
+   "listed": false,
+   "liquidityUsd": 73.3108,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 0,
+   "image": "https://coin-images.coingecko.com/coins/images/69639/large/Ticker_SBETx__Company_Name_SharpLink_Gaming__size_200x200.png?1759233651"
+  },
+  {
+   "asset": {
+    "id": "strategy-pp-variable",
+    "name": "Strategy preferred (STRC)",
+    "ticker": "STRCx",
+    "kind": "stock",
+    "coingeckoId": "strategy-pp-variable-xstock",
+    "solanaMint": "Xs78JED6PFZxWc2wCEPspZW9kL3Se5J7L5TChKgsidH",
+    "rwaId": "strategy-pp-variable",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks STRC, a preferred share issued by Strategy (formerly MicroStrategy). It pays a variable dividend and doesn't follow Strategy's common stock.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "STR"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 356917.8054,
+   "liquidityLabel": "Okay",
+   "volume24hUsd": 574331,
+   "image": "https://coin-images.coingecko.com/coins/images/71033/large/Ticker_STRCx__Company_Name_Strategy_PP_Variable__size_200x200.png?1765380234"
+  },
+  {
+   "asset": {
+    "id": "dfdv",
+    "name": "DeFi Development",
+    "ticker": "DFDVx",
+    "kind": "stock",
+    "coingeckoId": "dfdv-xstock",
+    "solanaMint": "Xs2yquAgsHByNzx68WJC55WHjHBvG9JsMB7CWjTLyPy",
+    "rwaId": "defi-development-corp",
+    "issuerId": "xstocks-ecosystem",
+    "about": "Tracks the price of DeFi Development Corp. (DFDV) stock. Tokenized by xStocks on Solana.",
+    "tile": {
+     "bg": "#101814",
+     "fg": "#FFFFFF",
+     "mark": "DFD"
+    }
+   },
+   "listed": true,
+   "liquidityUsd": 91804.7359,
+   "liquidityLabel": "Thin",
+   "volume24hUsd": 93524,
+   "image": "https://coin-images.coingecko.com/coins/images/66919/large/DFDVx.png?1751053171"
+  }
+ ],
+ "filtered": [
+  {
+   "coingeckoId": "sk-hynix-xstock",
+   "name": "SK Hynix xStock",
+   "reason": "underlying isn't US-listed"
+  },
+  {
+   "coingeckoId": "wrapped-sp500-xstock",
+   "name": "Wrapped SP500 xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-nasdaq-xstock",
+   "name": "Wrapped Nasdaq xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-nvidia-xstock",
+   "name": "Wrapped NVIDIA xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-spacex-xstock",
+   "name": "Wrapped SpaceX xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-tesla-xstock",
+   "name": "Wrapped Tesla xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-circle-xstock",
+   "name": "Wrapped Circle xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-alphabet-xstock",
+   "name": "Wrapped Alphabet xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-sk-hynix-xstock",
+   "name": "Wrapped SK hynix xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-vaneck-semiconductor-etf-xstock",
+   "name": "Wrapped VanEck Semiconductor ETF xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-micron-technology-xstock",
+   "name": "Wrapped Micron Technology xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-apple-xstock",
+   "name": "Wrapped Apple xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-tencent-xstock",
+   "name": "Wrapped Tencent xStock",
+   "reason": "underlying isn't US-listed"
+  },
+  {
+   "coingeckoId": "wrapped-meta-xstock",
+   "name": "Wrapped Meta xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-microsoft-xstock",
+   "name": "Wrapped Microsoft xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-microstrategy-xstock",
+   "name": "Wrapped MicroStrategy xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-pop-mart-international-xstock",
+   "name": "Wrapped Pop Mart International xStock",
+   "reason": "underlying isn't US-listed"
+  },
+  {
+   "coingeckoId": "wrapped-tsmc-xstock",
+   "name": "Wrapped TSMC xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-bitmine-xstock",
+   "name": "Wrapped Bitmine xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "shein-xstock",
+   "name": "SHEIN xStock",
+   "reason": "underlying isn't US-listed"
+  },
+  {
+   "coingeckoId": "wrapped-xiaomi-xstock",
+   "name": "Wrapped Xiaomi xStock",
+   "reason": "underlying isn't US-listed"
+  },
+  {
+   "coingeckoId": "wrapped-intel-xstock",
+   "name": "Wrapped Intel xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-robinhood-xstock",
+   "name": "Wrapped Robinhood xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-oracle-xstock",
+   "name": "Wrapped Oracle xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-coinbase-xstock",
+   "name": "Wrapped Coinbase xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "wrapped-sandisk-corporation-xstock",
+   "name": "Wrapped Sandisk Corporation xStock",
+   "reason": "no Solana mint"
+  },
+  {
+   "coingeckoId": "bending-spoons-xstock",
+   "name": "Bending Spoons xStock",
+   "reason": "underlying isn't US-listed"
+  },
+  {
+   "coingeckoId": "sandisk-corporation-xstock",
+   "name": "Sandisk Corporation xStock",
+   "reason": "$29k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "tqqq-xstock",
+   "name": "TQQQ xStock",
+   "reason": "excluded: leveraged fund"
+  },
+  {
+   "coingeckoId": "amd-xstock",
+   "name": "AMD xStock",
+   "reason": "$26k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "marvell-xstock",
+   "name": "Marvell xStock",
+   "reason": "$14k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "oracle-xstock",
+   "name": "Oracle xStock",
+   "reason": "$14k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "bitmine-xstock",
+   "name": "Bitmine xStock",
+   "reason": "$14k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "netflix-xstock",
+   "name": "Netflix xStock",
+   "reason": "$36k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "vanguard-xstock",
+   "name": "Vanguard xStock",
+   "reason": "$1k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "ishares-silver-trust-xstock",
+   "name": "iShares Silver Trust xStock",
+   "reason": "$5k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "mara-xstock",
+   "name": "MARA xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "asml-xstock",
+   "name": "ASML xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "eli-lilly-xstock",
+   "name": "Eli Lilly xStock",
+   "reason": "$7k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "international-business-machines-xstock",
+   "name": "International Business Machines xStock",
+   "reason": "$5k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "applovin-xstock",
+   "name": "AppLovin xStock",
+   "reason": "$1k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "crowdstrike-xstock",
+   "name": "CrowdStrike xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "tbll-xstock",
+   "name": "TBLL xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "chevron-xstock",
+   "name": "Chevron xStock",
+   "reason": "$2k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "russell-2000-xstock",
+   "name": "Russell 2000 xStock",
+   "reason": "no Solana pools"
+  },
+  {
+   "coingeckoId": "cisco-xstock",
+   "name": "Cisco xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "johnson-johnson-xstock",
+   "name": "Johnson & Johnson xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "vanguard-total-world-xstock",
+   "name": "Vanguard Total World xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "unitedhealth-xstock",
+   "name": "UnitedHealth xStock",
+   "reason": "$23k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "jpmorgan-chase-xstock",
+   "name": "JPMorgan Chase xStock",
+   "reason": "$5k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "exxon-mobil-xstock",
+   "name": "Exxon Mobil xStock",
+   "reason": "$30k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "novo-nordisk-xstock",
+   "name": "Novo Nordisk xStock",
+   "reason": "$13k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "energy-select-sector-spdr-fund-xstock",
+   "name": "Energy Select Sector SPDR Fund xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "moderna-xstock",
+   "name": "Moderna xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "jersey-mike-s-subs-xstock",
+   "name": "Jersey Mike's Subs xStock",
+   "reason": "no Solana pools"
+  },
+  {
+   "coingeckoId": "salesforce-xstock",
+   "name": "Salesforce xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "goldman-sachs-xstock",
+   "name": "Goldman Sachs xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "visa-xstock",
+   "name": "Visa xStock",
+   "reason": "$3k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "procter-gamble-xstock",
+   "name": "Procter & Gamble xStock",
+   "reason": "$3k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "pfizer-xstock",
+   "name": "Pfizer xStock",
+   "reason": "$2k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "global-x-copper-miners-xstock",
+   "name": "Global X Copper Miners xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "abbvie-xstock",
+   "name": "AbbVie xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "pepsico-xstock",
+   "name": "PepsiCo xStock",
+   "reason": "$20k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "ton-xstock",
+   "name": "TON xStock",
+   "reason": "no Solana pools"
+  },
+  {
+   "coingeckoId": "core-msci-emerging-markets-xstock",
+   "name": "Core MSCI Emerging Markets xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "uber-xstock",
+   "name": "Uber xStock",
+   "reason": "$25k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "fundrise-innovation-fund-llc-xstock",
+   "name": "Fundrise Innovation Fund, LLC xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "bank-of-america-xstock",
+   "name": "Bank of America xStock",
+   "reason": "$1k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "abrdn-physical-platinum-shares-xstock",
+   "name": "abrdn Physical Platinum Shares xStock",
+   "reason": "no Solana pools"
+  },
+  {
+   "coingeckoId": "constellation-energy-corporation-xstock",
+   "name": "Constellation Energy Corporation xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "oklo-xstock",
+   "name": "Oklo xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "schwab-international-equity-xstock",
+   "name": "Schwab International Equity xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "walmart-xstock",
+   "name": "Walmart xStock",
+   "reason": "$24k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "global-x-uranium-etf-xstock",
+   "name": "Global X Uranium ETF xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "amber-xstock",
+   "name": "Amber xStock",
+   "reason": "$16k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "paypal-xstock",
+   "name": "PayPal xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "merck-xstock",
+   "name": "Merck xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "accenture-xstock",
+   "name": "Accenture xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "abrdn-physical-palladium-shares-xstock",
+   "name": "abrdn Physical Palladium Shares xStock",
+   "reason": "no Solana pools"
+  },
+  {
+   "coingeckoId": "vida-global-xstock",
+   "name": "Vida Global xStock",
+   "reason": "excluded: company details not verified"
+  },
+  {
+   "coingeckoId": "danaher-xstock",
+   "name": "Danaher xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "mastercard-xstock",
+   "name": "Mastercard xStock",
+   "reason": "$1k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "abbott-xstock",
+   "name": "Abbott xStock",
+   "reason": "$2k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "terawulf-xstock",
+   "name": "TeraWulf xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "bit-digital-xstock",
+   "name": "Bit Digital xStock",
+   "reason": "no Solana pools"
+  },
+  {
+   "coingeckoId": "cleanspark-xstock",
+   "name": "CleanSpark xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "astrazeneca-xstock",
+   "name": "AstraZeneca xStock",
+   "reason": "$4k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "philip-morris-xstock",
+   "name": "Philip Morris xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "riot-platforms-xstock",
+   "name": "Riot Platforms xStock",
+   "reason": "$11k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "thermo-fisher-xstock",
+   "name": "Thermo Fisher xStock",
+   "reason": "$15k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "linde-xstock",
+   "name": "Linde xStock",
+   "reason": "$2k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "honeywell-xstock",
+   "name": "Honeywell xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "open-xstock",
+   "name": "OPEN xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "home-depot-xstock",
+   "name": "Home Depot xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "medtronic-xstock",
+   "name": "Medtronic xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "vaneck-agribusiness-etf-xstock",
+   "name": "VanEck Agribusiness ETF xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "roblox-xstock",
+   "name": "Roblox xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "bitgo-xstock",
+   "name": "Bitgo xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "galaxy-digital-xstock",
+   "name": "Galaxy Digital xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "adobe-xstock",
+   "name": "Adobe xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "ast-spacemobile-xstock",
+   "name": "AST SpaceMobile xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "sharplink-gaming-xstock",
+   "name": "SharpLink Gaming xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "palo-alto-networks-xstock",
+   "name": "Palo Alto Networks xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "micron-technology-xstock",
+   "name": "Micron Technology xStock",
+   "reason": "$38k Solana liquidity (under $50k)"
+  },
+  {
+   "coingeckoId": "virgin-galactic-xstock",
+   "name": "Virgin Galactic xStock",
+   "reason": "$0k Solana liquidity (under $50k)"
+  }
+ ]
+}

@@ -8,7 +8,9 @@ import type { CoinDetail, CoinMarket, RwaListItem } from "@/lib/coingecko/types"
 import { liquidityLabel, summarizePools, type LiquidityLabel } from "@/lib/liquidity/summary";
 import { LIQUIDITY_THRESHOLDS_USD } from "@/lib/liquidity/thresholds";
 import { toPlainText } from "@/lib/text/description";
-import { DISCOVERED_OVERRIDES, REGISTRY, findAsset, type Asset } from "./registry";
+import { after } from "next/server";
+import snapshot from "./catalog-snapshot.json";
+import { DISCOVERED_OVERRIDES, LEVERAGED_NAME, REGISTRY, findAsset, type Asset } from "./registry";
 
 /**
  * Every asset we know: the curated registry (featured, in its order) plus the rest of CoinGecko's xStocks category,
@@ -35,6 +37,17 @@ export interface Catalog {
  * US-listed ADRs (TSM, NVO, AZN, ASML) count as US. Checked 3 Dec 2026 against the xStocks category.
  */
 const NON_US = new Set(["skhyx", "sheinx", "bspx", "wtcentx", "wxiaox", "wpopmtx"]);
+
+/** Never listed either: anything CoinGecko files as a pre-IPO product (not a listed share). */
+const PRE_IPO_CATEGORY = /pre-?ipo/i;
+
+/** Why a discovered coin must never be listed, whatever its liquidity; null when it may be. */
+export function exclusion(market: Pick<CoinMarket, "id" | "name">, rwaName: string | null): string | null {
+  const fix = DISCOVERED_OVERRIDES[market.id]?.exclude;
+  if (fix) return `excluded: ${fix}`;
+  if (LEVERAGED_NAME.test(market.name) || (rwaName && LEVERAGED_NAME.test(rwaName))) return "excluded: leveraged or inverse product";
+  return null;
+}
 
 const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const ETF_CATEGORY = /Exchange-Traded (Funds|Product)/i;
@@ -122,7 +135,7 @@ async function mapLimit<T, R>(items: readonly T[], limit: number, fn: (item: T, 
   return out;
 }
 
-async function buildCatalog(): Promise<Catalog> {
+export async function buildCatalog(): Promise<Catalog> {
   // Mints from one /coins/list call (same platforms data as /coins/{id}), so a cold build is ~130 calls, not ~240.
   const [markets, rwas, coins] = await Promise.all([
     cgGet<CoinMarket[]>("/coins/markets", { vs_currency: "usd", category: XSTOCKS_CATEGORY, per_page: 250 }, { ttlMs: TTL.metadata }),
@@ -148,8 +161,14 @@ async function buildCatalog(): Promise<Catalog> {
     mapLimit(REGISTRY, 8, (a) => (a.kind === "cash" ? Promise.resolve(null) : pools(a.solanaMint))),
     mapLimit(candidates, 16, (c) => pools(c.mint)),
   ]);
-  const verdicts = candidates.map((c, i) => listing({ kind: "stock" } as Asset, false, candidateLiq[i]));
+  const verdicts = candidates.map((c, i) => {
+    const why = exclusion(c.market, matchRwa(c.market.symbol, rwas)?.name ?? null);
+    return why ? { listed: false, reason: why } : listing({ kind: "stock" } as Asset, false, candidateLiq[i]);
+  });
   const details = await mapLimit(candidates, 16, (c, i) => (verdicts[i].listed ? getCoinDetail(c.market.id).catch(() => null) : Promise.resolve(null)));
+  details.forEach((d, i) => {
+    if (d?.categories?.some((cat) => PRE_IPO_CATEGORY.test(cat))) verdicts[i] = { listed: false, reason: "excluded: pre-IPO, not a listed share" };
+  });
 
   const taken = new Set(REGISTRY.map((a) => a.id));
   const missingImages = REGISTRY.filter((a) => !marketById.has(a.coingeckoId)).map((a) => a.coingeckoId);
@@ -174,40 +193,46 @@ async function buildCatalog(): Promise<Catalog> {
     if (verdicts[i].reason) filtered.push({ coingeckoId: c.market.id, name: c.market.name, reason: verdicts[i].reason! });
     rest.push(entry(asset, verdicts[i].listed, candidateLiq[i]));
   });
-  // Featured (curated order) first, then the rest by 24h volume.
-  rest.sort((a, b) => (b.volume24hUsd ?? 0) - (a.volume24hUsd ?? 0));
+  // Featured (curated order) first, then the rest by 24h volume; overrides marked `last` at the very end.
+  const sunk = (e: CatalogEntry) => (DISCOVERED_OVERRIDES[e.asset.coingeckoId]?.last ? 1 : 0);
+  rest.sort((a, b) => sunk(a) - sunk(b) || (b.volume24hUsd ?? 0) - (a.volume24hUsd ?? 0));
   return { entries: [...featured, ...rest], filtered };
 }
 
-const CURATED_ONLY: Catalog = {
-  entries: REGISTRY.map((asset) => ({ asset, listed: true, liquidityUsd: null, liquidityLabel: null, volume24hUsd: null, image: null })),
-  filtered: [],
-};
+/**
+ * Never blocks: a snapshot committed to the repo (scripts/snapshot-catalog.ts) is served from the first request,
+ * and a fresh catalog is built in the background (after the response) when it's older than an hour.
+ * shortcut: per-process state; each server instance refreshes on its own. A shared store would dedupe that.
+ */
+let state: { at: number; catalog: Catalog } = { at: 0, catalog: snapshot as unknown as Catalog };
+let pending: Promise<void> | null = null;
 
-// shortcut: per-process cache like the CoinGecko client's; a cold instance builds it once (~130 calls, a few seconds).
-let state: { at: number; catalog: Catalog } | null = null;
-let pending: Promise<Catalog> | null = null;
-
-function refresh(): Promise<Catalog> {
+function refresh(): Promise<void> {
   pending ??= buildCatalog()
     .then((catalog) => {
       state = { at: Date.now(), catalog };
-      console.info(`[catalog] ${catalog.entries.filter((e) => e.listed).length} listed, ${catalog.filtered.length} filtered`);
-      return catalog;
+      console.info(`[catalog] refreshed: ${catalog.entries.filter((e) => e.listed).length} listed, ${catalog.filtered.length} filtered`);
     })
     .catch((err) => {
-      console.error("[catalog] build failed, using the curated list:", err instanceof Error ? err.message : err);
-      state = state ?? { at: Date.now() - TTL.metadata + 60_000, catalog: CURATED_ONLY }; // retry in a minute
-      return state.catalog;
+      console.error("[catalog] refresh failed, keeping the previous catalog:", err instanceof Error ? err.message : err);
+      state = { ...state, at: Date.now() - TTL.metadata + 60_000 }; // retry in a minute
     })
     .finally(() => (pending = null));
   return pending;
 }
 
-/** Hourly; a stale catalog is served while the next one builds, so only a cold start waits. */
+function refreshInBackground() {
+  if (pending || process.env.NODE_ENV === "test") return; // tests never call CoinGecko in the background
+  try {
+    after(refresh); // inside a request: runs after the response, kept alive by the platform
+  } catch {
+    void refresh(); // outside a request (scripts)
+  }
+}
+
+/** The current catalog, instantly. Starts a background refresh when it's over an hour old. */
 export async function getCatalog(): Promise<Catalog> {
-  if (!state) return refresh();
-  if (Date.now() - state.at > TTL.metadata) void refresh();
+  if (Date.now() - state.at > TTL.metadata) refreshInBackground();
   return state.catalog;
 }
 
@@ -222,8 +247,4 @@ export async function isListed(id: string): Promise<boolean> {
   return !!(await getCatalog()).entries.find((e) => e.asset.id === id)?.listed;
 }
 
-/** Test hook. */
-export const resetCatalog = () => {
-  state = null;
-  pending = null;
-};
+
