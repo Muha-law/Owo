@@ -46,3 +46,14 @@ body {
 ::selection {
   background: #cde8d9;
 }
+
+/* Welcome's floating cards (Owo App.dc.html); used through motion-safe: only. */
+@keyframes owo-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}

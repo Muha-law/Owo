@@ -137,7 +137,7 @@ export function Sidebar() {
               <CopyButton
                 text={address}
                 what="wallet address"
-                className="min-h-8 border-0 bg-transparent px-2 text-[11px] font-medium text-brand-bright hover:text-surface"
+                className="min-h-8 px-2 text-[11px] font-medium text-brand-bright hover:text-surface"
               />
             </span>
           </div>
