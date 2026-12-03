@@ -47,7 +47,7 @@ function TradePanel({ asset, canBuy }: { asset: Asset; canBuy: boolean }) {
   return (
     <section aria-label={`Trade ${asset.name}`} className="rounded-card border border-line bg-surface p-5">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-lg font-bold">
+        <h2 className="text-[15px] font-semibold tracking-[-0.015em]">
           {current === "buy" ? "Buy" : "Sell"} {asset.name}
         </h2>
         {held && canBuy && (
