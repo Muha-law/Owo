@@ -20,7 +20,7 @@ export default async function AssetPage({ params }: PageProps<"/asset/[id]">) {
   return (
     <>
       <AssetView asset={asset} />
-      <PriceAttribution />
+      <PriceAttribution charts />
     </>
   );
 }

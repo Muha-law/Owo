@@ -1,5 +1,5 @@
 import type { FairPriceStatus } from "@/lib/fairprice/check";
-import type { FairPrice } from "@/lib/fairprice/service";
+import type { FairPrice, ReferenceMethod } from "@/lib/fairprice/service";
 import { formatUsd } from "@/lib/format";
 
 const COPY: Record<FairPriceStatus, { title: string; card: string; titleInk: string }> = {
@@ -8,6 +8,11 @@ const COPY: Record<FairPriceStatus, { title: string; card: string; titleInk: str
   small_discount: { title: "Small discount", card: "bg-warn-bg", titleInk: "text-warn-ink" },
   off: { title: "Price is off right now", card: "bg-down-soft", titleInk: "text-down" },
   unverified: { title: "Can't verify price right now", card: "bg-surface border border-line", titleInk: "text-ink" },
+};
+
+const REFERENCE_LABEL: Record<ReferenceMethod, string> = {
+  other_issuers: "Other issuers' average",
+  all_issuers: "Market average across issuers",
 };
 
 /** "0.2% above" / "0.04% below" / "same as". Two decimals when it would otherwise round to 0.0. */
@@ -64,7 +69,7 @@ export function FairPriceCard({ fairPrice, marketOpen }: { fairPrice: FairPrice 
   const diff = describeDiff(result.diffPct);
   const numbers =
     xstock.priceUsd !== null && reference?.priceUsd != null
-      ? `You pay ${formatUsd(xstock.priceUsd)} · Market average ${formatUsd(reference.priceUsd)} · ${diff}`
+      ? `You pay ${formatUsd(xstock.priceUsd)} · ${REFERENCE_LABEL[reference.method]} ${formatUsd(reference.priceUsd)} · ${diff}`
       : null;
 
   return (

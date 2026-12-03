@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkFairPrice } from "@/lib/fairprice/check";
+import { MIN_OTHER_ISSUER_VOLUME_USD, otherIssuersAverage } from "@/lib/fairprice/reference";
 import { describeDiff } from "@/components/asset/FairPriceCard";
 
 const status = (x: number | null, rwa: number | null) => checkFairPrice(x, rwa).status;
@@ -53,5 +54,32 @@ describe("describeDiff", () => {
     expect(describeDiff(-0.04)).toBe("0.04% below");
     expect(describeDiff(0)).toBe("same as market average");
     expect(describeDiff(null)).toBeNull();
+  });
+});
+
+describe("otherIssuersAverage", () => {
+  const t = (coin_id: string, usd: number, vol: number, flags: Partial<{ is_anomaly: boolean; is_stale: boolean }> = {}) => ({
+    coin_id,
+    market: { name: "m", identifier: "m" },
+    converted_last: { usd },
+    converted_volume: { usd: vol },
+    is_anomaly: false,
+    is_stale: false,
+    last_traded_at: "2026-12-03T00:00:00+00:00",
+    ...flags,
+  });
+  const ours = new Set(["ours"]);
+
+  it("weights by volume and leaves out our tokens, stale and anomalous tickers", () => {
+    const avg = otherIssuersAverage(
+      [t("ours", 999, 1e9), t("a", 100, 60_000), t("b", 110, 20_000), t("c", 500, 1e6, { is_stale: true }), t("d", 1, 1e6, { is_anomaly: true })],
+      ours
+    );
+    expect(avg).toMatchObject({ priceUsd: 102.5, volumeUsd: 80_000 });
+  });
+
+  it("is null when other issuers trade too little", () => {
+    expect(otherIssuersAverage([t("ours", 100, 1e9), t("a", 100, MIN_OTHER_ISSUER_VOLUME_USD - 1)], ours)).toBeNull();
+    expect(otherIssuersAverage([], ours)).toBeNull();
   });
 });

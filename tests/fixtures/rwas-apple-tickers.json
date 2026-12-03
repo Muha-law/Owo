@@ -1,0 +1,197 @@
+{
+  "name": "Apple",
+  "tickers": [
+    {
+      "coin_id": "apple-xstock",
+      "market": {
+        "name": "Kraken",
+        "identifier": "kraken"
+      },
+      "converted_last": {
+        "usd": 350.99
+      },
+      "converted_volume": {
+        "usd": 1682142
+      },
+      "is_anomaly": false,
+      "is_stale": false,
+      "last_traded_at": "2026-12-03T00:17:28+00:00"
+    },
+    {
+      "coin_id": "apple-xstock",
+      "market": {
+        "name": "BloFin",
+        "identifier": "blofin_spot"
+      },
+      "converted_last": {
+        "usd": 352.43
+      },
+      "converted_volume": {
+        "usd": 1504004
+      },
+      "is_anomaly": false,
+      "is_stale": false,
+      "last_traded_at": "2026-12-03T00:23:51+00:00"
+    },
+    {
+      "coin_id": "apple-xstock",
+      "market": {
+        "name": "BigONE",
+        "identifier": "bigone"
+      },
+      "converted_last": {
+        "usd": 352.27
+      },
+      "converted_volume": {
+        "usd": 863423
+      },
+      "is_anomaly": false,
+      "is_stale": false,
+      "last_traded_at": "2026-12-03T00:19:42+00:00"
+    },
+    {
+      "coin_id": "apple-xstock",
+      "market": {
+        "name": "LBank",
+        "identifier": "lbank"
+      },
+      "converted_last": {
+        "usd": 352.38
+      },
+      "converted_volume": {
+        "usd": 370265
+      },
+      "is_anomaly": false,
+      "is_stale": false,
+      "last_traded_at": "2026-12-03T00:23:52+00:00"
+    },
+    {
+      "coin_id": "apple-coinbase-tokenized-stock",
+      "market": {
+        "name": "Aero Slipstream (Base)",
+        "identifier": "aero-slipstream-base"
+      },
+      "converted_last": {
+        "usd": 350.64
+      },
+      "converted_volume": {
+        "usd": 9120759
+      },
+      "is_anomaly": false,
+      "is_stale": false,
+      "last_traded_at": "2026-12-03T00:23:19+00:00"
+    },
+    {
+      "coin_id": "apple-bstocks-tokenized-stock",
+      "market": {
+        "name": "LBank",
+        "identifier": "lbank"
+      },
+      "converted_last": {
+        "usd": 351.21
+      },
+      "converted_volume": {
+        "usd": 1015603
+      },
+      "is_anomaly": false,
+      "is_stale": false,
+      "last_traded_at": "2026-12-03T00:23:52+00:00"
+    },
+    {
+      "coin_id": "apple-robinhood-tokenized-stock",
+      "market": {
+        "name": "Metric (Robinhood)",
+        "identifier": "metric-robinhood"
+      },
+      "converted_last": {
+        "usd": 350.5
+      },
+      "converted_volume": {
+        "usd": 538104
+      },
+      "is_anomaly": false,
+      "is_stale": false,
+      "last_traded_at": "2026-12-03T00:23:52+00:00"
+    },
+    {
+      "coin_id": "apple-ondo-tokenized-stock",
+      "market": {
+        "name": "KCEX",
+        "identifier": "kcex"
+      },
+      "converted_last": {
+        "usd": 350.7
+      },
+      "converted_volume": {
+        "usd": 452892
+      },
+      "is_anomaly": false,
+      "is_stale": false,
+      "last_traded_at": "2026-12-03T00:23:54+00:00"
+    },
+    {
+      "coin_id": "apple-bstocks-tokenized-stock",
+      "market": {
+        "name": "Binance",
+        "identifier": "binance"
+      },
+      "converted_last": {
+        "usd": 350.77
+      },
+      "converted_volume": {
+        "usd": 400332
+      },
+      "is_anomaly": false,
+      "is_stale": false,
+      "last_traded_at": "2026-12-03T00:23:52+00:00"
+    },
+    {
+      "coin_id": "apple-robinhood-tokenized-stock",
+      "market": {
+        "name": "Uniswap V3 (Robinhood)",
+        "identifier": "uniswap-v3-robinhood"
+      },
+      "converted_last": {
+        "usd": 350.75
+      },
+      "converted_volume": {
+        "usd": 391004
+      },
+      "is_anomaly": false,
+      "is_stale": false,
+      "last_traded_at": "2026-12-03T00:23:53+00:00"
+    },
+    {
+      "coin_id": "apple-robinhood-tokenized-stock",
+      "market": {
+        "name": "Metric (Robinhood)",
+        "identifier": "metric-robinhood"
+      },
+      "converted_last": {
+        "usd": 356.19
+      },
+      "converted_volume": {
+        "usd": 5420.23
+      },
+      "is_anomaly": false,
+      "is_stale": true,
+      "last_traded_at": "2026-11-27T13:54:28+00:00"
+    },
+    {
+      "coin_id": "apple-robinhood-tokenized-stock",
+      "market": {
+        "name": "Rialto",
+        "identifier": "rialto"
+      },
+      "converted_last": {
+        "usd": 350.75
+      },
+      "converted_volume": {
+        "usd": 1187.49
+      },
+      "is_anomaly": true,
+      "is_stale": false,
+      "last_traded_at": "2026-12-02T20:42:23+00:00"
+    }
+  ]
+}
