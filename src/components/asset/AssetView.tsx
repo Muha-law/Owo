@@ -9,7 +9,9 @@ import { rangeChange } from "@/lib/chart/change";
 import type { ChartRange } from "@/lib/coingecko/charts";
 import type { FairPrice } from "@/lib/fairprice/service";
 import { formatNgn, formatPct, formatUsd } from "@/lib/format";
+import { getJson } from "@/lib/getJson";
 import { pollWhileVisible } from "@/lib/poll";
+import { buyLabel, useSession } from "@/components/auth/session";
 import { useMarketOpen } from "@/components/market/useMarketOpen";
 import { AssetDetails } from "./AssetDetails";
 import { AssetTile } from "./AssetTile";
@@ -40,15 +42,6 @@ function subline(asset: Asset, detail: AssetDetail | null): string {
   return parts.join(" · ");
 }
 
-async function getJson<T>(url: string): Promise<T | null> {
-  try {
-    const res = await fetch(url);
-    return res.ok ? ((await res.json()) as T) : null;
-  } catch {
-    return null;
-  }
-}
-
 type ChartState = { range: ChartRange; prices: ChartPoint[] } | null;
 
 export function AssetView({ asset }: { asset: Asset }) {
@@ -64,6 +57,7 @@ export function AssetView({ asset }: { asset: Asset }) {
   const [chartFailed, setChartFailed] = useState(false);
 
   const marketOpen = useMarketOpen();
+  const session = useSession();
 
   useEffect(() => {
     let cancelled = false;
@@ -268,7 +262,7 @@ export function AssetView({ asset }: { asset: Asset }) {
             disabled
             className="min-h-12 rounded-button bg-ink text-sm font-semibold text-surface disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Connect wallet to buy
+            {buyLabel(session)}
           </button>
         </div>
       </div>

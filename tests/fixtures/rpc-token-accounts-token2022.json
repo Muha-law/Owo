@@ -1,0 +1,137 @@
+{
+  "context": {
+    "slot": 476772028,
+    "apiVersion": "4.3.0-beta.2"
+  },
+  "value": [
+    {
+      "pubkey": "9ef7TJWyeBfQ894BacgD1bbfBRRDtGUfWG7X3wHMtWYj",
+      "account": {
+        "lamports": 2136720,
+        "data": {
+          "program": "spl-token-2022",
+          "parsed": {
+            "info": {
+              "extensions": [
+                {
+                  "extension": "immutableOwner"
+                },
+                {
+                  "extension": "pausableAccount"
+                },
+                {
+                  "extension": "transferHookAccount",
+                  "state": {
+                    "transferring": false
+                  }
+                }
+              ],
+              "isNative": false,
+              "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+              "owner": "GQEwLMrpyr9x99CnHFAnQhHrwm7a36Qc1FYEw9Cdp6kG",
+              "state": "initialized",
+              "tokenAmount": {
+                "amount": "107873888647",
+                "decimals": 8,
+                "uiAmount": 1081.78103211,
+                "uiAmountString": "1081.78103211"
+              }
+            },
+            "type": "account"
+          },
+          "space": 179
+        },
+        "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "executable": false,
+        "rentEpoch": 18446744073709552000,
+        "space": 179
+      }
+    },
+    {
+      "pubkey": "G6TvRWBgZbN6cFHhFgwHz6CVe6FcW3De8cXRT7A3khKZ",
+      "account": {
+        "lamports": 2136720,
+        "data": {
+          "program": "spl-token-2022",
+          "parsed": {
+            "info": {
+              "extensions": [
+                {
+                  "extension": "immutableOwner"
+                },
+                {
+                  "extension": "pausableAccount"
+                },
+                {
+                  "extension": "transferHookAccount",
+                  "state": {
+                    "transferring": false
+                  }
+                }
+              ],
+              "isNative": false,
+              "mint": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
+              "owner": "GQEwLMrpyr9x99CnHFAnQhHrwm7a36Qc1FYEw9Cdp6kG",
+              "state": "initialized",
+              "tokenAmount": {
+                "amount": "27352328495",
+                "decimals": 8,
+                "uiAmount": 274.56330337,
+                "uiAmountString": "274.56330337"
+              }
+            },
+            "type": "account"
+          },
+          "space": 179
+        },
+        "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "executable": false,
+        "rentEpoch": 18446744073709552000,
+        "space": 179
+      }
+    },
+    {
+      "pubkey": "6eRydpnHFVpepVkxhrbsneCsLRVd8FxQSnH2S1YB7nG",
+      "account": {
+        "lamports": 1559560,
+        "data": {
+          "program": "spl-token-2022",
+          "parsed": {
+            "info": {
+              "extensions": [
+                {
+                  "extension": "immutableOwner"
+                },
+                {
+                  "extension": "pausableAccount"
+                },
+                {
+                  "extension": "transferHookAccount",
+                  "state": {
+                    "transferring": false
+                  }
+                }
+              ],
+              "isNative": false,
+              "mint": "Xsb9Hu9KkxJxMNoaogz7UYsNS3VHvLCqwT9S1mRyVGE",
+              "owner": "GQEwLMrpyr9x99CnHFAnQhHrwm7a36Qc1FYEw9Cdp6kG",
+              "state": "initialized",
+              "tokenAmount": {
+                "amount": "424976",
+                "decimals": 8,
+                "uiAmount": 0.00424976,
+                "uiAmountString": "0.00424976"
+              }
+            },
+            "type": "account"
+          },
+          "space": 179
+        },
+        "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "executable": false,
+        "rentEpoch": 18446744073709552000,
+        "space": 179
+      }
+    }
+  ]
+}

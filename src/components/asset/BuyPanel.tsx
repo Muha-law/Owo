@@ -5,6 +5,7 @@ import type { Asset } from "@/lib/assets/registry";
 import type { Quote } from "@/lib/assets/quotes";
 import type { FairPrice } from "@/lib/fairprice/service";
 import { formatNgn } from "@/lib/format";
+import { buyLabel, useSession } from "@/components/auth/session";
 import { FAIR_PRICE_LINE } from "./fairPriceLine";
 
 const PRESETS = [10, 25, 50, 100];
@@ -20,6 +21,7 @@ export function BuyPanel({
   quote: Quote | null;
   fairPrice: FairPrice | null;
 }) {
+  const session = useSession();
   const [amount, setAmount] = useState("25");
   const usd = Number(amount);
   const valid = amount.trim() !== "" && Number.isFinite(usd) && usd > 0;
@@ -88,7 +90,7 @@ export function BuyPanel({
         disabled
         className="mt-5 min-h-12 w-full rounded-button bg-ink font-semibold text-surface disabled:cursor-not-allowed disabled:opacity-60"
       >
-        Connect wallet to buy
+        {buyLabel(session)}
       </button>
       <p className="mt-2 text-center text-xs text-muted">
         Estimate at the live price. Exact price impact is shown before you confirm a buy.

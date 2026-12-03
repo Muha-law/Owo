@@ -9,6 +9,13 @@ const EnvSchema = z.object({
     .transform((v) => v || undefined),
   COINGECKO_PLAN: z.enum(["pro", "demo"]).default("pro"),
   NEXT_PUBLIC_APP_URL: z.url().default("http://localhost:3000"),
+  /** Server only: the URL carries the RPC provider's key. */
+  SOLANA_RPC_URL: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined)
+    .pipe(z.url().optional()),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
@@ -49,4 +56,11 @@ export function coinGeckoConfig(source: EnvSource = process.env): CoinGeckoConfi
     throw new ConfigError("COINGECKO_API_KEY is not set. Add it to .env.local (see .env.example).");
   }
   return { plan: env.COINGECKO_PLAN, apiKey: env.COINGECKO_API_KEY, ...PLANS[env.COINGECKO_PLAN] };
+}
+
+/** Solana RPC endpoint (mainnet). Never sent to the browser or logged. */
+export function solanaRpcUrl(source: EnvSource = process.env): string {
+  const url = readEnv(source).SOLANA_RPC_URL;
+  if (!url) throw new ConfigError("SOLANA_RPC_URL is not set. Add it to .env.local (see .env.example).");
+  return url;
 }
