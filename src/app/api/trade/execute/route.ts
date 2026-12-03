@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   if (!allowed.ok) {
     return errorJson(429, "rate_limited", "Too many requests. Try again in a minute.", { "retry-after": String(allowed.retryAfterSeconds) });
   }
-  const parsed = parseExecuteRequest(await request.json().catch(() => null));
+  const parsed = await parseExecuteRequest(await request.json().catch(() => null));
   if (!parsed.ok) {
     console.error(`[trade] execute rejected: ${parsed.problems.join("; ")}`); // field names and types only
     return errorJson(400, "invalid_trade", "Invalid trade request");

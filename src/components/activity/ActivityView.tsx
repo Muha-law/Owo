@@ -8,11 +8,13 @@ import { AuthHold } from "@/components/auth/AuthHold";
 import { useSession } from "@/components/auth/session";
 import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
 import { UNAVAILABLE_MESSAGE } from "@/lib/api/messages";
-import { findAsset } from "@/lib/assets/registry";
 import { devViewAddress } from "@/lib/dev/viewAddress";
 import { formatUsd } from "@/lib/format";
 import { getJson } from "@/lib/getJson";
+import type { Asset } from "@/lib/assets/registry";
 import type { ActivityItem } from "@/lib/solana/activity";
+
+type Item = ActivityItem & { asset: Pick<Asset, "id" | "name" | "tile"> };
 import { shortAddress } from "@/lib/solana/address";
 
 const sharesFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 4, minimumFractionDigits: 4 });
@@ -35,13 +37,13 @@ export function ActivityView() {
   const viewAddress = devViewAddress(useSearchParams().get("viewAddress"));
   const holding = useAuthRedirect(viewAddress);
   const address = holding ? null : (viewAddress ?? session.address);
-  const [data, setData] = useState<{ address: string; items: ActivityItem[] | null } | null>(null);
+  const [data, setData] = useState<{ address: string; items: Item[] | null } | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!address) return;
     let cancelled = false;
-    getJson<{ items: ActivityItem[] }>(`/api/wallet/${address}/activity`).then(
+    getJson<{ items: Item[] }>(`/api/wallet/${address}/activity`).then(
       (res) => !cancelled && setData({ address, items: res?.items ?? null })
     );
     return () => {
@@ -88,8 +90,7 @@ export function ActivityView() {
       ) : (
         <ul className="rounded-[20px] border border-line bg-surface px-4 md:px-5">
           {current.items.map((item) => {
-            const asset = findAsset(item.assetId);
-            if (!asset) return null;
+            const { asset } = item;
             const bought = item.side === "buy";
             return (
               <li key={item.signature} className="flex min-h-[64px] items-center gap-3 border-b border-line py-2.5 last:border-b-0">

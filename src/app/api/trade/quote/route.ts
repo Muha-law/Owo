@@ -1,6 +1,6 @@
 import { clientIp, createRateLimiter } from "@/lib/api/rateLimit";
 import { errorJson, errorResponse } from "@/lib/api/respond";
-import { findAsset } from "@/lib/assets/registry";
+import { findKnownAsset, isListed } from "@/lib/assets/catalog";
 import { isSolanaAddress } from "@/lib/solana/address";
 import { checkTradeRequest, quoteTrade, TradeInputError } from "@/lib/trade/service";
 
@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   const q = new URL(request.url).searchParams;
   const taker = q.get("taker") ?? undefined;
   const req = {
-    asset: findAsset(q.get("asset") ?? ""),
+    asset: await findKnownAsset(q.get("asset") ?? ""),
     side: q.get("side") ?? "",
     amount: q.get("amount") ?? "",
     slippageBps: Number(q.get("slippageBps")),
@@ -28,6 +28,8 @@ export async function GET(request: Request) {
   try {
     if (taker !== undefined && !isSolanaAddress(taker)) throw new TradeInputError("taker is not a Solana address");
     checkTradeRequest(req);
+    // Held assets below the liquidity floor can still be sold, never bought.
+    if (req.side === "buy" && !(await isListed(req.asset!.id))) throw new TradeInputError("asset is not available to buy");
     const quote = await quoteTrade({ ...req, taker });
     return Response.json(quote, { headers: { "cache-control": "no-store" } });
   } catch (err) {

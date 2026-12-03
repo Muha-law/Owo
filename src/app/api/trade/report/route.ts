@@ -1,5 +1,5 @@
 import { clientIp, createRateLimiter } from "@/lib/api/rateLimit";
-import { findAsset } from "@/lib/assets/registry";
+import { findKnownAsset } from "@/lib/assets/catalog";
 
 const limit = createRateLimiter(20, 60_000);
 const STEPS = ["build", "sign", "execute"];
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   const b = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const step = String(b?.step ?? "");
   const code = String(b?.code ?? "");
-  const asset = findAsset(String(b?.asset ?? ""));
+  const asset = await findKnownAsset(String(b?.asset ?? ""));
   const side = b?.side === "buy" || b?.side === "sell" ? b.side : null;
   if (!STEPS.includes(step) || !CODE.test(code) || !asset || !side) return new Response(null, { status: 400 });
   console.error(`[trade] client reported failure: step=${step} code=${code} asset=${asset.id} side=${side}`);

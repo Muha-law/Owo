@@ -19,30 +19,30 @@ const clientBody = () => {
 };
 
 describe("parseExecuteRequest", () => {
-  it("accepts exactly what the client sends after a real Privy signature", () => {
+  it("accepts exactly what the client sends after a real Privy signature", async () => {
     const body = clientBody();
     expect(fromBase64(body.signedTransaction).length).toBe(fromBase64(built.transaction).length); // same wire size
-    const parsed = parseExecuteRequest(JSON.parse(JSON.stringify(body)));
+    const parsed = await parseExecuteRequest(JSON.parse(JSON.stringify(body)));
     expect(parsed.ok).toBe(true);
     if (parsed.ok) expect(parsed.value).toMatchObject({ side: "buy", requestId: built.requestId, signedTransaction: body.signedTransaction });
   });
 
-  it("accepts Jupiter's UUID requestIds (the bug: the pattern had lost its backslash and allowed only 'w' and '-')", () => {
-    expect(parseExecuteRequest({ ...clientBody(), requestId: "01a23bea-285c-7310-92b5-d805bcd6afbd" }).ok).toBe(true);
+  it("accepts Jupiter's UUID requestIds (the bug: the pattern had lost its backslash and allowed only 'w' and '-')", async () => {
+    expect((await parseExecuteRequest({ ...clientBody(), requestId: "01a23bea-285c-7310-92b5-d805bcd6afbd" })).ok).toBe(true);
   });
 
-  it("names each bad field and its type, never the value", () => {
-    const parsed = parseExecuteRequest({ asset: "usdc", side: "short", requestId: 7, signedTransaction: new Uint8Array(3) });
+  it("names each bad field and its type, never the value", async () => {
+    const parsed = await parseExecuteRequest({ asset: "usdc", side: "short", requestId: 7, signedTransaction: new Uint8Array(3) });
     expect(parsed.ok).toBe(false);
     if (!parsed.ok) {
       expect(parsed.problems.map((p) => p.split(":")[0])).toEqual(["asset", "side", "requestId", "signedTransaction"]);
       expect(parsed.problems.join(" ")).toContain("requestId: number");
     }
     const body = clientBody();
-    const raw = parseExecuteRequest({ ...body, signedTransaction: body.signedTransaction + "!" });
+    const raw = await parseExecuteRequest({ ...body, signedTransaction: body.signedTransaction + "!" });
     expect(raw.ok).toBe(false);
     if (!raw.ok) expect(raw.problems.join(" ")).not.toContain(body.signedTransaction.slice(0, 40));
-    expect(parseExecuteRequest(null)).toEqual({ ok: false, problems: ["body: null"] });
+    expect(await parseExecuteRequest(null)).toEqual({ ok: false, problems: ["body: null"] });
   });
 });
 
