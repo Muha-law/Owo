@@ -43,7 +43,7 @@ function subline(asset: Asset, detail: AssetDetail | null): string {
 
 type ChartState = { range: ChartRange; prices: ChartPoint[] } | null;
 
-export function AssetView({ asset }: { asset: Asset }) {
+export function AssetView({ asset, canBuy = true }: { asset: Asset; canBuy?: boolean }) {
   const [detail, setDetail] = useState<AssetDetail | null>(null);
   const [detailFailed, setDetailFailed] = useState(false);
   const [fairPrice, setFairPrice] = useState<FairPrice | null>(null);
@@ -242,13 +242,13 @@ export function AssetView({ asset }: { asset: Asset }) {
         {asset.kind !== "cash" && (
           <aside className="hidden md:block">
             <div className="sticky top-10">
-              <AssetTradePanel asset={asset} />
+              <AssetTradePanel asset={asset} canBuy={canBuy} />
             </div>
           </aside>
         )}
       </div>
 
-      {asset.kind !== "cash" && <AssetTradeBar asset={asset} />}
+      {asset.kind !== "cash" && <AssetTradeBar asset={asset} canBuy={canBuy} />}
     </>
   );
 }

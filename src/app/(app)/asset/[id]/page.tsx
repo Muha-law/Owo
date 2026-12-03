@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AssetView } from "@/components/asset/AssetView";
 import { PriceAttribution } from "@/components/layout/PriceAttribution";
-import { findKnownAsset } from "@/lib/assets/catalog";
+import { findKnownAsset, isListed } from "@/lib/assets/catalog";
 import { REGISTRY } from "@/lib/assets/registry";
 
 export function generateStaticParams() {
@@ -19,7 +19,8 @@ async function View({ params }: { params: PageProps<"/asset/[id]">["params"] }) 
   const asset = await findKnownAsset((await params).id);
   if (!asset) notFound();
   // Static shell from the registry; live prices load client-side so the build never calls CoinGecko.
-  return <AssetView asset={asset} />;
+  // Under the liquidity floor: viewable (holders sell from here), not buyable.
+  return <AssetView asset={asset} canBuy={await isListed(asset.id)} />;
 }
 
 export default function AssetPage({ params }: PageProps<"/asset/[id]">) {
