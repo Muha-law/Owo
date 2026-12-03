@@ -12,7 +12,7 @@ const NAV = [
   { label: "Portfolio", href: "/" },
   { label: "Explore", href: "/explore" },
   { label: "Auto-invest", href: null },
-  { label: "Activity", href: null },
+  { label: "Activity", href: "/activity" },
   { label: "Settings", href: "/profile" },
 ] as const;
 

@@ -8,6 +8,8 @@ export interface Session {
   configured: boolean;
   /** Privy has loaded the session. Nothing private renders, and no redirect happens, before this. */
   ready: boolean;
+  /** Privy didn't load within 8 seconds (often an ad blocker). Pages show a retry message instead of a skeleton. */
+  loadFailed: boolean;
   authenticated: boolean;
   email: string | null;
   /** Google name, else the email's local part. */
@@ -21,14 +23,23 @@ export interface Session {
   connectWallet: () => void;
   logout: () => Promise<void>;
   exportWallet: () => Promise<void>;
+  /**
+   * Signs (never sends) a transaction with the user's wallet: embedded wallets sign once the user confirms in our
+   * sheet, external wallets (Phantom, Solflare) show their own approval popup. Returns the signed bytes.
+   */
+  signTransaction: (transaction: Uint8Array) => Promise<Uint8Array>;
 }
 
 const noop = () => {};
+const noSigner = async (): Promise<Uint8Array> => {
+  throw new Error("Not logged in");
+};
 const asyncNoop = async () => {};
 
 export const SIGNED_OUT: Session = {
   configured: false,
   ready: true,
+  loadFailed: false,
   authenticated: false,
   email: null,
   displayName: null,
@@ -39,17 +50,13 @@ export const SIGNED_OUT: Session = {
   connectWallet: noop,
   logout: asyncNoop,
   exportWallet: asyncNoop,
+  signTransaction: noSigner,
 };
 
 export const SessionContext = createContext<Session>(SIGNED_OUT);
 
 export function useSession(): Session {
   return useContext(SessionContext);
-}
-
-/** Buy buttons stay disabled this milestone; the label tells logged-out users what to do first. */
-export function buyLabel(session: Session): string {
-  return session.authenticated ? "Buying opens soon" : "Log in to buy";
 }
 
 export function initials(name: string | null): string {

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AssetView } from "@/components/asset/AssetView";
@@ -13,13 +14,19 @@ export async function generateMetadata({ params }: PageProps<"/asset/[id]">): Pr
   return { title: asset ? `${asset.name} (${asset.ticker})` : "Not found" };
 }
 
-export default async function AssetPage({ params }: PageProps<"/asset/[id]">) {
+async function View({ params }: { params: PageProps<"/asset/[id]">["params"] }) {
   const asset = findAsset((await params).id);
   if (!asset) notFound();
   // Static shell from the registry; live prices load client-side so the build never calls CoinGecko.
+  return <AssetView asset={asset} />;
+}
+
+export default function AssetPage({ params }: PageProps<"/asset/[id]">) {
   return (
     <>
-      <AssetView asset={asset} />
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-card bg-line" aria-hidden="true" />}>
+        <View params={params} />
+      </Suspense>
       <PriceAttribution charts />
     </>
   );

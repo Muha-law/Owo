@@ -15,6 +15,14 @@ describe("authRedirect", () => {
     expect(authRedirect({ ready: true, authenticated: false, path: "/profile" })).toBe("/welcome");
   });
 
+  it("protects Activity and every buy and sell screen", () => {
+    for (const path of ["/activity", "/buy/apple", "/sell/nvidia"]) {
+      expect(authRedirect({ ready: true, authenticated: false, path })).toBe("/welcome");
+      expect(authRedirect({ ready: true, authenticated: true, path })).toBeNull();
+    }
+    expect(authRedirect({ ready: true, authenticated: false, path: "/buyer" })).toBeNull(); // prefix means the folder
+  });
+
   it("keeps Explore, asset pages and /welcome public", () => {
     for (const path of ["/explore", "/asset/apple", "/welcome"]) {
       expect(authRedirect({ ready: true, authenticated: false, path })).toBeNull();
@@ -27,8 +35,10 @@ describe("authRedirect", () => {
     expect(authRedirect({ ready: true, authenticated: true, path: "/profile" })).toBeNull();
   });
 
-  it("lets the dev read-only view open Home, but not Profile", () => {
-    expect(authRedirect({ ready: true, authenticated: false, path: "/", viewAddress: WALLET })).toBeNull();
+  it("lets the dev read-only view open Home, Activity, buy and sell, but not Profile", () => {
+    for (const path of ["/", "/activity", "/buy/apple", "/sell/apple"]) {
+      expect(authRedirect({ ready: true, authenticated: false, path, viewAddress: WALLET })).toBeNull();
+    }
     expect(authRedirect({ ready: true, authenticated: false, path: "/profile", viewAddress: WALLET })).toBe("/welcome");
   });
 });

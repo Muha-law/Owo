@@ -35,7 +35,8 @@ async function main() {
         await page.waitForTimeout(500); // let the chart canvas paint
         if (click) {
           await page.getByRole("button", { name: click }).first().click();
-          await page.waitForTimeout(400);
+          await page.waitForLoadState("networkidle"); // e.g. the buy button builds an order first
+          await page.waitForTimeout(800);
         }
         // Viewport shots, not fullPage: fullPage misplaces fixed and sticky elements (tab bar, sidebar).
         const slug = (path.replace(/^\//, "").replace(/\?.*$/, "").replace(/\//g, "-") || "home") + (tag ? `-${tag}` : "");

@@ -16,6 +16,12 @@ const EnvSchema = z.object({
     .optional()
     .transform((v) => v || undefined)
     .pipe(z.url().optional()),
+  /** Optional, server only. Without it Jupiter allows 0.5 requests a second per server. */
+  JUPITER_API_KEY: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
@@ -64,3 +70,5 @@ export function solanaRpcUrl(source: EnvSource = process.env): string {
   if (!url) throw new ConfigError("SOLANA_RPC_URL is not set. Add it to .env.local (see .env.example).");
   return url;
 }
+
+export const jupiterApiKey = (source: EnvSource = process.env) => readEnv(source).JUPITER_API_KEY;

@@ -1,0 +1,79 @@
+import { rpc } from "./balances";
+
+/** A transaction as getTransaction / getTransactionsForAddress return it (encoding json), fields we read. */
+export interface ChainTx {
+  blockTime: number | null;
+  transaction: { signatures: string[] };
+  meta: { err: unknown; preTokenBalances?: TokenBalance[]; postTokenBalances?: TokenBalance[] } | null;
+}
+
+interface TokenBalance {
+  mint: string;
+  owner?: string;
+  uiTokenAmount: { uiAmountString: string };
+}
+
+export interface ActivityItem {
+  signature: string;
+  /** ms since epoch */
+  time: number | null;
+  side: "buy" | "sell";
+  assetId: string;
+  shares: number;
+  usd: number;
+}
+
+/** Sum of the owner's balance of `mint` (UI units; a wallet can hold several accounts of one mint). */
+function held(rows: TokenBalance[] | undefined, owner: string, mint: string): number {
+  return (rows ?? []).filter((b) => b.owner === owner && b.mint === mint).reduce((s, b) => s + Number(b.uiTokenAmount.uiAmountString), 0);
+}
+
+const round = (n: number) => Math.round(n * 1e8) / 1e8; // token decimals are ≤ 8; drops float tails
+
+/**
+ * A swap between USDC and one registry asset, read from the owner's token balances before and after.
+ * Anything else (transfers, swaps that also move other tokens, failed transactions) is null.
+ * Balances come from the RPC's uiAmountString, which already applies xStocks' scaled UI multiplier.
+ */
+export function parseSwap(tx: ChainTx, owner: string, usdcMint: string, idByMint: Map<string, string>): ActivityItem | null {
+  if (!tx.meta || tx.meta.err) return null;
+  const { preTokenBalances: pre, postTokenBalances: post } = tx.meta;
+  const mints = new Set([...(pre ?? []), ...(post ?? [])].filter((b) => b.owner === owner).map((b) => b.mint));
+  const changed = [...mints]
+    .map((mint) => ({ mint, delta: round(held(post, owner, mint) - held(pre, owner, mint)) }))
+    .filter((c) => c.delta !== 0);
+  if (changed.length !== 2) return null;
+  const usdc = changed.find((c) => c.mint === usdcMint);
+  const asset = changed.find((c) => c.mint !== usdcMint);
+  const assetId = asset && idByMint.get(asset.mint);
+  if (!usdc || !asset || !assetId || Math.sign(usdc.delta) === Math.sign(asset.delta)) return null;
+  return {
+    signature: tx.transaction.signatures[0],
+    time: tx.blockTime === null ? null : tx.blockTime * 1000,
+    side: asset.delta > 0 ? "buy" : "sell",
+    assetId,
+    shares: Math.abs(asset.delta),
+    usd: Math.abs(usdc.delta),
+  };
+}
+
+/** Helius-only RPC method; one call returns full transactions (docs: helius.dev/docs/rpc/gettransactionsforaddress). */
+const HISTORY_LIMIT = 100;
+
+/** The owner's USDC ↔ registry swaps, newest first. shortcut: last 100 successful transactions only; add paging (paginationToken) when people trade more. */
+export async function getActivity(owner: string, usdcMint: string, idByMint: Map<string, string>): Promise<ActivityItem[]> {
+  const result = await rpc<{ data: ChainTx[] }>("getTransactionsForAddress", [
+    owner,
+    {
+      transactionDetails: "full",
+      encoding: "json",
+      // Jupiter and others already send version 1 transactions; a lower cap makes the whole call fail.
+      maxSupportedTransactionVersion: 1,
+      sortOrder: "desc",
+      limit: HISTORY_LIMIT,
+      commitment: "confirmed",
+      filters: { status: "succeeded" },
+    },
+  ]);
+  return result.data.map((tx) => parseSwap(tx, owner, usdcMint, idByMint)).filter((a): a is ActivityItem => a !== null);
+}

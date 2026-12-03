@@ -1,0 +1,64 @@
+import { formatUsd } from "@/lib/format";
+import { LAMPORTS, LAMPORTS_PER_SOL, TRADE_LIMITS } from "./config";
+
+/**
+ * "12.34" → 12340000n for 6 decimals, by string maths (Number("0.29") * 1e6 is 289999.99…).
+ * Extra decimals are cut, not rounded. Null for anything that isn't a plain non-negative number.
+ */
+export function toRaw(value: string, decimals: number): bigint | null {
+  const m = /^(\d*)(?:\.(\d*))?$/.exec(value.trim());
+  if (!m || (m[1] === "" && !m[2])) return null;
+  const frac = (m[2] ?? "").slice(0, decimals).padEnd(decimals, "0");
+  return BigInt((m[1] || "0") + frac);
+}
+
+/** Raw token units → UI amount; `multiplier` is Token-2022's scaled UI amount (xStocks pay dividends this way). */
+export function fromRaw(raw: bigint | string, decimals: number, multiplier = 1): number {
+  return (Number(raw) / 10 ** decimals) * multiplier;
+}
+
+/** Share of a raw balance; 100% is exactly the balance, so "Sell all" leaves no dust. */
+export function percentOf(raw: bigint, percent: number): bigint {
+  return (raw * BigInt(percent)) / BigInt(100);
+}
+
+/** Plain-words problem with the amount, or null when it's fine. `availableUsd` null means not loaded yet. */
+export function amountProblem(usd: number, availableUsd: number | null): string | null {
+  if (!Number.isFinite(usd) || usd <= 0) return "Enter an amount.";
+  if (usd < TRADE_LIMITS.minUsd) return `The minimum is ${formatUsd(TRADE_LIMITS.minUsd)}.`;
+  if (usd > TRADE_LIMITS.maxUsd) return `During the beta the most per trade is ${formatUsd(TRADE_LIMITS.maxUsd)}.`;
+  if (availableUsd !== null && usd > availableUsd + 1e-9) return `You have ${formatUsd(availableUsd)} available.`;
+  return null;
+}
+
+export interface SolCost {
+  signatureLamports: number;
+  priorityLamports: number;
+  /** One-time rent for the token account the trade creates; 0 when the wallet already has it. */
+  rentLamports: number;
+}
+
+/** What the trade itself costs in SOL (shown as the network fee). */
+export const networkFeeLamports = (c: SolCost) => c.signatureLamports + c.priorityLamports + c.rentLamports;
+
+/** Cost before an order is built: Jupiter's quote has no fees until it knows the wallet. */
+export function estimateSolCost(needsTokenAccount: boolean, rentLamports: number = LAMPORTS.xstockAccountRent): SolCost {
+  return {
+    signatureLamports: LAMPORTS.signature,
+    priorityLamports: LAMPORTS.priorityEstimate,
+    rentLamports: needsTokenAccount ? rentLamports : 0,
+  };
+}
+
+/** The fee plus the balance a wallet must keep, or null when the wallet has enough SOL. */
+export function solProblem(cost: SolCost, walletLamports: number): string | null {
+  const needed = networkFeeLamports(cost) + LAMPORTS.walletReserve;
+  if (walletLamports >= needed) return null;
+  return `You need a little SOL for network fees (about ${formatSol(needed)} SOL). Add some on Add money.`;
+}
+
+/** Rounded up to 4 decimals so "about X SOL" is never too little. */
+export function formatSol(lamports: number): string {
+  const sol = Math.ceil((lamports / LAMPORTS_PER_SOL) * 1e4) / 1e4;
+  return sol.toFixed(4);
+}

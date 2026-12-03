@@ -11,13 +11,12 @@ import type { FairPrice } from "@/lib/fairprice/service";
 import { formatNgn, formatPct, formatUsd } from "@/lib/format";
 import { getJson } from "@/lib/getJson";
 import { pollWhileVisible } from "@/lib/poll";
-import { buyLabel, useSession } from "@/components/auth/session";
 import { useMarketOpen } from "@/components/market/useMarketOpen";
 import { AssetDetails } from "./AssetDetails";
 import { AssetTile } from "./AssetTile";
-import { BuyPanel } from "./BuyPanel";
 import { FairPriceCard } from "./FairPriceCard";
 import { PriceChart, type ChartPoint } from "./PriceChart";
+import { AssetTradeBar, AssetTradePanel } from "@/components/trade/AssetTrade";
 
 const REFRESH_MS = 30_000;
 // Literal list (not imported from charts.ts) so the client bundle doesn't pull in server config code.
@@ -57,7 +56,6 @@ export function AssetView({ asset }: { asset: Asset }) {
   const [chartFailed, setChartFailed] = useState(false);
 
   const marketOpen = useMarketOpen();
-  const session = useSession();
 
   useEffect(() => {
     let cancelled = false;
@@ -241,31 +239,16 @@ export function AssetView({ asset }: { asset: Asset }) {
           <AssetDetails detail={detail} mint={asset.solanaMint} />
         </div>
 
-        <aside className="hidden md:block">
-          <div className="sticky top-10">
-            <BuyPanel asset={asset} quote={quote} fairPrice={asset.kind === "cash" ? null : fairPrice} />
-          </div>
-        </aside>
+        {asset.kind !== "cash" && (
+          <aside className="hidden md:block">
+            <div className="sticky top-10">
+              <AssetTradePanel asset={asset} />
+            </div>
+          </aside>
+        )}
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            disabled
-            className="min-h-12 rounded-button border border-line-strong bg-surface font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            Sell
-          </button>
-          <button
-            type="button"
-            disabled
-            className="min-h-12 rounded-button bg-ink text-sm font-semibold text-surface disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {buyLabel(session)}
-          </button>
-        </div>
-      </div>
+      {asset.kind !== "cash" && <AssetTradeBar asset={asset} />}
     </>
   );
 }

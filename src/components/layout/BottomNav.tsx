@@ -6,11 +6,10 @@ import { isActive } from "./isActive";
 
 type IconName = "home" | "explore" | "activity" | "profile";
 
-// Activity is shown, not linked, until it exists.
 const TABS: { label: string; href: string | null; icon: IconName }[] = [
   { label: "Home", href: "/", icon: "home" },
   { label: "Explore", href: "/explore", icon: "explore" },
-  { label: "Activity", href: null, icon: "activity" },
+  { label: "Activity", href: "/activity", icon: "activity" },
   { label: "Profile", href: "/profile", icon: "profile" },
 ];
 
@@ -34,7 +33,8 @@ const ITEM = "flex min-h-11 flex-1 flex-col items-center justify-center gap-1 pb
 
 export function BottomNav() {
   const pathname = usePathname();
-  if (pathname.startsWith("/asset/") || pathname === "/welcome") return null; // asset pages show their own Buy/Sell bar
+  // Asset pages show their own Buy/Sell bar; buy and sell screens are focused flows with a back button.
+  if (["/asset/", "/buy/", "/sell/"].some((p) => pathname.startsWith(p)) || pathname === "/welcome") return null;
   return (
     <nav
       aria-label="Main"

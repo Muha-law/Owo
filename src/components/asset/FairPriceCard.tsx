@@ -61,7 +61,16 @@ function Alert() {
   );
 }
 
-export function FairPriceCard({ fairPrice, marketOpen }: { fairPrice: FairPrice | null; marketOpen: boolean | null }) {
+export function FairPriceCard({
+  fairPrice,
+  marketOpen,
+  side = "buy",
+}: {
+  fairPrice: FairPrice | null;
+  marketOpen: boolean | null;
+  /** On the sell screen the checked price is what you get, not what you pay. */
+  side?: "buy" | "sell";
+}) {
   if (!fairPrice) return <div className="h-24 animate-pulse rounded-card bg-line" aria-hidden="true" />;
 
   const { result, xstock, reference } = fairPrice;
@@ -69,7 +78,7 @@ export function FairPriceCard({ fairPrice, marketOpen }: { fairPrice: FairPrice 
   const diff = describeDiff(result.diffPct);
   const numbers =
     xstock.priceUsd !== null && reference?.priceUsd != null
-      ? `You pay ${formatUsd(xstock.priceUsd)} · ${REFERENCE_LABEL[reference.method]} ${formatUsd(reference.priceUsd)} · ${diff}`
+      ? `${side === "buy" ? "You pay" : "You get"} ${formatUsd(xstock.priceUsd)} · ${REFERENCE_LABEL[reference.method]} ${formatUsd(reference.priceUsd)} · ${diff}`
       : null;
 
   return (
@@ -80,7 +89,7 @@ export function FairPriceCard({ fairPrice, marketOpen }: { fairPrice: FairPrice 
       </div>
       {result.status === "off" && (
         <p className="mt-1 text-sm text-ink">
-          This price is far from the market average. Consider waiting before you buy.
+          This price is far from the market average. Consider waiting before you {side}.
         </p>
       )}
       {result.status === "unverified" && (

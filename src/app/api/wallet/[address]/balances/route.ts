@@ -1,13 +1,14 @@
 import { clientIp, createRateLimiter } from "@/lib/api/rateLimit";
 import { errorJson, errorResponse } from "@/lib/api/respond";
 import { REGISTRY } from "@/lib/assets/registry";
-import { getTokenBalances, isSolanaAddress } from "@/lib/solana/balances";
+import { getWallet, isSolanaAddress } from "@/lib/solana/balances";
 
 const ID_BY_MINT = new Map(REGISTRY.map((a) => [a.solanaMint, a.id]));
 const limit = createRateLimiter(60, 60_000); // per IP: protects our RPC quota
 
 /**
  * Registry token balances of a Solana wallet (public chain data). Other tokens are ignored.
+ * `raw` and `accounts` (registry ids with a token account, even empty) and `solLamports` feed the trade checks.
  */
 export async function GET(request: Request, ctx: RouteContext<"/api/wallet/[address]/balances">) {
   const allowed = limit(clientIp(request));
@@ -19,13 +20,22 @@ export async function GET(request: Request, ctx: RouteContext<"/api/wallet/[addr
   const { address } = await ctx.params;
   if (!isSolanaAddress(address)) return errorJson(400, "invalid_address", "Not a Solana address");
   try {
-    const byMint = await getTokenBalances(address);
+    const wallet = await getWallet(address);
     const balances: Record<string, number> = {};
-    for (const [mint, amount] of byMint) {
+    const raw: Record<string, string> = {};
+    for (const [mint, amount] of wallet.balances) {
       const id = ID_BY_MINT.get(mint);
       if (id) balances[id] = amount;
     }
-    return Response.json({ address, balances, source: "Solana RPC" }, { headers: { "cache-control": "no-store" } });
+    for (const [mint, amount] of wallet.raw) {
+      const id = ID_BY_MINT.get(mint);
+      if (id) raw[id] = amount;
+    }
+    const accounts = [...wallet.accounts].flatMap((mint) => ID_BY_MINT.get(mint) ?? []);
+    return Response.json(
+      { address, balances, raw, accounts, solLamports: wallet.lamports, source: "Solana RPC" },
+      { headers: { "cache-control": "no-store" } }
+    );
   } catch (err) {
     return errorResponse(err);
   }

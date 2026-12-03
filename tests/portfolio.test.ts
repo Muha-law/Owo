@@ -21,7 +21,8 @@ const call = async (address: string) => {
 
 function mockRpc(byProgram: Record<string, unknown>) {
   return vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
-    const { params } = JSON.parse(String(init?.body));
+    const { method, params } = JSON.parse(String(init?.body));
+    if (method === "getBalance") return Response.json({ jsonrpc: "2.0", id: 1, result: { context: { slot: 1 }, value: 12_345_678 } });
     return Response.json({ jsonrpc: "2.0", id: 1, ...(byProgram[params[1].programId] as object) });
   });
 }
@@ -38,7 +39,14 @@ describe("GET /api/wallet/[address]/balances", () => {
     const { status, body } = await call(OWNER);
     expect(status).toBe(200);
     expect(body.balances).toEqual({ usdc: 745120.004179, apple: 274.56330337, nvidia: 1081.78103211 });
-    const programs = fetch.mock.calls.map(([, init]) => JSON.parse(String(init?.body)).params[1].programId);
+    expect(body.solLamports).toBe(12_345_678);
+    expect(body.accounts.sort()).toEqual(["apple", "nvidia", "usdc"]);
+    expect(Object.keys(body.raw).sort()).toEqual(["apple", "nvidia", "usdc"]);
+    expect(body.raw.usdc).toBe("745120004179");
+    const programs = fetch.mock.calls
+      .map(([, init]) => JSON.parse(String(init?.body)))
+      .filter((b) => b.method === "getTokenAccountsByOwner")
+      .map((b) => b.params[1].programId);
     expect(programs.sort()).toEqual([TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID].sort());
   });
 

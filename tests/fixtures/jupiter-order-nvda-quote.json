@@ -1,0 +1,47 @@
+{
+  "swapType": "aggregator",
+  "inAmount": "1000000",
+  "outAmount": "681282",
+  "otherAmountThreshold": "681282",
+  "swapMode": "ExactIn",
+  "slippageBps": 0,
+  "priceImpactPct": "0.0014241339695756972",
+  "routePlan": [
+    {
+      "percent": 100,
+      "bps": 10000,
+      "swapInfo": {
+        "label": "GoonFi V2",
+        "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "outputMint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh"
+      }
+    }
+  ],
+  "feeMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "feeBps": 10,
+  "platformFee": {
+    "feeBps": 10,
+    "feeMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+  },
+  "signatureFeeLamports": 0,
+  "signatureFeePayer": null,
+  "prioritizationFeeLamports": 0,
+  "prioritizationFeePayer": null,
+  "rentFeeLamports": 0,
+  "rentFeePayer": null,
+  "transaction": null,
+  "gasless": false,
+  "jitOptimized": false,
+  "taker": null,
+  "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "outputMint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+  "router": "metis",
+  "guaranteedPrice": false,
+  "requestId": "01a23bea-0a18-7761-bcbf-b2bff6fb73e3",
+  "inUsdValue": 0.9990191534123628,
+  "outUsdValue": 1.000441890524994,
+  "swapUsdValue": 0.9990191534123628,
+  "priceImpact": 0.14241339695756972,
+  "mode": "ultra",
+  "totalTime": 27
+}

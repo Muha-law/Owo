@@ -1,0 +1,18 @@
+{
+  "_note": "Real failed Jupiter swap (mainnet), trimmed to err + the logs around the failure",
+  "signature": "2gCaFSd6ALLkTGXC1BH3QvDpSFgvNLskgTkQkKKtcvtV4DZnfiugPwiMvSGncW8ho3H8adzvy8giKdfksiJv2EgC",
+  "err": {
+    "InstructionError": [
+      1,
+      {
+        "Custom": 6001
+      }
+    ]
+  },
+  "logMessages": [
+    "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 consumed 90 of 44679 compute units",
+    "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 success",
+    "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 consumed 164631 of 208850 compute units",
+    "Program JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4 failed: custom program error: 0x1771"
+  ]
+}

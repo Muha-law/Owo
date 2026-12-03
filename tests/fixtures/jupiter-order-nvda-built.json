@@ -1,0 +1,58 @@
+{
+  "swapType": "aggregator",
+  "inAmount": "1000000",
+  "outAmount": "681160",
+  "otherAmountThreshold": "677754",
+  "swapMode": "ExactIn",
+  "slippageBps": 50,
+  "priceImpactPct": "0.0012448047867345382",
+  "routePlan": [
+    {
+      "percent": 31.71,
+      "bps": 3171,
+      "swapInfo": {
+        "label": "Whirlpool",
+        "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "outputMint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh"
+      }
+    },
+    {
+      "percent": 68.29,
+      "bps": 6829,
+      "swapInfo": {
+        "label": "BinaryFi",
+        "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "outputMint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh"
+      }
+    }
+  ],
+  "feeMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "feeBps": 10,
+  "platformFee": {
+    "feeBps": 10,
+    "feeMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+  },
+  "taker": "<taker>",
+  "gasless": false,
+  "jitOptimized": false,
+  "signatureFeeLamports": 5000,
+  "signatureFeePayer": "<taker>",
+  "prioritizationFeeLamports": 127785,
+  "prioritizationFeePayer": "<taker>",
+  "rentFeeLamports": 0,
+  "rentFeePayer": "<taker>",
+  "transaction": "<base64 transaction removed>",
+  "lastValidBlockHeight": "454985051",
+  "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "outputMint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+  "router": "metis",
+  "guaranteedPrice": false,
+  "requestId": "01a23bea-285c-7310-92b5-d805bcd6afbd",
+  "inUsdValue": 0.9990191534123628,
+  "outUsdValue": 1.00026273723657,
+  "swapUsdValue": 0.9990191534123628,
+  "priceImpact": 0.12448047867345381,
+  "mode": "manual",
+  "transactionVersion": 0,
+  "totalTime": 80
+}

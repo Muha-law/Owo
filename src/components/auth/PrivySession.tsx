@@ -1,11 +1,13 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { PrivyProvider, useLoginWithOAuth, usePrivy, type User } from "@privy-io/react-auth";
-import { toSolanaWalletConnectors, useExportWallet } from "@privy-io/react-auth/solana";
+import { toSolanaWalletConnectors, useExportWallet, useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
 import { SessionContext, SIGNED_OUT, type Session } from "./session";
 
 // Read at build time; the app id is public by design (it identifies the app, it isn't a secret).
 const APP_ID = process.env.NEXT_PUBLIC_PRIVY_APP_ID;
+const LOAD_TIMEOUT_MS = 8_000;
 
 /** The user's Solana wallet: the embedded one if they have it, else the first external one. */
 function solanaWallet(user: User | null) {
@@ -23,11 +25,21 @@ function Bridge({ children }: { children: React.ReactNode }) {
   const { ready, authenticated, user, login, logout } = usePrivy();
   const { initOAuth } = useLoginWithOAuth();
   const { exportWallet } = useExportWallet();
+  const { wallets } = useWallets();
+  const { signTransaction } = useSignTransaction();
   const wallet = authenticated ? solanaWallet(user) : null;
+
+  const [timedOut, setTimedOut] = useState(false);
+  useEffect(() => {
+    if (ready) return;
+    const timer = setTimeout(() => setTimedOut(true), LOAD_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [ready]);
 
   const session: Session = {
     configured: true,
     ready,
+    loadFailed: !ready && timedOut,
     authenticated,
     email: user?.email?.address ?? user?.google?.email ?? null,
     displayName: displayName(user),
@@ -38,6 +50,19 @@ function Bridge({ children }: { children: React.ReactNode }) {
     connectWallet: () => login({ loginMethods: ["wallet"] }),
     logout,
     exportWallet: () => exportWallet(wallet ? { address: wallet.address } : undefined),
+    signTransaction: async (transaction) => {
+      const connected = wallets.find((w) => w.address === wallet?.address);
+      if (!connected) throw new Error("Wallet not connected");
+      const { signedTransaction } = await signTransaction({
+        transaction,
+        wallet: connected,
+        chain: "solana:mainnet",
+        // Our confirm sheet is the confirmation; Privy's own screen would ask a second time. External wallets
+        // always show their popup. Signing only: Jupiter's /execute sends it.
+        options: { uiOptions: { showWalletUIs: false } },
+      });
+      return signedTransaction;
+    },
   };
   return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>;
 }
