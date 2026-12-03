@@ -22,9 +22,10 @@ export function AddMoneySheet({ address, open, onClose }: { address: string; ope
         Only send USDC on the Solana network. Other tokens or networks may be lost.
       </p>
       <p className="mt-3 text-sm text-muted">
-        Paying with naira is coming soon. Buying and selling also needs a little SOL for network fees, sent to the
-        same address.
+        Buying $10 or more? You don&apos;t need any SOL. Just send USDC. Smaller trades need a little SOL for network
+        fees, sent to the same address.
       </p>
+      <p className="mt-2 text-sm text-muted">Paying with naira is coming soon.</p>
     </Sheet>
   );
 }

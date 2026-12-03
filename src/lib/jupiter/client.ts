@@ -4,7 +4,7 @@ import type { JupiterOrder } from "@/lib/trade/quote";
 /** Jupiter Swap API V2, Meta-Aggregator path (/order + /execute), as recommended in developers.jup.ag/docs/swap. */
 const BASE_URL = "https://api.jup.ag/swap/v2";
 const TIMEOUT_MS = 10_000;
-/** Polling users ask for the same quote; keyless Jupiter allows 0.5 requests a second per server. */
+/** Polling users ask for the same quote; this keeps us well inside Jupiter's per-key rate limit. */
 const QUOTE_TTL_MS = 5_000;
 
 export class JupiterError extends Error {
