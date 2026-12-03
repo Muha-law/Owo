@@ -233,7 +233,7 @@ export function TradeForm({
       {t.quoteState === "failed" && !q && <p className="-mt-2 text-xs text-down">We couldn&apos;t get a quote. Retrying…</p>}
 
       {buy && (
-        <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3.5 opacity-70" aria-disabled="true">
+        <div className="flex items-center gap-3 rounded-button border border-line bg-surface px-3 py-2.5 opacity-70" aria-disabled="true">
           <span className="text-brand">
             <RepeatIcon />
           </span>
@@ -261,12 +261,12 @@ export function TradeForm({
             type="button"
             disabled={!canReview}
             onClick={() => void t.review()}
-            className={`h-14 rounded-2xl text-base font-semibold text-surface disabled:cursor-not-allowed disabled:opacity-50 ${t.priceOff ? "bg-down" : "bg-ink"}`}
+            className={`h-12 rounded-button text-[15px] font-semibold tracking-[-0.01em] text-surface disabled:cursor-not-allowed disabled:opacity-50 ${t.priceOff ? "bg-down" : "bg-ink"}`}
           >
             {cta}
           </button>
         ) : (
-          <Link href="/welcome" className="flex h-14 items-center justify-center rounded-2xl bg-ink text-base font-semibold text-surface">
+          <Link href="/welcome" className="flex h-12 items-center justify-center rounded-button bg-ink text-[15px] font-semibold text-surface">
             {cta}
           </Link>
         )}
@@ -375,7 +375,7 @@ function ConfirmSheet({
             type="button"
             disabled={readOnly || busy || connecting || !!t.orderSolProblem}
             onClick={() => void t.confirm()}
-            className="mt-4 h-14 w-full rounded-2xl bg-ink text-base font-semibold text-surface disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-4 h-12 w-full rounded-button bg-ink text-[15px] font-semibold text-surface disabled:cursor-not-allowed disabled:opacity-60"
           >
             {button}
           </button>
@@ -413,7 +413,7 @@ function ResultSheet({ t, asset, side }: { t: Trade; asset: Asset; side: TradeSi
           <a href={`https://solscan.io/tx/${r.signature}`} target="_blank" rel="noreferrer" className="mt-1 text-sm font-semibold text-brand underline">
             View on Solscan
           </a>
-          <button type="button" onClick={t.close} className="mt-3 h-12 w-full rounded-2xl bg-ink font-semibold text-surface">
+          <button type="button" onClick={t.close} className="mt-3 h-[42px] w-full rounded-[10px] bg-ink text-sm font-semibold text-surface hover:bg-brand">
             Done
           </button>
         </div>
@@ -427,7 +427,7 @@ function ResultSheet({ t, asset, side }: { t: Trade; asset: Asset; side: TradeSi
               View on Solscan
             </a>
           )}
-          <button type="button" onClick={t.close} className="mt-3 h-12 w-full rounded-2xl bg-ink font-semibold text-surface">
+          <button type="button" onClick={t.close} className="mt-3 h-[42px] w-full rounded-[10px] bg-ink text-sm font-semibold text-surface hover:bg-brand">
             Try again
           </button>
         </div>
