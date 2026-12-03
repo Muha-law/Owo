@@ -62,7 +62,7 @@ export function ActivityView() {
 
   return (
     <div className="flex flex-col gap-[18px] md:gap-6">
-      <h1 className="font-display text-[22px] font-extrabold md:text-[28px] md:tracking-[-0.6px]">Activity</h1>
+      <h1 className="font-display text-[22px] font-semibold md:text-[28px] md:tracking-[-0.6px]">Activity</h1>
       {viewAddress && (
         <p className="rounded-xl border border-dashed border-line-strong px-3 py-2 text-xs text-muted">
           Read-only view of {shortAddress(viewAddress)} (development only)

@@ -67,7 +67,7 @@ export function HomeView() {
       <header className="hidden flex-wrap items-center justify-between gap-4 md:flex">
         <div className="flex flex-col gap-0.5">
           <span className="text-[13px] text-muted">{first ? `${hello}, ${first}` : hello}</span>
-          <h1 className="font-display text-[28px] font-extrabold tracking-[-0.6px]">Portfolio</h1>
+          <h1 className="font-display text-[28px] font-semibold tracking-[-0.6px]">Portfolio</h1>
         </div>
         {address && (
           <div className="flex gap-2.5">

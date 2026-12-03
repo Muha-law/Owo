@@ -67,7 +67,7 @@ export function PriceChart({ points, intraday }: { points: ChartPoint[]; intrada
         autoSize: true,
         layout: {
           background: { type: ColorType.Solid, color: "transparent" },
-          textColor: "#5B655F",
+          textColor: "#6B716D",
           fontFamily: "var(--font-inter), system-ui, sans-serif",
           attributionLogo: false, // the licence's link requirement is met by "Charts by TradingView" in the page footer
         },
@@ -76,14 +76,14 @@ export function PriceChart({ points, intraday }: { points: ChartPoint[]; intrada
         timeScale: { borderVisible: false, fixLeftEdge: true, fixRightEdge: true },
         crosshair: {
           horzLine: { visible: false, labelVisible: false },
-          vertLine: { color: "#D5D9D2", labelVisible: false },
+          vertLine: { color: "#E2E3DC", labelVisible: false },
         },
         handleScroll: false,
         handleScale: false,
       });
       const series = chart.addSeries(AreaSeries, {
-        lineColor: "#0B6B45",
-        topColor: "#E6F2EC",
+        lineColor: "#0E6B45",
+        topColor: "#E9F3EE",
         bottomColor: "rgba(230, 242, 236, 0)",
         lineWidth: 2,
         priceLineVisible: false,

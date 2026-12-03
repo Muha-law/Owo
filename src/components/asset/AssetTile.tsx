@@ -40,7 +40,7 @@ export function AssetTile({ asset, size = "md" }: { asset: Pick<Asset, "id" | "n
   return (
     <span
       aria-hidden="true"
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden font-display font-extrabold ${className}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden font-display font-semibold ${className}`}
       style={loaded ? undefined : { backgroundColor: asset.tile.bg, color: asset.tile.fg }}
     >
       {!loaded && asset.tile.mark}

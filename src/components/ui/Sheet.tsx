@@ -42,7 +42,7 @@ export function Sheet({
     >
       <div className="px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
         <div className="flex items-start justify-between gap-3">
-          <h2 id={titleId} className="font-display text-xl font-extrabold">
+          <h2 id={titleId} className="font-display text-xl font-semibold">
             {title}
           </h2>
           <button

@@ -41,7 +41,7 @@ export function WelcomeView() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[390px] flex-col px-6 pt-14 pb-[calc(2rem+env(safe-area-inset-bottom))]">
-      <Logo size={30} knockout="#F5F6F2" />
+      <Logo size={30} knockout="#F4F4EF" />
 
       <div aria-hidden="true" className="relative mt-7 h-[236px]">
         {COLLAGE.map(({ id, caption, className }) => {
@@ -65,7 +65,7 @@ export function WelcomeView() {
         </div>
       </div>
 
-      <h1 className="mt-7 font-display text-[31px] leading-[1.12] font-extrabold tracking-[-1px]">
+      <h1 className="mt-7 font-display text-[31px] leading-[1.12] font-semibold tracking-[-1px]">
         Own US stocks and dollars. Nobody can freeze them.
       </h1>
       <p className="mt-3.5 text-base leading-normal text-muted">

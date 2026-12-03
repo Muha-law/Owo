@@ -40,11 +40,11 @@ export function ProfileView() {
   return (
     <div className="mx-auto max-w-xl space-y-6">
       <header className="flex items-center gap-3">
-        <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-chip bg-brand-soft font-display text-lg font-extrabold text-brand">
+        <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-chip bg-brand-soft font-display text-lg font-semibold text-brand">
           {initials(session.displayName)}
         </span>
         <div className="min-w-0">
-          <h1 className="font-display text-2xl font-extrabold">{session.displayName ?? "Profile"}</h1>
+          <h1 className="font-display text-2xl font-semibold">{session.displayName ?? "Profile"}</h1>
           {session.email && <p className="truncate text-sm text-muted">{session.email}</p>}
         </div>
       </header>
