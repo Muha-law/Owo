@@ -40,6 +40,19 @@ describe("discovered assets", () => {
     expect(rwa.getRwaMarkets).not.toHaveBeenCalled();
   });
 
+  it("when the reference call fails, it's 'can't verify right now', not 'no reference'", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubEnv("COINGECKO_API_KEY", "test-key");
+    vi.stubEnv("COINGECKO_PLAN", "pro");
+    prices.getSimplePrices.mockResolvedValue({ ...simplePrice, "circle-xstock": { usd: 120, last_updated_at: 1764720000 } });
+    rwa.getRwaTickers.mockRejectedValue(new Error("CoinGecko 503"));
+    rwa.getRwaIssuer.mockResolvedValue({ id: "xstocks-ecosystem", name: "xStocks", tokens: [] });
+    const { GET } = await import("@/app/api/assets/[id]/fairprice/route");
+    const body = await (await GET(new Request("http://localhost/api/assets/circle/fairprice"), { params: Promise.resolve({ id: "circle" }) })).json();
+    expect(body).toMatchObject({ noReference: false, reference: null, result: { status: "unverified" } });
+    expect(rwa.getRwaMarkets).not.toHaveBeenCalled();
+  });
+
   it("refuses a buy of an asset under the liquidity floor, but quotes a sell of it", async () => {
     const { GET } = await import("@/app/api/trade/quote/route");
     const quote = (side: string) => GET(new Request(`http://localhost/api/trade/quote?asset=walmart&side=${side}&amount=1000000&slippageBps=50`));

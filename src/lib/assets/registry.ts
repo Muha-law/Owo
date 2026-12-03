@@ -64,20 +64,26 @@ export function findAsset(id: string): Asset | undefined {
 }
 
 /**
- * Hand fixes for assets found through CoinGecko (keyed by CoinGecko id), where its name is off or the default
- * neutral line would mislead. Everything else about them comes from the API.
+ * Hand fixes for assets found through CoinGecko (keyed by CoinGecko id). `exclude` keeps an asset off Explore and
+ * blocks buys (holders still see it and can sell); `last` puts it at the end of the default "Featured" order.
+ * Everything else about them comes from the API.
  */
-export const DISCOVERED_OVERRIDES: Record<string, { name?: string; about?: string }> = {
+export const DISCOVERED_OVERRIDES: Record<string, { name?: string; about?: string; exclude?: string; last?: true }> = {
   "gamestop-xstock": { name: "GameStop" },
   "microstrategy-xstock": { name: "Strategy" }, // renamed from MicroStrategy in 2025
-  "dfdv-xstock": { name: "DeFi Development" },
+  "dfdv-xstock": { name: "DeFi Development", last: true },
   "tsmc-xstock": { name: "TSMC" },
-  "tqqq-xstock": {
-    name: "Nasdaq 100 3x",
-    about: "Tracks ProShares UltraPro QQQ (TQQQ), a fund that aims for three times the Nasdaq 100's daily move, up or down. Losses grow fast, and over longer periods it can fall even when the index doesn't.",
-  },
+  "tqqq-xstock": { exclude: "leveraged fund" }, // also caught by LEVERAGED_NAME
+  "vida-global-xstock": { exclude: "company details not verified" },
   "strategy-pp-variable-xstock": {
     name: "Strategy preferred (STRC)",
     about: "Tracks STRC, a preferred share issued by Strategy (formerly MicroStrategy). It pays a variable dividend and doesn't follow Strategy's common stock.",
+    last: true,
   },
 };
+
+/**
+ * Never listed: leveraged or inverse products, by name (2x, 3x, -1x, 1.5x, Ultra…, Bull, Bear). Checked against
+ * both the token's and the underlying's CoinGecko names, so future ones are caught without an override.
+ */
+export const LEVERAGED_NAME = /(?:^|[\s(])-?\d+(?:\.\d+)?x\b|\b(?:ultra\w*|bull|bear)\b/i;

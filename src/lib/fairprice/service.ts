@@ -33,20 +33,23 @@ export async function getRwaReferences(): Promise<RwaMarket[] | null> {
   }
 }
 
-/** Per-issuer tickers need a paid plan; null (fall back to the aggregate) on Demo, failure or thin data. */
-async function otherIssuersReference(asset: Asset, rwaId: string): Promise<Reference | null> {
+/**
+ * Other issuers' average. "none": the call worked but no other issuer trades enough of it. "failed": the call
+ * failed, or per-issuer tickers aren't available on this plan (Demo). The two read differently to users.
+ */
+async function otherIssuersReference(asset: Asset, rwaId: string): Promise<Reference | "none" | "failed"> {
   try {
-    if (coinGeckoConfig().plan !== "pro") return null;
+    if (coinGeckoConfig().plan !== "pro") return "failed";
     const [tickers, issuer] = await Promise.all([
       getRwaTickers(rwaId),
       asset.issuerId ? getRwaIssuer(asset.issuerId) : null,
     ]);
     const excluded = new Set([asset.coingeckoId, ...(issuer?.tokens.map((t) => t.id) ?? [])]);
     const avg = otherIssuersAverage(tickers.tickers, excluded);
-    return avg && { rwaId, method: "other_issuers", priceUsd: avg.priceUsd, lastUpdatedAt: avg.lastTradedAt };
+    return avg ? { rwaId, method: "other_issuers", priceUsd: avg.priceUsd, lastUpdatedAt: avg.lastTradedAt } : "none";
   } catch (err) {
     logFailure("RWA tickers", err);
-    return null;
+    return "failed";
   }
 }
 
@@ -64,21 +67,23 @@ async function allIssuersReference(rwaId: string): Promise<Reference> {
  * Curated assets fall back to CoinGecko's all-issuer average. Discovered ones don't: for a stock only xStocks
  * tokenizes, that average is mostly our own token, and comparing a price with itself would always "pass".
  */
-async function getReference(asset: Asset): Promise<Reference | null> {
-  if (!asset.rwaId) return null;
+async function getReference(asset: Asset): Promise<{ reference: Reference | null; noReference: boolean }> {
+  if (!asset.rwaId) return { reference: null, noReference: true };
   const other = await otherIssuersReference(asset, asset.rwaId);
-  if (other || findAsset(asset.id) !== asset) return other;
-  return allIssuersReference(asset.rwaId);
+  if (typeof other === "object") return { reference: other, noReference: false };
+  if (findAsset(asset.id) === asset) return { reference: await allIssuersReference(asset.rwaId), noReference: false };
+  // A failed call is "can't verify right now", not "no reference exists".
+  return { reference: null, noReference: other === "none" };
 }
 
 export async function getFairPrice(asset: Asset) {
-  const [[{ quote }], reference] = await Promise.all([getQuotes([asset]), getReference(asset)]);
+  const [[{ quote }], { reference, noReference }] = await Promise.all([getQuotes([asset]), getReference(asset)]);
   return {
     id: asset.id,
     xstock: { coingeckoId: asset.coingeckoId, priceUsd: quote.priceUsd, lastUpdatedAt: quote.lastUpdatedAt },
     reference,
-    /** Nothing independent to compare with (no other issuer trades it): shown as neutral, never as passed. */
-    noReference: reference === null,
+    /** Nothing independent exists to compare with: shown as neutral, never as passed. A failed call isn't this. */
+    noReference,
     result: checkFairPrice(quote.priceUsd, reference?.priceUsd ?? null),
   };
 }
