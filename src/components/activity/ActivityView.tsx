@@ -16,9 +16,32 @@ import type { ActivityItem } from "@/lib/solana/activity";
 
 type Item = ActivityItem & { asset: Pick<Asset, "id" | "name" | "tile"> };
 import { shortAddress } from "@/lib/solana/address";
+import { PageHeader } from "@/components/layout/PageHeader";
 
 const sharesFmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 4, minimumFractionDigits: 4 });
-const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const timeFmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+const dayFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+/** Groups by calendar day (Owo App.dc.html): "Today", "Yesterday", then the date. Items without a time go last. */
+export function byDay<T extends { time: number | null }>(items: T[], now = new Date()): { label: string; items: T[] }[] {
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  const label = (t: number | null) => {
+    if (t === null) return "Date unknown";
+    const d = new Date(t);
+    if (d.toDateString() === now.toDateString()) return "Today";
+    if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
+    return dayFmt.format(d);
+  };
+  const groups: { label: string; items: T[] }[] = [];
+  for (const item of items) {
+    const l = label(item.time);
+    const last = groups.at(-1);
+    if (last?.label === l) last.items.push(item);
+    else groups.push({ label: l, items: [item] });
+  }
+  return groups;
+}
 
 export function ActivitySkeleton() {
   return (
@@ -61,67 +84,78 @@ export function ActivityView() {
   const current = data && data.address === address ? data : null;
 
   return (
-    <div className="flex flex-col gap-[18px] md:gap-6">
-      <h1 className="font-display text-[22px] font-semibold md:text-[28px] md:tracking-[-0.6px]">Activity</h1>
+    <div className="flex flex-col gap-6">
+      <PageHeader eyebrow="Everything that moved" title="Activity" />
       {viewAddress && (
         <p className="rounded-xl border border-dashed border-line-strong px-3 py-2 text-xs text-muted">
           Read-only view of {shortAddress(viewAddress)} (development only)
         </p>
       )}
       {!address ? (
-        <p className="rounded-[20px] border border-line bg-surface px-4 py-6 text-center text-sm text-muted">Setting up your wallet…</p>
+        <p className="rounded-card border border-line bg-surface px-4 py-6 text-center text-sm text-muted">Setting up your wallet…</p>
       ) : !current ? (
         <ActivitySkeleton />
       ) : current.items === null ? (
-        <div role="alert" className="space-y-3 rounded-[20px] border border-line bg-surface px-4 py-6 text-center">
+        <div role="alert" className="space-y-3 rounded-card border border-line bg-surface px-4 py-6 text-center">
           <p className="font-semibold">{UNAVAILABLE_MESSAGE}</p>
           <button type="button" onClick={() => setAttempt((n) => n + 1)} className="min-h-11 rounded-button bg-ink px-5 font-semibold text-surface">
             Retry
           </button>
         </div>
       ) : current.items.length === 0 ? (
-        <section className="flex flex-col items-center gap-2 rounded-[20px] border border-line bg-surface px-6 py-10 text-center">
-          <h2 className="font-display text-lg font-bold">No trades yet</h2>
+        <section className="flex flex-col items-center gap-2 rounded-card border border-line bg-surface px-6 py-10 text-center">
+          <h2 className="text-lg font-semibold tracking-[-0.02em]">No trades yet</h2>
           <p className="text-sm text-muted">Your buys and sells will show up here.</p>
-          <Link href="/explore" className="mt-3 flex min-h-12 items-center rounded-2xl bg-ink px-6 font-semibold text-surface">
+          <Link href="/explore" className="mt-3 flex min-h-11 items-center rounded-[10px] bg-ink px-5 text-sm font-semibold text-surface hover:bg-brand">
             Explore assets
           </Link>
         </section>
       ) : (
-        <ul className="rounded-[20px] border border-line bg-surface px-4 md:px-5">
-          {current.items.map((item) => {
-            const { asset } = item;
-            const bought = item.side === "buy";
-            return (
-              <li key={item.signature} className="flex min-h-[64px] items-center gap-3 border-b border-line py-2.5 last:border-b-0">
-                <AssetTile asset={asset} size="row" />
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate text-[15px] font-semibold">
-                    {bought ? "Bought" : "Sold"} {asset.name}
-                  </span>
-                  <span className="text-xs text-muted tabular-nums">
-                    {sharesFmt.format(item.shares)} shares{item.time !== null && ` · ${dateFmt.format(item.time)}`}
-                  </span>
-                </span>
-                <span className="flex flex-col items-end gap-0.5 tabular-nums">
-                  <span className={`text-[15px] font-semibold ${bought ? "" : "text-brand"}`}>
-                    {bought ? "−" : "+"}
-                    {formatUsd(item.usd)}
-                  </span>
-                  <a
-                    href={`https://solscan.io/tx/${item.signature}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-medium text-brand underline"
-                    aria-label={`View ${bought ? "purchase" : "sale"} of ${asset.name} on Solscan`}
-                  >
-                    Solscan
-                  </a>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="flex flex-col gap-5">
+          {byDay(current.items).map((group) => (
+            <section key={group.label} aria-label={group.label} className="overflow-hidden rounded-card border border-line bg-surface">
+              <h2 className="px-4 pt-4 pb-2.5 font-mono text-[11px] font-normal tracking-[0.04em] text-subtle uppercase md:px-[22px]">{group.label}</h2>
+              <ul>
+                {group.items.map((item) => {
+                  const { asset } = item;
+                  const bought = item.side === "buy";
+                  return (
+                    <li key={item.signature} className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3.5 border-t border-line-soft px-4 py-3 tabular-nums md:px-[22px]">
+                      <AssetTile asset={asset} size="row" />
+                      <span className="flex min-w-0 flex-col">
+                        <span className="truncate text-sm font-medium">
+                          {bought ? "Bought" : "Sold"} {asset.name}
+                        </span>
+                        <span className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-subtle">
+                          <span>
+                            {item.time !== null && `${timeFmt.format(item.time)} · `}
+                            {sharesFmt.format(item.shares)} shares
+                          </span>
+                          <a
+                            href={`https://solscan.io/tx/${item.signature}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex min-h-6 items-center gap-1 font-mono text-[11px] text-brand hover:underline"
+                            aria-label={`View ${bought ? "purchase" : "sale"} of ${asset.name} on Solscan`}
+                          >
+                            {item.signature.slice(0, 4)}…{item.signature.slice(-4)}
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M7 17 17 7M8 7h9v9" />
+                            </svg>
+                          </a>
+                        </span>
+                      </span>
+                      <span className={`text-sm font-semibold ${bought ? "" : "text-brand"}`}>
+                        {bought ? "−" : "+"}
+                        {formatUsd(item.usd)}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
       )}
     </div>
   );
