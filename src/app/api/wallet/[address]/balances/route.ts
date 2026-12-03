@@ -1,0 +1,25 @@
+import { errorJson, errorResponse } from "@/lib/api/respond";
+import { REGISTRY } from "@/lib/assets/registry";
+import { getTokenBalances, isSolanaAddress } from "@/lib/solana/balances";
+
+const ID_BY_MINT = new Map(REGISTRY.map((a) => [a.solanaMint, a.id]));
+
+/**
+ * Registry token balances of a Solana wallet (public chain data). Other tokens are ignored.
+ * shortcut: no per-client rate limit on our RPC quota; add one before public launch.
+ */
+export async function GET(_request: Request, ctx: RouteContext<"/api/wallet/[address]/balances">) {
+  const { address } = await ctx.params;
+  if (!isSolanaAddress(address)) return errorJson(400, "invalid_address", "Not a Solana address");
+  try {
+    const byMint = await getTokenBalances(address);
+    const balances: Record<string, number> = {};
+    for (const [mint, amount] of byMint) {
+      const id = ID_BY_MINT.get(mint);
+      if (id) balances[id] = amount;
+    }
+    return Response.json({ address, balances, source: "Solana RPC" }, { headers: { "cache-control": "no-store" } });
+  } catch (err) {
+    return errorResponse(err);
+  }
+}

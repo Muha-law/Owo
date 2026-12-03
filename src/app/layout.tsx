@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
+import { PrivySession } from "@/components/auth/PrivySession";
 import "./globals.css";
 
 const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"], weight: ["600", "700", "800"] });
@@ -15,7 +16,9 @@ export const viewport: Viewport = { themeColor: "#F5F6F2", viewportFit: "cover" 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${manrope.variable} ${inter.variable} h-full antialiased`}>
-      <body className="min-h-full bg-bg font-sans text-ink">{children}</body>
+      <body className="min-h-full bg-bg font-sans text-ink">
+        <PrivySession>{children}</PrivySession>
+      </body>
     </html>
   );
 }

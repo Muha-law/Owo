@@ -3,7 +3,9 @@
 import { useState } from "react";
 import type { AssetDetail } from "@/lib/assets/detail";
 import { formatUsd, formatUsdCompact } from "@/lib/format";
+import { shortAddress } from "@/lib/solana/address";
 import { excerpt } from "@/lib/text/description";
+import { CopyButton } from "@/components/ui/CopyButton";
 
 const LABEL_STYLE = {
   Deep: "bg-brand-soft text-brand",
@@ -17,33 +19,6 @@ function Stat({ label, children }: { label: string; children: React.ReactNode })
       <dt className="text-xs text-muted">{label}</dt>
       <dd className="mt-1 font-display font-bold tabular-nums">{children}</dd>
     </div>
-  );
-}
-
-export function shortAddress(address: string) {
-  return `${address.slice(0, 4)}…${address.slice(-4)}`;
-}
-
-function CopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard can be blocked (insecure context, permissions); the address stays selectable in the Solscan link.
-    }
-  };
-  return (
-    <button
-      type="button"
-      onClick={copy}
-      className="min-h-11 rounded-button border border-line px-3 text-sm font-semibold"
-    >
-      <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
-      <span className="sr-only"> mint address</span>
-    </button>
   );
 }
 
@@ -119,7 +94,7 @@ export function AssetDetails({ detail, mint }: { detail: AssetDetail | null; min
           {shortAddress(mint)}
         </code>
         <span className="ml-auto flex gap-2">
-          <CopyButton text={mint} />
+          <CopyButton text={mint} what="mint address" />
           <a
             href={`https://solscan.io/token/${mint}`}
             target="_blank"

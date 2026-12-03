@@ -6,12 +6,12 @@ import { isActive } from "./isActive";
 
 type IconName = "home" | "explore" | "activity" | "profile";
 
-// Only Explore exists in Milestone 1. The rest are shown, not linked, so nothing 404s.
+// Activity is shown, not linked, until it exists.
 const TABS: { label: string; href: string | null; icon: IconName }[] = [
-  { label: "Home", href: null, icon: "home" },
+  { label: "Home", href: "/", icon: "home" },
   { label: "Explore", href: "/explore", icon: "explore" },
   { label: "Activity", href: null, icon: "activity" },
-  { label: "Profile", href: null, icon: "profile" },
+  { label: "Profile", href: "/profile", icon: "profile" },
 ];
 
 const PATHS: Record<IconName, string> = {
@@ -33,7 +33,7 @@ const ITEM = "flex min-h-11 flex-1 flex-col items-center justify-center gap-1 te
 
 export function BottomNav() {
   const pathname = usePathname();
-  if (pathname.startsWith("/asset/")) return null; // asset pages show their own Buy/Sell bar
+  if (pathname.startsWith("/asset/") || pathname === "/welcome") return null; // asset pages show their own Buy/Sell bar
   return (
     <nav
       aria-label="Main"

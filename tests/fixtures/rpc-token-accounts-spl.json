@@ -1,0 +1,66 @@
+{
+  "context": {
+    "slot": 476772015,
+    "apiVersion": "4.3.0-beta.2"
+  },
+  "value": [
+    {
+      "pubkey": "Hx83KYKFVwCUn5MVMxAzV3ma6eQhecQsjpXE7T9rAQ4Y",
+      "account": {
+        "lamports": 2039280,
+        "data": {
+          "program": "spl-token",
+          "parsed": {
+            "info": {
+              "isNative": false,
+              "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "owner": "GQEwLMrpyr9x99CnHFAnQhHrwm7a36Qc1FYEw9Cdp6kG",
+              "state": "initialized",
+              "tokenAmount": {
+                "amount": "745120004179",
+                "decimals": 6,
+                "uiAmount": 745120.004179,
+                "uiAmountString": "745120.004179"
+              }
+            },
+            "type": "account"
+          },
+          "space": 165
+        },
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "executable": false,
+        "rentEpoch": 18446744073709552000,
+        "space": 165
+      }
+    },
+    {
+      "pubkey": "EGjkH95GefD2efkp1ZrDGZmKG6HqtgyvSkyWx5uSKVw",
+      "account": {
+        "lamports": 1488440,
+        "data": {
+          "program": "spl-token",
+          "parsed": {
+            "info": {
+              "isNative": false,
+              "mint": "Ec55zbjSAaGP9DGymJf7rWfhaDrNX3Cex8rdhMj4Fgan",
+              "owner": "GQEwLMrpyr9x99CnHFAnQhHrwm7a36Qc1FYEw9Cdp6kG",
+              "state": "initialized",
+              "tokenAmount": {
+                "amount": "5000000",
+                "decimals": 6,
+                "uiAmount": 5,
+                "uiAmountString": "5"
+              }
+            },
+            "type": "account"
+          },
+          "space": 165
+        },
+        "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "executable": false,
+        "rentEpoch": 18446744073709552000,
+        "space": 165
+      }
+    }
+  ]
+}
