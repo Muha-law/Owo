@@ -84,6 +84,8 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
   const estimateUsd = buy ? Number(amount) : priceUsd === null ? NaN : heldShares * (percent / 100) * priceUsd;
   const availableUsd = !w ? null : buy ? (w.balances.usdc ?? 0) : priceUsd === null ? null : heldShares * priceUsd;
   const sellAll = !buy && percent === 100;
+  // Nothing typed, or nothing held to sell: a neutral state (disabled button), not an error to show in red.
+  const empty = buy ? !(Number(amount) > 0) : !!w && heldRaw === BigInt(0);
   const problem = amountProblem(estimateUsd, availableUsd, sellAll);
   const rawKey = raw && raw > BigInt(0) ? raw.toString() : null;
 
@@ -222,6 +224,11 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
   const shown = order?.quote ?? live;
 
   const close = () => {
+    // After a trade the old amount no longer fits the new balance: start again quietly.
+    if (result?.status === "success") {
+      if (buy) setAmount("");
+      else setPercent(100);
+    }
     setStage("edit");
     setOrder(null);
     setResult(null);
@@ -240,7 +247,8 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
     ngnPerUsd,
     estimateUsd,
     availableUsd,
-    problem,
+    problem: empty ? null : problem,
+    empty,
     // While a built order is open (confirm sheet), the panel behind shows that frozen order, not the live quote.
     quote: shown,
     quoteState,

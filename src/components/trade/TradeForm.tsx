@@ -102,9 +102,13 @@ export function TradeForm({
   const headline = buy ? (t.amount ? `$${t.amount}` : "$0") : formatUsd(q?.usd ?? (Number.isFinite(t.estimateUsd) ? t.estimateUsd : 0));
   const ngnUsd = buy ? Number(t.amount) : (q?.usd ?? t.estimateUsd);
   const blocking = loggedIn ? (t.problem ?? t.solProblem) : null;
-  const canReview = loggedIn && !blocking && !!q && t.stage === "edit";
+  const canReview = loggedIn && !t.empty && !blocking && !!q && t.stage === "edit";
   const cta = !loggedIn
     ? `Log in to ${buy ? "buy" : "sell"}`
+    : t.empty
+      ? buy
+        ? "Enter an amount"
+        : `You don't own any ${asset.name}`
     : t.stage === "building"
       ? "Getting your order…"
       : t.armed
