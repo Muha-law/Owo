@@ -17,6 +17,8 @@ const AssetSchema = z.object({
   rwaId: z.string().optional(),
   /** CoinGecko RWA issuer id (/rwas/issuers/list), checked by verify-registry. */
   issuerId: z.string().optional(),
+  /** Fixed header subline, when the generated one (underlying · issuer · claim) would be wrong. */
+  subline: z.string().optional(),
   tile: z.object({ bg: z.string().regex(HEX), fg: z.string().regex(HEX), mark: z.string().min(1).max(3) }),
 });
 
@@ -49,7 +51,7 @@ const RAW: Asset[] = [
   { id: "meta", name: "Meta", ticker: "METAx", kind: "stock", coingeckoId: "meta-xstock", solanaMint: "Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu", rwaId: "meta-platforms", issuerId: "xstocks-ecosystem", tile: { bg: "#0559D6", fg: WHITE, mark: "M" } },
   { id: "sp500", name: "S&P 500", ticker: "SPYx", kind: "etf", coingeckoId: "sp500-xstock", solanaMint: "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W", rwaId: "spdr-s-p-500-etf-trust", issuerId: "xstocks-ecosystem", tile: { bg: "#2B3A55", fg: WHITE, mark: "500" } },
   { id: "nasdaq100", name: "Nasdaq 100", ticker: "QQQx", kind: "etf", coingeckoId: "nasdaq-xstock", solanaMint: "Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ", rwaId: "invesco-qqq-etf", issuerId: "xstocks-ecosystem", tile: { bg: "#00668A", fg: WHITE, mark: "100" } },
-  { id: "gold", name: "Gold", ticker: "PAXG", kind: "commodity", coingeckoId: "pax-gold", solanaMint: "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW", rwaId: "gold", issuerId: "paxos-ecosystem", tile: { bg: "#C9A227", fg: INK, mark: "Au" } },
+  { id: "gold", name: "Gold", ticker: "GLDx", kind: "commodity", coingeckoId: "gold-xstock", solanaMint: "Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re", rwaId: "spdr-gold-shares", issuerId: "xstocks-ecosystem", subline: "SPDR Gold ETF · tokenized by xStocks", tile: { bg: "#C9A227", fg: INK, mark: "Au" } },
   { id: "usdc", name: "US Dollar", ticker: "USDC", kind: "cash", coingeckoId: "usd-coin", solanaMint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", tile: { bg: "#1F66B8", fg: WHITE, mark: "$" } },
 ];
 

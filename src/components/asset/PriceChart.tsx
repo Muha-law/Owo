@@ -69,7 +69,7 @@ export function PriceChart({ points, intraday }: { points: ChartPoint[]; intrada
           background: { type: ColorType.Solid, color: "transparent" },
           textColor: "#5B655F",
           fontFamily: "var(--font-inter), system-ui, sans-serif",
-          attributionLogo: true, // TradingView logo: required attribution under the library's licence
+          attributionLogo: false, // the licence's link requirement is met by "Charts by TradingView" in the page footer
         },
         grid: { vertLines: { visible: false }, horzLines: { visible: false } },
         rightPriceScale: { borderVisible: false },

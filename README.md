@@ -35,7 +35,7 @@ The app starts without a key. Routes that need CoinGecko return `503 config_erro
 | `GET /api/health` | `{ status, timestamp, version }` |
 | `GET /api/assets?kind=stock\|etf\|commodity\|cash` | Registry assets with `quote: { priceUsd, priceNgn, change24hPct, lastUpdatedAt }` |
 | `GET /api/assets/:id` | One asset with its quote, market stats, issuer, description and Solana liquidity |
-| `GET /api/assets/:id/fairprice` | `{ xstock, reference, result: { status, diffPct, direction } }`: the Solana xStock price against CoinGecko's RWA price (all issuers) |
+| `GET /api/assets/:id/fairprice` | `{ xstock, reference, result: { status, diffPct, direction } }`: the Solana xStock price against other issuers' volume-weighted price from `/rwas/{id}/tickers` (xStocks tokens left out); falls back to CoinGecko's all-issuer RWA price on Demo or thin data |
 | `GET /api/assets/:id/chart?range=1D\|1W\|1M\|1Y\|All` | `{ id, range, days, prices: [timestampMs, priceUsd][] }` |
 
 Errors look like `{ error: { code, message } }`. The message is always the generic user-facing text; the detail is only in the server log (`[api] ...`). 400 means bad input, 404 an unknown asset, 503 a missing

@@ -31,6 +31,7 @@ const RANGES: { range: ChartRange; label: string }[] = [
 const BACKING_CLAIMS: Record<string, string> = { "xstocks-ecosystem": "1:1 backed" };
 
 function subline(asset: Asset, detail: AssetDetail | null): string {
+  if (asset.subline) return asset.subline;
   if (asset.kind === "cash") return `${asset.ticker} · on Solana`;
   const parts = [detail?.underlyingSymbol ?? asset.ticker];
   if (detail?.issuerName) parts.push(`${asset.kind === "commodity" ? "issued" : "tokenized"} by ${detail.issuerName}`);
@@ -228,12 +229,9 @@ export function AssetView({ asset }: { asset: Asset }) {
                 </button>
               ))}
             </div>
-            {/* Attribution notice from lightweight-charts' NOTICE file (Apache-2.0), with the required link. */}
+            {/* Attribution notice from lightweight-charts' NOTICE file (Apache-2.0); the link is in the footer. */}
             <p className="mt-1 px-1 text-[11px] text-muted">
-              Chart: TradingView Lightweight Charts™, Copyright (с) 2025 TradingView, Inc.{" "}
-              <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer" className="underline">
-                tradingview.com
-              </a>
+              Chart: TradingView Lightweight Charts™, Copyright (с) 2025 TradingView, Inc.
             </p>
           </section>
 

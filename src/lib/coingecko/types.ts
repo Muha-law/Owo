@@ -135,3 +135,19 @@ export interface OnchainPoolsResponse {
   }[];
   included?: { id: string; type: string; attributes: { name: string } }[];
 }
+
+/** GET /rwas/{id}/tickers item (fields we use). One market of one issuer's token tracking the RWA. */
+export interface RwaTicker {
+  coin_id: string;
+  market: { name: string; identifier: string };
+  converted_last: { usd: number | null };
+  converted_volume: { usd: number | null };
+  is_anomaly: boolean;
+  is_stale: boolean;
+  last_traded_at: string | null;
+}
+
+export interface RwaTickersResponse {
+  name: string;
+  tickers: RwaTicker[];
+}

@@ -1,33 +1,77 @@
 import { getQuotes } from "@/lib/assets/quotes";
 import { REGISTRY, type Asset } from "@/lib/assets/registry";
-import { getRwaMarkets } from "@/lib/coingecko/rwa";
+import { coinGeckoConfig } from "@/lib/config/env";
+import { getRwaIssuer, getRwaMarkets, getRwaTickers } from "@/lib/coingecko/rwa";
 import type { RwaMarket } from "@/lib/coingecko/types";
 import { checkFairPrice } from "./check";
+import { otherIssuersAverage } from "./reference";
 
 /** All registry RWA ids, sorted, so every asset shares one cached /rwas/markets call. */
 const RWA_IDS = REGISTRY.flatMap((a) => (a.rwaId ? [a.rwaId] : [])).sort();
+
+/** other_issuers: excludes our own issuer's tokens. all_issuers: CoinGecko's aggregate, which includes ours. */
+export type ReferenceMethod = "other_issuers" | "all_issuers";
+
+interface Reference {
+  rwaId: string;
+  method: ReferenceMethod;
+  priceUsd: number | null;
+  lastUpdatedAt: string | null;
+}
+
+function logFailure(what: string, err: unknown) {
+  console.error(`[fairprice] ${what} unavailable:`, err instanceof Error ? err.message : err);
+}
 
 /** Never throws: a failed RWA call means "can't verify", not a page error. */
 export async function getRwaReferences(): Promise<RwaMarket[] | null> {
   try {
     return await getRwaMarkets({ ids: RWA_IDS });
   } catch (err) {
-    console.error("[fairprice] RWA markets unavailable:", err instanceof Error ? err.message : err);
+    logFailure("RWA markets", err);
     return null;
   }
 }
 
+/** Per-issuer tickers need a paid plan; null (fall back to the aggregate) on Demo, failure or thin data. */
+async function otherIssuersReference(asset: Asset, rwaId: string): Promise<Reference | null> {
+  try {
+    if (coinGeckoConfig().plan !== "pro") return null;
+    const [tickers, issuer] = await Promise.all([
+      getRwaTickers(rwaId),
+      asset.issuerId ? getRwaIssuer(asset.issuerId) : null,
+    ]);
+    const excluded = new Set([asset.coingeckoId, ...(issuer?.tokens.map((t) => t.id) ?? [])]);
+    const avg = otherIssuersAverage(tickers.tickers, excluded);
+    return avg && { rwaId, method: "other_issuers", priceUsd: avg.priceUsd, lastUpdatedAt: avg.lastTradedAt };
+  } catch (err) {
+    logFailure("RWA tickers", err);
+    return null;
+  }
+}
+
+async function allIssuersReference(rwaId: string): Promise<Reference> {
+  const rwa = (await getRwaReferences())?.find((r) => r.id === rwaId);
+  return {
+    rwaId,
+    method: "all_issuers",
+    priceUsd: rwa?.tokenized_market_data.current_price ?? null,
+    lastUpdatedAt: rwa?.tokenized_market_data.last_updated ?? null,
+  };
+}
+
+async function getReference(asset: Asset): Promise<Reference | null> {
+  if (!asset.rwaId) return null;
+  return (await otherIssuersReference(asset, asset.rwaId)) ?? allIssuersReference(asset.rwaId);
+}
+
 export async function getFairPrice(asset: Asset) {
-  const [[{ quote }], rwas] = await Promise.all([getQuotes([asset]), asset.rwaId ? getRwaReferences() : null]);
-  const rwa = rwas?.find((r) => r.id === asset.rwaId);
-  const rwaPrice = rwa?.tokenized_market_data.current_price ?? null;
+  const [[{ quote }], reference] = await Promise.all([getQuotes([asset]), getReference(asset)]);
   return {
     id: asset.id,
     xstock: { coingeckoId: asset.coingeckoId, priceUsd: quote.priceUsd, lastUpdatedAt: quote.lastUpdatedAt },
-    reference: asset.rwaId
-      ? { rwaId: asset.rwaId, priceUsd: rwaPrice, lastUpdatedAt: rwa?.tokenized_market_data.last_updated ?? null }
-      : null,
-    result: checkFairPrice(quote.priceUsd, rwaPrice),
+    reference,
+    result: checkFairPrice(quote.priceUsd, reference?.priceUsd ?? null),
   };
 }
 
