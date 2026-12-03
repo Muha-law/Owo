@@ -8,7 +8,6 @@ import { formatSol, networkFeeLamports, type SolCost } from "@/lib/trade/amounts
 import { BUY_PRESETS_USD, LAMPORTS_PER_SOL, PLATFORM_FEE_BPS, SELL_PERCENTS, SLIPPAGE_OPTIONS_BPS } from "@/lib/trade/config";
 import { TRADE_ERROR_COPY } from "@/lib/trade/errors";
 import { impactTone, type TradeQuote, type TradeSide } from "@/lib/trade/quote";
-import { FairPriceCard } from "@/components/asset/FairPriceCard";
 import { useSession } from "@/components/auth/session";
 import { useMarketOpen } from "@/components/market/useMarketOpen";
 import { Sheet } from "@/components/ui/Sheet";
@@ -18,6 +17,28 @@ const sharesFmt = new Intl.NumberFormat("en-US", { minimumFractionDigits: 4, max
 const shares = (n: number) => `${sharesFmt.format(n)} ${n === 1 ? "share" : "shares"}`;
 const pct = (n: number) => `${n.toFixed(2)}%`;
 const IMPACT_INK = { good: "text-brand", warn: "text-warn-ink", bad: "text-down" } as const;
+const PRICE_INK = { muted: "text-muted", warn: "text-warn-ink", bad: "text-down" } as const;
+
+/** Neutral price line with an explanation (native <details>: works with touch, keyboard and screen readers). */
+function MarketLine({ text, tone }: { text: string; tone: keyof typeof PRICE_INK }) {
+  return (
+    <details className="group text-sm">
+      <summary className={`flex cursor-pointer list-none items-center gap-1.5 font-medium ${PRICE_INK[tone]}`}>
+        {text}
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5M12 8v.01" />
+        </svg>
+        <span className="sr-only">What does this mean?</span>
+      </summary>
+      <p className="mt-1.5 rounded-button bg-bg px-3 py-2 text-xs text-muted">
+        Compared with the average price of the same stock from other issuers. A trade price always includes Jupiter&apos;s
+        0.1% fee and a little price impact, so being slightly above (when buying) or below (when selling) is normal. The
+        fair price check on the asset page is the official verdict.
+      </p>
+    </details>
+  );
+}
 
 function feeLine(cost: SolCost, solUsd: number | null, estimated: boolean) {
   const lamports = networkFeeLamports(cost);
@@ -201,8 +222,8 @@ export function TradeForm({
         {loggedIn && (
           <Row label="Network fee">
             <span className="flex flex-col items-end">
-              {q?.built?.gasless ? "Paid by Jupiter" : feeLine(t.solCost, q?.solUsd ?? null, true)}
-              {t.solCost.rentLamports > 0 && <span className="text-xs font-normal text-muted">incl. one-time account setup</span>}
+              {t.mayBeGasless ? "Jupiter may cover it" : feeLine(t.solCost, q?.solUsd ?? null, true)}
+              {!t.mayBeGasless && t.solCost.rentLamports > 0 && <span className="text-xs font-normal text-muted">incl. one-time account setup</span>}
             </span>
           </Row>
         )}
@@ -234,7 +255,7 @@ export function TradeForm({
       )}
 
       {/* Fair price, right above the button */}
-      {q && t.fairPrice && <FairPriceCard fairPrice={t.fairPrice} marketOpen={null} side={side} />}
+      {t.vsMarket && <MarketLine text={t.vsMarket.text} tone={t.vsMarket.tone} />}
       {marketOpen === false && (
         <p className="text-xs text-muted">US market closed. Trading stays open on Solana; prices may drift until it reopens.</p>
       )}
@@ -327,8 +348,9 @@ function ConfirmSheet({ t, asset, side, readOnly, external }: { t: Trade; asset:
             </Row>
             <Row label="Max slippage">{(q.slippageBps / 100).toFixed(1)}%</Row>
             <Row label="Network fee">
-              {q.built?.gasless ? "Paid by Jupiter from the trade" : t.orderCost ? feeLine(t.orderCost, q.solUsd, false) : "–"}
+              {q.built?.gasless ? "No SOL needed for this trade" : t.orderCost ? feeLine(t.orderCost, q.solUsd, false) : "–"}
             </Row>
+            {q.built?.gasless && <Row label="Jupiter fee (in the price)">{pct(q.feeBps / 100)}</Row>}
             <Row label="owó fee">Free during beta</Row>
           </dl>
           {t.orderSolProblem && (

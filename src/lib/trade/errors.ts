@@ -25,12 +25,13 @@ export const TRADE_ERROR_COPY: Record<TradeErrorKind, { title: string; body: str
 
 /**
  * GET /order sets errorCode when it can't build the transaction (matched with the router):
- * aggregators: 1 insufficient funds, 2 insufficient SOL for gas, 3 below the gasless minimum.
+ * aggregators: 1 insufficient funds, 2 insufficient SOL for gas, 3 below the gasless minimum (the wallet has too
+ * little SOL and the trade is too small for Jupiter to pay the fees, so it's the same fix: add SOL).
  */
 export function orderErrorKind(errorCode: number | undefined): TradeErrorKind | null {
   if (errorCode === undefined) return null;
   if (errorCode === 1) return "insufficient_funds";
-  if (errorCode === 2) return "insufficient_sol";
+  if (errorCode === 2 || errorCode === 3) return "insufficient_sol";
   return "unknown";
 }
 

@@ -221,3 +221,33 @@ describe("activity parsing (real mainnet swaps)", () => {
     expect(parseSwap(buyTx as ChainTx, OWNER, USDC_MINT, new Map([[USDC_MINT, "usdc"]]))).toBeNull();
   });
 });
+
+describe("price vs market line", () => {
+  it("is neutral under 1%, amber to 2%, red above, and says above or below", async () => {
+    const { priceVsMarket } = await import("@/lib/trade/quote");
+    expect(priceVsMarket(100.3, 100)).toEqual({ text: "Your price: 0.3% above market", tone: "muted" });
+    expect(priceVsMarket(98.5, 100)).toEqual({ text: "Your price: 1.5% below market", tone: "warn" });
+    expect(priceVsMarket(102, 100)?.tone).toBe("warn");
+    expect(priceVsMarket(102.1, 100)?.tone).toBe("bad");
+    expect(priceVsMarket(100.01, 100)?.text).toBe("Your price: same as market");
+    expect(priceVsMarket(100, null)).toBeNull();
+  });
+
+  it("treats 'below the gasless minimum' as needing SOL", () => {
+    expect(orderErrorKind(3)).toBe("insufficient_sol");
+  });
+});
+
+describe("POST /api/trade/report", () => {
+  it("logs step, code, asset and side only, and refuses anything else", async () => {
+    const { vi } = await import("vitest");
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { POST } = await import("@/app/api/trade/report/route");
+    const post = (body: unknown) => POST(new Request("http://localhost/api/trade/report", { method: "POST", body: JSON.stringify(body) }));
+    expect((await post({ step: "sign", code: "rejected", asset: "nvidia", side: "buy" })).status).toBe(204);
+    expect(String(log.mock.calls.at(-1)?.[0])).toBe("[trade] client reported failure: step=sign code=rejected asset=nvidia side=buy");
+    expect((await post({ step: "sign", code: "AQAAAAAAAAAA+/==", asset: "nvidia", side: "buy" })).status).toBe(400); // not a code
+    expect((await post({ step: "steal", code: "x", asset: "nvidia", side: "buy" })).status).toBe(400);
+    log.mockRestore();
+  });
+});
