@@ -42,6 +42,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Asset logos: CoinGecko's /coins/markets "image" URLs, resized by next/image (served from our origin).
+  images: { remotePatterns: [{ protocol: "https", hostname: "coin-images.coingecko.com", pathname: "/coins/images/**" }] },
   turbopack: {
     rules: {
       "*.css": {

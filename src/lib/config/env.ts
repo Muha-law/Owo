@@ -22,6 +22,33 @@ const EnvSchema = z.object({
     .trim()
     .optional()
     .transform((v) => v || undefined),
+  /** Server only. Upstash Redis REST (Vercel Marketplace) for "Notify me" interest. Vercel's integration may name them KV_*. */
+  UPSTASH_REDIS_REST_URL: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
+  UPSTASH_REDIS_REST_TOKEN: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
+  KV_REST_API_URL: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
+  KV_REST_API_TOKEN: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
+  /** Server only. Bearer token for /api/admin/* in production (unset: those routes are 404 in production). */
+  ADMIN_TOKEN: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
@@ -72,3 +99,13 @@ export function solanaRpcUrl(source: EnvSource = process.env): string {
 }
 
 export const jupiterApiKey = (source: EnvSource = process.env) => readEnv(source).JUPITER_API_KEY;
+
+/** Upstash Redis REST credentials, or null when not configured. */
+export function redisConfig(source: EnvSource = process.env): { url: string; token: string } | null {
+  const env = readEnv(source);
+  const url = env.UPSTASH_REDIS_REST_URL ?? env.KV_REST_API_URL;
+  const token = env.UPSTASH_REDIS_REST_TOKEN ?? env.KV_REST_API_TOKEN;
+  return url && token ? { url, token } : null;
+}
+
+export const adminToken = (source: EnvSource = process.env) => readEnv(source).ADMIN_TOKEN;

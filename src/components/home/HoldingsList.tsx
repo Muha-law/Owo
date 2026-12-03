@@ -19,7 +19,7 @@ function HoldingsRows({ holdings, currency }: { holdings: Holding[]; currency: D
         return (
           <li key={h.asset.id} className="border-b border-line">
             <Link href={`/asset/${h.asset.id}`} className="flex min-h-[61px] items-center gap-3 py-2.5">
-              <AssetTile tile={h.asset.tile} size="row" />
+              <AssetTile asset={h.asset} size="row" />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="truncate text-[15px] font-semibold">{h.asset.name}</span>
                 <span className="text-xs text-muted tabular-nums">{formatHolding(h.amount, h.asset.kind, h.asset.ticker)}</span>
@@ -62,7 +62,7 @@ function HoldingsTable({ holdings }: { holdings: Holding[] }) {
               <tr key={h.asset.id}>
                 <td className={TD}>
                   <Link href={`/asset/${h.asset.id}`} className="flex items-center gap-2.5 font-semibold hover:underline">
-                    <AssetTile tile={h.asset.tile} size="sm" />
+                    <AssetTile asset={h.asset} size="sm" />
                     {h.asset.name}
                   </Link>
                 </td>

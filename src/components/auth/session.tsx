@@ -30,6 +30,8 @@ export interface Session {
   signTransaction: (transaction: Uint8Array) => Promise<Uint8Array>;
   /** The wallet is connected and can sign. Privy lists it a moment after login; confirming before then would fail. */
   canSign: boolean;
+  /** Privy access token for our own API (proves who the user is); null when logged out. */
+  getAccessToken: () => Promise<string | null>;
 }
 
 const noop = () => {};
@@ -54,6 +56,7 @@ export const SIGNED_OUT: Session = {
   exportWallet: asyncNoop,
   signTransaction: noSigner,
   canSign: false,
+  getAccessToken: async () => null,
 };
 
 export const SessionContext = createContext<Session>(SIGNED_OUT);

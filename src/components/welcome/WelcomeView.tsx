@@ -23,13 +23,13 @@ function LockIcon() {
   );
 }
 
-function GoogleIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 12h8" />
-    </svg>
-  );
+/**
+ * Google's official multicolour "G" (developers.google.com/static/identity/images/g-logo.png, unmodified), at the
+ * 20px size of Google's light button, 10px before the text. Never recoloured or redrawn (Google branding guidelines).
+ */
+function GoogleG() {
+  // eslint-disable-next-line @next/next/no-img-element -- a fixed 20px brand asset: nothing for next/image to optimise
+  return <img src="/brand/google-g.png" alt="" width={20} height={20} className="size-5 shrink-0" />;
 }
 
 const BUTTON = "flex h-14 w-full items-center justify-center gap-2.5 rounded-2xl text-base font-semibold disabled:opacity-60";
@@ -51,7 +51,7 @@ export function WelcomeView() {
               key={id}
               className={`absolute flex items-center gap-3 rounded-[20px] border border-line bg-surface p-4 ${className}`}
             >
-              <AssetTile tile={asset.tile} size="row" />
+              <AssetTile asset={asset} size="row" />
               <div className="flex flex-col gap-0.5">
                 <span className="text-[15px] font-semibold">{asset.name}</span>
                 <span className="text-[13px] text-muted">{caption}</span>
@@ -83,9 +83,10 @@ export function WelcomeView() {
           type="button"
           onClick={session.loginWithGoogle}
           disabled={disabled}
-          className={`${BUTTON} border border-line-strong bg-surface text-ink`}
+          // Google's light theme: white fill, 1px #747775 border, #1F1F1F text, G then 10px then text.
+          className={`${BUTTON} border border-[#747775] bg-white px-3 text-[#1F1F1F]`}
         >
-          <GoogleIcon />
+          <GoogleG />
           Continue with Google
         </button>
         {/* Not in the mock: the brief asks for existing wallets (Phantom, Solflare) too. Kept small. */}

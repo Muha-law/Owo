@@ -21,6 +21,8 @@ Settings → Environment Variables. Add each for **Production** (and Preview if 
 | `JUPITER_API_KEY` | Recommended | **Server only** | Jupiter developer portal key. Without it all users share 0.5 requests a second |
 | `NEXT_PUBLIC_PRIVY_APP_ID` | Yes | Public (sent to the browser by design) | Privy dashboard → App settings → Basics → App ID |
 | `NEXT_PUBLIC_APP_URL` | No | Public | Unused by the code today |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | For "Notify me" | **Server only** | Add **Upstash Redis** from Vercel's Marketplace (Storage → Create → Upstash Redis → connect to this project). If it adds `KV_REST_API_URL` / `KV_REST_API_TOKEN` instead, those are read too. Without either, "Notify me" returns an error in production |
+| `ADMIN_TOKEN` | Optional | **Server only** | A long random string. `GET /api/admin/interest` with `Authorization: Bearer <ADMIN_TOKEN>` returns the interest count per stock; without it the route is 404 |
 
 `NEXT_PUBLIC_` values are baked into the browser bundle at build time, so **redeploy after changing one**. Server-only
 values are read at request time.

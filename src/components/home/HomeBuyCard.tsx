@@ -13,7 +13,7 @@ export function HomeBuyCard({ asset, address, readOnly }: { asset: AssetWithQuot
   return (
     <section aria-label={`Buy ${asset.name}`} className="flex flex-col gap-3.5 rounded-[20px] border border-line bg-surface p-5">
       <div className="flex items-center gap-2.5">
-        <AssetTile tile={asset.tile} size="sm" />
+        <AssetTile asset={asset} size="sm" />
         <span className="flex flex-col">
           <span className="text-[15px] font-semibold">Buy {asset.name}</span>
           <span className="text-xs text-muted tabular-nums">{formatUsd(asset.quote.priceUsd)} per share</span>

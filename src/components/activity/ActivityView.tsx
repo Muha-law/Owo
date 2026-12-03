@@ -93,7 +93,7 @@ export function ActivityView() {
             const bought = item.side === "buy";
             return (
               <li key={item.signature} className="flex min-h-[64px] items-center gap-3 border-b border-line py-2.5 last:border-b-0">
-                <AssetTile tile={asset.tile} size="row" />
+                <AssetTile asset={asset} size="row" />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="truncate text-[15px] font-semibold">
                     {bought ? "Bought" : "Sold"} {asset.name}
