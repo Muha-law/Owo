@@ -5,6 +5,7 @@ import { REGISTRY } from "@/lib/assets/registry";
 import type { AssetWithQuote, Quote } from "@/lib/assets/quotes";
 import { sumByMint, TOKEN_2022_PROGRAM_ID, TOKEN_PROGRAM_ID, type TokenAccountsResponse } from "@/lib/solana/balances";
 import { holdingsHistory, portfolioTotals, valueHoldings } from "@/lib/portfolio/value";
+import { clientIp, createRateLimiter } from "@/lib/api/rateLimit";
 
 const { GET } = await import("@/app/api/wallet/[address]/balances/route");
 // A real mainnet wallet's accounts (trimmed): USDC + one other token on SPL; Apple, Nvidia + one other on Token-2022.
@@ -130,12 +131,29 @@ describe("holdingsHistory", () => {
       ],
       3
     );
-    // t=0: 2×10 + 1×5 (before its start: first price) · t=50: 2×10 + 1×5 · t=100: 2×20 + 1×7
-    expect(history).toEqual([[0, 25], [50, 25], [100, 47]]);
+    // Window starts where every series has data (t=50). t=50: 2×10 + 1×5 · t=75: 2×10 + 1×5 · t=100: 2×20 + 1×7
+    expect(history).toEqual([[50, 25], [75, 25], [100, 47]]);
   });
 
   it("handles no data and a single point", () => {
     expect(holdingsHistory([])).toEqual([]);
     expect(holdingsHistory([{ amount: 3, prices: [[5, 2]] }])).toEqual([[5, 6]]);
+  });
+});
+
+describe("createRateLimiter", () => {
+  it("allows the limit per window, then blocks with a retry time, per key", () => {
+    const check = createRateLimiter(2, 60_000);
+    expect(check("a", 0).ok).toBe(true);
+    expect(check("a", 1).ok).toBe(true);
+    expect(check("a", 10_000)).toEqual({ ok: false, retryAfterSeconds: 50 });
+    expect(check("b", 10_000).ok).toBe(true); // other IPs unaffected
+    expect(check("a", 60_000).ok).toBe(true); // new window
+  });
+
+  it("reads the first forwarded IP", () => {
+    const req = new Request("http://x", { headers: { "x-forwarded-for": "203.0.113.5, 10.0.0.1" } });
+    expect(clientIp(req)).toBe("203.0.113.5");
+    expect(clientIp(new Request("http://x"))).toBe("unknown");
   });
 });

@@ -1,14 +1,21 @@
+import { clientIp, createRateLimiter } from "@/lib/api/rateLimit";
 import { errorJson, errorResponse } from "@/lib/api/respond";
 import { REGISTRY } from "@/lib/assets/registry";
 import { getTokenBalances, isSolanaAddress } from "@/lib/solana/balances";
 
 const ID_BY_MINT = new Map(REGISTRY.map((a) => [a.solanaMint, a.id]));
+const limit = createRateLimiter(60, 60_000); // per IP: protects our RPC quota
 
 /**
  * Registry token balances of a Solana wallet (public chain data). Other tokens are ignored.
- * shortcut: no per-client rate limit on our RPC quota; add one before public launch.
  */
-export async function GET(_request: Request, ctx: RouteContext<"/api/wallet/[address]/balances">) {
+export async function GET(request: Request, ctx: RouteContext<"/api/wallet/[address]/balances">) {
+  const allowed = limit(clientIp(request));
+  if (!allowed.ok) {
+    return errorJson(429, "rate_limited", "Too many requests. Try again in a minute.", {
+      "retry-after": String(allowed.retryAfterSeconds),
+    });
+  }
   const { address } = await ctx.params;
   if (!isSolanaAddress(address)) return errorJson(400, "invalid_address", "Not a Solana address");
   try {

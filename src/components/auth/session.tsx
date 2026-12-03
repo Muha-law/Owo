@@ -62,3 +62,8 @@ export function initials(name: string | null): string {
 export function firstName(name: string | null): string | null {
   return name?.trim().split(/\s+/)[0] ?? null;
 }
+
+/** "Good morning" before 12, "Good afternoon" before 17, else "Good evening" (viewer's local time). */
+export function greeting(hour: number): string {
+  return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+}

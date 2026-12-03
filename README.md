@@ -42,7 +42,7 @@ ignore it.
 | `GET /api/assets/:id` | One asset with its quote, market stats, issuer, description and Solana liquidity |
 | `GET /api/assets/:id/fairprice` | `{ xstock, reference, result: { status, diffPct, direction } }`: the Solana xStock price against other issuers' volume-weighted price from `/rwas/{id}/tickers` (xStocks tokens left out); falls back to CoinGecko's all-issuer RWA price on Demo or thin data |
 | `GET /api/assets/:id/chart?range=1D\|1W\|1M\|1Y\|All` | `{ id, range, days, prices: [timestampMs, priceUsd][] }` |
-| `GET /api/wallet/:address/balances` | `{ address, balances: { assetId: amount } }`: registry tokens only, from SPL Token and Token-2022, in UI units |
+| `GET /api/wallet/:address/balances` | `{ address, balances: { assetId: amount } }`: registry tokens only, from SPL Token and Token-2022, in UI units. Limited to 60 requests a minute per IP (429 with `retry-after`) |
 
 Errors look like `{ error: { code, message } }`. The message is always the generic user-facing text; the detail is only in the server log (`[api] ...`). 400 means bad input, 404 an unknown asset, 503 a missing
 key or a CoinGecko rate limit (with `retry-after`), 502 any other CoinGecko failure, and 504 a timeout.
@@ -60,7 +60,8 @@ Data is never mocked or filled in. A missing price is `null`.
 - `src/lib/portfolio/value.ts`: holdings valuation, 24h change, 7-day history of current holdings
 - `src/components/auth/`: Privy is used only in `PrivySession.tsx`; the rest of the app reads `useSession()`
 - `src/proxy.ts`: unknown `/asset/:id` gets a real 404 (with Cache Components the page shell otherwise streams with 200)
-- `tests/fixtures/`: trimmed real CoinGecko responses the types were written from
+- `tests/fixtures/`: trimmed real CoinGecko and Solana RPC responses the types were written from
+- `docs/design/`: approved mock-ups (read its README); the visual source of truth
 
 Prices by [CoinGecko](https://www.coingecko.com). Charts by [TradingView Lightweight Charts™](https://www.tradingview.com/)
 (Apache-2.0; the notice is shown under every chart and the link in the page footer).

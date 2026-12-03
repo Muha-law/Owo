@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { AssetWithQuote } from "@/lib/assets/quotes";
+import type { ChartRange } from "@/lib/coingecko/charts";
 import { getJson } from "@/lib/getJson";
 import { pollWhileVisible } from "@/lib/poll";
 import { holdingsHistory, portfolioTotals, valueHoldings, type Balances, type PricePoint } from "@/lib/portfolio/value";
@@ -10,9 +11,9 @@ const PRICE_REFRESH_MS = 30_000;
 
 /**
  * Live portfolio for a wallet: prices every 30s while visible, balances on load and whenever the
- * page regains focus, and a 7-day history of what the current holdings were worth.
+ * page regains focus, and the history (over `range`) of what the current holdings were worth.
  */
-export function usePortfolio(address: string | null) {
+export function usePortfolio(address: string | null, range: ChartRange = "1W") {
   const [assets, setAssets] = useState<AssetWithQuote[] | null>(null);
   const [pricesFailed, setPricesFailed] = useState(false);
   const [balances, setBalances] = useState<{ address: string; balances: Balances } | null>(null);
@@ -57,14 +58,16 @@ export function usePortfolio(address: string | null) {
   const holdings = useMemo(() => (assets && current ? valueHoldings(current, assets) : null), [assets, current]);
   const totals = useMemo(() => (holdings ? portfolioTotals(holdings) : null), [holdings]);
 
-  const historyKey = holdings?.map((h) => `${h.asset.id}:${h.amount}`).join(",") ?? "";
+  const held = holdings?.map((h) => `${h.asset.id}:${h.amount}`).join(",") ?? "";
+  const historyKey = held && `${range}|${held}`;
   useEffect(() => {
     if (!historyKey) return;
     let cancelled = false;
-    const held = historyKey.split(",").map((s) => s.split(":") as [string, string]);
+    const [keyRange, keyHeld] = historyKey.split("|");
     Promise.all(
-      held.map(async ([id, amount]) => {
-        const res = await getJson<{ prices: PricePoint[] }>(`/api/assets/${id}/chart?range=1W`);
+      keyHeld.split(",").map(async (entry) => {
+        const [id, amount] = entry.split(":");
+        const res = await getJson<{ prices: PricePoint[] }>(`/api/assets/${id}/chart?range=${keyRange}`);
         return { amount: Number(amount), prices: res?.prices ?? [] };
       })
     ).then((series) => {
@@ -79,7 +82,9 @@ export function usePortfolio(address: string | null) {
   return {
     holdings,
     totals,
-    history: history && history.key === historyKey ? history.points : null,
+    // The previous range's chart stays (dimmed by the caller) while the next one loads, like the asset page.
+    history: history && history.key.endsWith(`|${held}`) ? history.points : null,
+    historyLoading: !!historyKey && history?.key !== historyKey,
     failed: (pricesFailed && !assets) || (balancesFailed && !current),
     retry: () => setAttempt((n) => n + 1),
     assets,
