@@ -1,0 +1,192 @@
+[
+  {
+    "id": "gold",
+    "symbol": "xau",
+    "name": "Gold",
+    "asset_type": "commodity",
+    "image": "https://coin-images.coingecko.com/coins/images/10481/large/logo.png?1774627372",
+    "tokenized_market_data": {
+      "current_price": 3632.06,
+      "market_cap": 5157955074,
+      "total_volume": 229274057,
+      "high_24h": 3666.37,
+      "low_24h": 3567.03,
+      "price_change_24h": 40.74,
+      "price_change_percentage_24h": 1.13432,
+      "market_cap_change_24h": 57806634,
+      "market_cap_change_percentage_24h": 1.13343,
+      "last_updated": "2026-12-02T23:56:00Z"
+    }
+  },
+  {
+    "id": "nvidia",
+    "symbol": "nvda",
+    "name": "Nvidia",
+    "asset_type": "stock",
+    "image": "https://coin-images.coingecko.com/coins/images/102173743/large/nvidia-tokenized-bStocks-nvdab.png?1781196662",
+    "tokenized_market_data": {
+      "current_price": 150.28,
+      "market_cap": 430860212,
+      "total_volume": 127649755,
+      "high_24h": 156.93,
+      "low_24h": 149.53,
+      "price_change_24h": -5.827713467571243,
+      "price_change_percentage_24h": -3.73323,
+      "market_cap_change_24h": -13251714.94701612,
+      "market_cap_change_percentage_24h": -2.98387,
+      "last_updated": "2026-12-02T23:56:00Z"
+    }
+  },
+  {
+    "id": "alphabet-class-a",
+    "symbol": "googl",
+    "name": "Alphabet Class A",
+    "asset_type": "stock",
+    "image": "https://coin-images.coingecko.com/coins/images/102174363/large/googlb-bstocks.png?1783451303",
+    "tokenized_market_data": {
+      "current_price": 290.19,
+      "market_cap": 211987058,
+      "total_volume": 33118071,
+      "high_24h": 299.97,
+      "low_24h": 290.13,
+      "price_change_24h": -6.669632604446747,
+      "price_change_percentage_24h": -2.24674,
+      "market_cap_change_24h": -7715953.520619124,
+      "market_cap_change_percentage_24h": -3.51199,
+      "last_updated": "2026-12-02T23:56:00Z"
+    }
+  },
+  {
+    "id": "spdr-s-p-500-etf-trust",
+    "symbol": "spy",
+    "name": "SPDR S&P 500 ETF Trust",
+    "asset_type": "etf",
+    "image": "https://coin-images.coingecko.com/coins/images/66695/large/Ticker_SPX__Company_Name_SP500__size_200x200_2x.png?1750266819",
+    "tokenized_market_data": {
+      "current_price": 736.32,
+      "market_cap": 202224912,
+      "total_volume": 34037155,
+      "high_24h": 741.39,
+      "low_24h": 735.88,
+      "price_change_24h": -1.9894823260008252,
+      "price_change_percentage_24h": -0.26947,
+      "market_cap_change_24h": 1295514,
+      "market_cap_change_percentage_24h": 0.64476,
+      "last_updated": "2026-12-02T23:56:00Z"
+    }
+  },
+  {
+    "id": "invesco-qqq-etf",
+    "symbol": "qqq",
+    "name": "Invesco QQQ ETF",
+    "asset_type": "etf",
+    "image": "https://coin-images.coingecko.com/coins/images/66696/large/QQQx.png?1750266952",
+    "tokenized_market_data": {
+      "current_price": 661.59,
+      "market_cap": 159827292,
+      "total_volume": 21222451,
+      "high_24h": 669.21,
+      "low_24h": 661.59,
+      "price_change_24h": -6.19043156816042,
+      "price_change_percentage_24h": -0.92702,
+      "market_cap_change_24h": -2579771.546628624,
+      "market_cap_change_percentage_24h": -1.58846,
+      "last_updated": "2026-12-02T23:56:00Z"
+    }
+  },
+  {
+    "id": "tesla",
+    "symbol": "tsla",
+    "name": "Tesla",
+    "asset_type": "stock",
+    "image": "https://coin-images.coingecko.com/coins/images/55638/large/Ticker_TSLA__Company_Name_Tesla_Inc.__size_200x200_2x.png?1746863299",
+    "tokenized_market_data": {
+      "current_price": 422.04,
+      "market_cap": 132446318,
+      "total_volume": 21449180,
+      "high_24h": 427.12,
+      "low_24h": 416.09,
+      "price_change_24h": 0.203414,
+      "price_change_percentage_24h": 0.04822,
+      "market_cap_change_24h": -1478265.358718589,
+      "market_cap_change_percentage_24h": -1.1038,
+      "last_updated": "2026-12-02T23:56:00Z"
+    }
+  },
+  {
+    "id": "meta-platforms",
+    "symbol": "meta",
+    "name": "Meta Platforms",
+    "asset_type": "stock",
+    "image": "https://coin-images.coingecko.com/coins/images/55628/large/Ticker_META__Company_Name_Meta_Platforms_Inc.__size_200x200_2x.png?1746862467",
+    "tokenized_market_data": {
+      "current_price": 641.31,
+      "market_cap": 40149185,
+      "total_volume": 23045840,
+      "high_24h": 652.71,
+      "low_24h": 638.31,
+      "price_change_24h": -4.553036168421045,
+      "price_change_percentage_24h": -0.70495,
+      "market_cap_change_24h": 17179.04,
+      "market_cap_change_percentage_24h": 0.04281,
+      "last_updated": "2026-12-02T23:56:00Z"
+    }
+  },
+  {
+    "id": "apple",
+    "symbol": "aapl",
+    "name": "Apple",
+    "asset_type": "stock",
+    "image": "https://coin-images.coingecko.com/coins/images/55586/large/Ticker_AAPL__Company_Name_Apple_Inc.__size_200x200_2x.png?1746807196",
+    "tokenized_market_data": {
+      "current_price": 350.95,
+      "market_cap": 37224269,
+      "total_volume": 19738940,
+      "high_24h": 354.51,
+      "low_24h": 350.41,
+      "price_change_24h": -1.1045782330383531,
+      "price_change_percentage_24h": -0.31375,
+      "market_cap_change_24h": 146030,
+      "market_cap_change_percentage_24h": 0.39384,
+      "last_updated": "2026-12-02T23:56:00Z"
+    }
+  },
+  {
+    "id": "amazon",
+    "symbol": "amzn",
+    "name": "Amazon",
+    "asset_type": "stock",
+    "image": "https://coin-images.coingecko.com/coins/images/55590/large/Ticker_AMZN__Company_Name_Amazon.com_Inc.__size_200x200_2x.png?1746809003",
+    "tokenized_market_data": {
+      "current_price": 260.79,
+      "market_cap": 35860679,
+      "total_volume": 25498741,
+      "high_24h": 266.28,
+      "low_24h": 260.51,
+      "price_change_24h": -0.726502792170038,
+      "price_change_percentage_24h": -0.2778,
+      "market_cap_change_24h": -133831.55714453757,
+      "market_cap_change_percentage_24h": -0.37181,
+      "last_updated": "2026-12-02T23:56:00Z"
+    }
+  },
+  {
+    "id": "microsoft",
+    "symbol": "msft",
+    "name": "Microsoft",
+    "asset_type": "stock",
+    "image": "https://coin-images.coingecko.com/coins/images/55630/large/Ticker_MSFT__Company_Name_Microsoft_Inc.__size_200x200_2x.png?1746862508",
+    "tokenized_market_data": {
+      "current_price": 472.12,
+      "market_cap": 25436406,
+      "total_volume": 8707551,
+      "high_24h": 478.26,
+      "low_24h": 468.51,
+      "price_change_24h": -3.46953912928916,
+      "price_change_percentage_24h": -0.72952,
+      "market_cap_change_24h": -60851.683531820774,
+      "market_cap_change_percentage_24h": -0.23866,
+      "last_updated": "2026-12-02T23:56:00Z"
+    }
+  }
+]

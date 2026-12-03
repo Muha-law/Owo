@@ -1,16 +1,9 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { isNyseOpen } from "@/lib/market/hours";
-
-const subscribe = (onChange: () => void) => {
-  const timer = setInterval(onChange, 60_000);
-  return () => clearInterval(timer);
-};
+import { useMarketOpen } from "@/components/market/useMarketOpen";
 
 export function MarketBanner() {
-  // null on the server: market status depends on the viewer's current time, so it renders client-side only.
-  const open = useSyncExternalStore(subscribe, () => isNyseOpen(new Date()), () => null);
+  const open = useMarketOpen();
   if (open === null) return <div className="h-14" aria-hidden="true" />;
 
   if (open) {

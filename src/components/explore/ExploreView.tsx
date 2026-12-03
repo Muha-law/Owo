@@ -101,7 +101,7 @@ export function ExploreView() {
         </p>
       )}
 
-      <section aria-label="Assets" aria-busy={status === "loading"} className="rounded-card border border-line bg-surface">
+      <section aria-label="Assets" aria-busy={status === "loading"} className="overflow-hidden rounded-card border border-line bg-surface">
         {status === "loading" && (
           <ul className="divide-y divide-line">
             {Array.from({ length: 6 }, (_, i) => (

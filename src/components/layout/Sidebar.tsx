@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isActive } from "./isActive";
 import { Logo } from "@/components/brand/Logo";
 
 // Only Explore exists in Milestone 1. The rest are shown, not linked, so nothing 404s.
@@ -27,7 +28,7 @@ export function Sidebar() {
               {href ? (
                 <Link
                   href={href}
-                  aria-current={pathname.startsWith(href) ? "page" : undefined}
+                  aria-current={isActive(pathname, href) ? "page" : undefined}
                   className="flex min-h-11 items-center rounded-button px-3 font-medium text-muted hover:bg-bg hover:text-ink aria-[current=page]:bg-brand-soft aria-[current=page]:text-brand"
                 >
                   {label}
