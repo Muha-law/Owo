@@ -46,7 +46,7 @@ export function ComingSoonNgx() {
   return (
     <section aria-labelledby="ngx-soon" className="flex flex-col gap-3">
       <div>
-        <h2 id="ngx-soon" className="font-display text-lg font-extrabold">
+        <h2 id="ngx-soon" className="font-display text-lg font-semibold">
           Nigerian stocks · <span className="text-muted">Coming soon</span>
         </h2>
         <p className="mt-1 text-sm text-muted">Tokenized Nigerian stocks aren&apos;t on Solana yet. We&apos;ll add them as soon as they are.</p>

@@ -1,32 +1,48 @@
 @import "tailwindcss";
 
-/* Design tokens: each becomes a utility (bg-surface, text-ink, rounded-card...) and a CSS variable (--color-ink...). */
+/* Design tokens from Owo App.dc.html: each becomes a utility (bg-surface, text-ink, rounded-card...) and a CSS variable (--color-ink...). */
 @theme {
-  --color-bg: #f5f6f2;
+  --color-bg: #f4f4ef;
   --color-surface: #ffffff;
-  --color-ink: #101814;
-  --color-muted: #5b655f;
-  --color-line: #e3e6e0;
-  --color-line-strong: #d5d9d2;
-  --color-brand: #0b6b45;
-  --color-brand-soft: #e6f2ec;
-  --color-brand-bright: #6fd3a0;
-  --color-warn-bg: #fdf3e3;
-  --color-warn-ink: #6b3a06;
-  --color-down: #b42318;
-  --color-down-soft: #fdeceb;
+  --color-ink: #121714;
+  --color-ink-2: #4f5550; /* body copy, inactive nav */
+  --color-muted: #6b716d;
+  --color-subtle: #8a908b; /* captions, mono labels */
+  --color-line: #e6e6e0;
+  --color-line-soft: #f0f0ea; /* row dividers */
+  --color-line-strong: #e2e3dc; /* inputs, outline buttons */
+  --color-hover: #f8f8f4;
+  --color-brand: #0e6b45;
+  --color-brand-hover: #0b5a3a;
+  --color-brand-deep: #0b4a31; /* text on brand-soft */
+  --color-brand-soft: #e9f3ee;
+  --color-brand-line: #d3e8dc;
+  --color-brand-bright: #7ee0ac;
+  --color-night: #0f1a15; /* dark hero and wallet cards */
+  --color-night-2: #1c2a23; /* pills on night */
+  --color-night-muted: #a9b5ae;
+  --color-warn-bg: #fbf1df;
+  --color-warn-line: #f1dfb9;
+  --color-warn-ink: #5e4313;
+  --color-down: #b3361f;
+  --color-down-soft: #fbeae6;
 
-  --radius-card: 22px;
-  --radius-button: 14px;
+  --radius-card: 20px;
+  --radius-button: 12px;
   --radius-chip: 999px;
 }
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 body {
   background: var(--color-bg);
   color: var(--color-ink);
+}
+
+::selection {
+  background: #cde8d9;
 }

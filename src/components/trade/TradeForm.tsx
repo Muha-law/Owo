@@ -56,7 +56,7 @@ function feeLine(cost: SolCost, solUsd: number | null, estimated: boolean) {
 
 function Row({ label, children, ink = "" }: { label: React.ReactNode; children: React.ReactNode; ink?: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-b border-[#EEF0EC] py-[11px] text-sm last:border-b-0">
+    <div className="flex items-baseline justify-between gap-3 border-b border-line-soft py-[11px] text-sm last:border-b-0">
       <dt className="text-muted">{label}</dt>
       <dd className={`text-right font-semibold tabular-nums ${ink}`}>{children}</dd>
     </div>
@@ -126,7 +126,7 @@ export function TradeForm({
       {/* Amount */}
       <div className={`flex flex-col items-center gap-1.5 ${page ? "pt-[18px] pb-1.5" : ""}`}>
         {buy ? (
-          <label className="flex items-baseline justify-center font-display font-extrabold tracking-[-2px]">
+          <label className="flex items-baseline justify-center font-display font-semibold tracking-[-2px]">
             <span className={page ? "text-[56px]" : "text-[40px]"} aria-hidden="true">
               $
             </span>
@@ -140,7 +140,7 @@ export function TradeForm({
             />
           </label>
         ) : (
-          <output aria-live="polite" className={`font-display font-extrabold tracking-[-2px] tabular-nums ${page ? "text-[56px]" : "text-[40px]"}`}>
+          <output aria-live="polite" className={`font-display font-semibold tracking-[-2px] tabular-nums ${page ? "text-[56px]" : "text-[40px]"}`}>
             {headline}
           </output>
         )}
@@ -401,7 +401,7 @@ function ResultSheet({ t, asset, side }: { t: Trade; asset: Asset; side: TradeSi
               <path d="M5 12.5l4.5 4.5L19 7.5" />
             </svg>
           </span>
-          <p className="font-display text-xl font-extrabold">
+          <p className="font-display text-xl font-semibold">
             {side === "buy" ? "You bought" : "You sold"} {r.shares === null ? "" : `${sharesFmt.format(r.shares)} `}
             {r.shares === 1 ? "share" : "shares"} of {asset.name}
           </p>

@@ -10,15 +10,15 @@ interface LogoProps {
 }
 
 const LINE = "M26 82 L50 60 L64 72 L100 34 M84 32 L102 32 L102 50";
-const BRAND = "#0B6B45";
+const BRAND = "#0E6B45";
 
 const COLOURS: Record<Variant, { ring: string; line: string; knockout?: string; text: string }> = {
-  light: { ring: "#101814", line: BRAND, text: "#101814" },
-  dark: { ring: "#FFFFFF", line: "#6FD3A0", knockout: "#101814", text: "#FFFFFF" },
-  icon: { ring: "#FFFFFF", line: "#FFFFFF", knockout: BRAND, text: "#101814" },
+  light: { ring: "#121714", line: BRAND, text: "#121714" },
+  dark: { ring: "#FFFFFF", line: "#7EE0AC", knockout: "#121714", text: "#FFFFFF" },
+  icon: { ring: "#FFFFFF", line: "#FFFFFF", knockout: BRAND, text: "#121714" },
 };
 
-export function LogoMark({ size = 32, knockout = "#F5F6F2", variant = "light" }: Omit<LogoProps, "wordmark">) {
+export function LogoMark({ size = 32, knockout = "#F4F4EF", variant = "light" }: Omit<LogoProps, "wordmark">) {
   const c = COLOURS[variant];
   return (
     <svg viewBox="0 0 120 120" width={size} height={size} aria-hidden="true" focusable="false">
@@ -37,7 +37,7 @@ export function Logo({ wordmark = true, size = 32, ...props }: LogoProps) {
       <LogoMark size={size} {...props} />
       <span
         aria-hidden="true"
-        className="font-display font-extrabold tracking-tight"
+        className="font-display font-semibold tracking-tight"
         style={{ fontSize: size * 0.75, color: COLOURS[props.variant ?? "light"].text }}
       >
         owó

@@ -77,7 +77,7 @@ export function PrivySession({ children }: { children: React.ReactNode }) {
       appId={APP_ID}
       config={{
         loginMethods: ["email", "google", "wallet"],
-        appearance: { walletChainType: "solana-only", accentColor: "#0B6B45" },
+        appearance: { walletChainType: "solana-only", accentColor: "#0E6B45" },
         embeddedWallets: { solana: { createOnLogin: "users-without-wallets" } },
         externalWallets: { solana: { connectors: toSolanaWalletConnectors() } },
       }}

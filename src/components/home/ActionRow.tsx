@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const TILE = "flex h-[72px] flex-col items-center justify-center gap-1.5 rounded-2xl text-[13px] font-semibold";
 
-function Icon({ d, stroke = "#0B6B45" }: { d: string[]; stroke?: string }) {
+function Icon({ d, stroke = "#0E6B45" }: { d: string[]; stroke?: string }) {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {d.map((p) => (

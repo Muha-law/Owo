@@ -39,7 +39,7 @@ function HoldingsRows({ holdings, currency }: { holdings: Holding[]; currency: D
 }
 
 const TH = "border-b border-line py-2 font-medium";
-const TD = "border-b border-[#EEF0EC] py-3";
+const TD = "border-b border-line-soft py-3";
 
 /** Desktop table (Desktop.dc.html). "24h" instead of the mock's "Return": we don't know what was paid. */
 function HoldingsTable({ holdings }: { holdings: Holding[] }) {

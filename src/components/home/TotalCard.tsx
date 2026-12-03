@@ -78,7 +78,7 @@ export function TotalCard({
           <h2 className={`text-[13px] ${SOFT}`}>Total value</h2>
           {totals ? (
             <>
-              <p className="font-display text-[38px] leading-tight font-extrabold tracking-[-1px] tabular-nums md:text-[44px] md:tracking-[-1.2px]">
+              <p className="font-display text-[38px] leading-tight font-semibold tracking-[-1px] tabular-nums md:text-[44px] md:tracking-[-1.2px]">
                 {/* Mobile follows the toggle; desktop shows USD with naira beside it, as in the design. */}
                 <span className="md:hidden">{formatMoney(currency === "NGN" ? totals.valueNgn : totals.valueUsd, currency)}</span>
                 <span className="hidden md:inline">{formatMoney(totals.valueUsd, "USD")}</span>
