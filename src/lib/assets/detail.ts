@@ -35,7 +35,7 @@ export async function getAssetDetail(asset: Asset) {
     /** Ticker of the underlying, from CoinGecko RWA data (e.g. "AAPL", "XAU"). */
     underlyingSymbol: rwas?.find((r) => r.id === asset.rwaId)?.symbol.toUpperCase() ?? null,
     issuerName: issuers?.find((i) => i.id === asset.issuerId)?.name ?? null,
-    description: toPlainText(coin?.description?.en ?? ""),
+    description: asset.about ?? toPlainText(coin?.description?.en ?? ""),
     liquidity: pools ? summarizePools(pools) : null,
     market: m
       ? { image: m.image, marketCapUsd: m.market_cap, volume24hUsd: m.total_volume, high24hUsd: m.high_24h, low24hUsd: m.low_24h }
