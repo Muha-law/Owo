@@ -49,12 +49,12 @@ export function TotalCard({
           <p className="mt-2 font-display text-4xl font-extrabold tracking-tight tabular-nums md:text-5xl">
             {formatMoney(total, currency)}
           </p>
-          <p className={`mt-1 text-sm font-semibold tabular-nums ${up ? "text-brand-bright" : "text-[#FF8A80]"}`}>
-            {totals.change24hPct === null
-              ? "–"
-              : `${up ? "+" : "−"}${formatMoney(Math.abs(change ?? 0), currency)} (${formatPct(totals.change24hPct)})`}
-            <span className="font-normal text-white/70"> today</span>
-          </p>
+          {totals.change24hPct !== null && (
+            <p className={`mt-1 text-sm font-semibold tabular-nums ${up ? "text-brand-bright" : "text-[#FF8A80]"}`}>
+              {`${up ? "+" : "−"}${formatMoney(Math.abs(change ?? 0), currency)} (${formatPct(totals.change24hPct)})`}
+              <span className="font-normal text-white/70"> today</span>
+            </p>
+          )}
           {totals.unpriced > 0 && (
             <p className="mt-1 text-xs text-white/70">
               {totals.unpriced} holding{totals.unpriced > 1 ? "s" : ""} left out: no price right now.
