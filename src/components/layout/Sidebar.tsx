@@ -142,18 +142,24 @@ export function Sidebar() {
             </span>
           </div>
         )}
-        <Link href="/profile" className="flex items-center gap-2.5 rounded-xl p-2 hover:bg-bg">
-          <span aria-hidden="true" className="flex size-[34px] flex-none items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand">
-            {initials(displayName)}
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-[13px] font-semibold">{displayName ?? "Your account"}</span>
-            {email && <span className="truncate text-[11px] text-subtle">{email}</span>}
-          </span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A908B" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <path d="M9 18l6-6-6-6" />
-          </svg>
-        </Link>
+        {address || email ? (
+          <Link href="/profile" className="flex items-center gap-2.5 rounded-xl p-2 hover:bg-bg">
+            <span aria-hidden="true" className="flex size-[34px] flex-none items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand">
+              {initials(displayName)}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-[13px] font-semibold">{displayName ?? "Your account"}</span>
+              {email && <span className="truncate text-[11px] text-subtle">{email}</span>}
+            </span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A908B" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </Link>
+        ) : (
+          <Link href="/welcome" className="flex h-10 items-center justify-center rounded-[10px] bg-ink text-sm font-semibold text-surface hover:bg-brand">
+            Log in
+          </Link>
+        )}
       </div>
     </aside>
   );
