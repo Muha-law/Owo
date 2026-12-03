@@ -20,18 +20,19 @@ Everything is real: mainnet, live CoinGecko data, real swaps and on-chain histor
 
 | | Mobile | Desktop |
 |---|---|---|
+| Welcome | <img src="docs/screenshots/welcome-390-top.png" width="220"> | <img src="docs/screenshots/welcome-1440-top.png" width="520"> |
 | Home | <img src="docs/screenshots/home-390-top.png" width="220"> | <img src="docs/screenshots/home-1440-top.png" width="520"> |
 | Explore | <img src="docs/screenshots/explore-390-top.png" width="220"> | <img src="docs/screenshots/explore-1440-top.png" width="520"> |
 | Search | <img src="docs/screenshots/explore-search-390-top.png" width="220"> | <img src="docs/screenshots/explore-search-1440-top.png" width="520"> |
 | Asset + fair price check | <img src="docs/screenshots/asset-nvidia-390-top.png" width="220"> | <img src="docs/screenshots/asset-nvidia-1440-top.png" width="520"> |
-| Buy confirm | <img src="docs/screenshots/buy-nvidia-confirm-390-top.png" width="220"> | <img src="docs/screenshots/home-buy-confirm-1440-top.png" width="520"> |
+| Buy | <img src="docs/screenshots/buy-nvidia-390-top.png" width="220"> | <img src="docs/screenshots/buy-nvidia-1440-top.png" width="520"> |
 | Buy success | | <img src="docs/screenshots/success-buy.png" width="520"> |
 | Sell success | | <img src="docs/screenshots/success-sell.png" width="520"> |
 | Activity | <img src="docs/screenshots/activity-390-top.png" width="220"> | <img src="docs/screenshots/activity-1440-top.png" width="520"> |
 
-The screenshots show a real mainnet wallet in the development-only read-only view, which is why the confirm button says
-it can't sign. The Activity entries are real $0.50 buys and sells. The success screens are from real
-trades on that wallet, signed with its Privy embedded wallet.
+The screenshots show a real mainnet wallet in the development-only read-only view, which is why the Buy screen notes
+that signing is off. The Activity entries are real $0.50 buys and sells. The success screens are from real
+trades on that wallet, signed with its Privy embedded wallet, and predate the current design.
 
 ## How we use CoinGecko
 
