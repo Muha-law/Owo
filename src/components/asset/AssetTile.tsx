@@ -4,12 +4,12 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import type { Asset } from "@/lib/assets/registry";
 
-// Sizes from docs/design: sm 34px (desktop table), row 40px (lists, welcome), md 44px (Explore), lg 56px (asset header).
+// Sizes from Owo App.dc.html: sm 32px (holdings table, trade rail), row 36px (lists), md 36px (Explore), lg 44px (asset header).
 const SIZES = {
-  sm: { px: 34, className: "size-[34px] rounded-[10px] text-xs" },
-  row: { px: 40, className: "size-10 rounded-xl text-sm" },
-  md: { px: 44, className: "size-11 rounded-button text-sm" },
-  lg: { px: 56, className: "size-14 rounded-card text-base" },
+  sm: { px: 32, className: "size-8 rounded-lg text-[11px]" },
+  row: { px: 36, className: "size-9 rounded-[9px] text-[11px]" },
+  md: { px: 36, className: "size-9 rounded-[9px] text-[11px]" },
+  lg: { px: 44, className: "size-11 rounded-[11px] text-[13px]" },
 } as const;
 
 /** One request per page load for every tile: assetId → CoinGecko logo URL (empty when unavailable). */
