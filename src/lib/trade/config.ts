@@ -36,9 +36,3 @@ export const LAMPORTS = {
   splAccountRent: 1_488_440,
 } as const;
 
-/**
- * Jupiter pays all gas (signatures, priority fee and token account rent) when the taker holds under 0.01 SOL and the
- * trade is "at least about $10 (dynamic, varies with the priority fee market)": developers.jup.ag/docs/swap/advanced/gasless.
- * Only a built order says for sure (`gasless: true`); these thresholds just stop us blocking a trade that may qualify.
- */
-export const GASLESS_HINT = { maxTakerLamports: 10_000_000, minUsd: 10 } as const;

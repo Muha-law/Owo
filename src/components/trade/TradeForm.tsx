@@ -222,8 +222,8 @@ export function TradeForm({
         {loggedIn && (
           <Row label="Network fee">
             <span className="flex flex-col items-end">
-              {t.mayBeGasless ? "Jupiter may cover it" : feeLine(t.solCost, q?.solUsd ?? null, true)}
-              {!t.mayBeGasless && t.solCost.rentLamports > 0 && <span className="text-xs font-normal text-muted">incl. one-time account setup</span>}
+              {feeLine(t.solCost, q?.solUsd ?? null, true)}
+              {t.solCost.rentLamports > 0 && <span className="text-xs font-normal text-muted">incl. one-time account setup</span>}
             </span>
           </Row>
         )}

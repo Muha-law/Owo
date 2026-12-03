@@ -23,6 +23,7 @@ Everything is real: mainnet, live CoinGecko data, real swaps and on-chain histor
 | Explore | <img src="docs/screenshots/explore-390-top.png" width="220"> | <img src="docs/screenshots/explore-1440-top.png" width="520"> |
 | Asset + fair price check | <img src="docs/screenshots/asset-nvidia-390-top.png" width="220"> | <img src="docs/screenshots/asset-nvidia-1440-top.png" width="520"> |
 | Buy confirm | <img src="docs/screenshots/buy-nvidia-confirm-390-top.png" width="220"> | <img src="docs/screenshots/home-buy-confirm-1440-top.png" width="520"> |
+| Buy success | _added after the next live trade_ | _added after the next live trade_ |
 | Activity | <img src="docs/screenshots/activity-390-top.png" width="220"> | <img src="docs/screenshots/activity-1440-top.png" width="520"> |
 
 The screenshots show a real mainnet wallet in the development-only read-only view, which is why the confirm button says
@@ -55,8 +56,8 @@ the browser), with per-endpoint caching in `src/lib/coingecko/client.ts`.
   the current (or scheduled) multiplier, so share counts match what the issuer reports. See `src/lib/solana/balances.ts`.
 - **Jupiter swaps.** `GET /order` quotes and builds the transaction for the user's wallet; the user signs; we forward
   it to `POST /execute`, which lands and confirms it. Slippage, expiry, congestion and low-balance failures are mapped
-  to plain-language messages. Trades of about $10 or more from a wallet with under 0.01 SOL are gasless (Jupiter
-  covers fees and rent). See `src/lib/jupiter/client.ts` and `src/lib/trade/`.
+  to plain-language messages. If Jupiter returns a gasless order (it pays the fees), the app shows "No SOL needed for
+  this trade"; otherwise the wallet needs a little SOL. See `src/lib/jupiter/client.ts` and `src/lib/trade/`.
 - **Real rent handling.** The first buy of an xStock creates a 179-byte Token-2022 account. We measured its rent on
   mainnet (0.00156 SOL, more than Jupiter's 165-byte estimate) and check the wallet can cover fee + rent while staying
   rent-exempt, before the user signs. See `src/lib/trade/config.ts` and `amounts.ts`.
@@ -123,7 +124,9 @@ Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md).
   amount the user approves. Jupiter's recurring products don't fit yet: Recurring V1 doesn't support Token-2022
   (xStocks) and the newer DCA product holds funds in a custodial vault.
 - **Withdraw** to a bank or another wallet is marked "Soon".
-- Beta trade limits are $0.50 to $500. Users need a little SOL for fees on trades under about $10.
+- Beta trade limits are $0.50 to $500. Users need a little SOL for network fees.
+  Jupiter documents automatic gasless orders, but in our tests none of our orders came back gasless, so we don't
+  promise it.
 - Rate limits are in memory per server instance; they'd move to a shared store at scale.
 - The NYSE holiday calendar covers 2026–2027 and needs a yearly update.
 
