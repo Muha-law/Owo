@@ -44,7 +44,7 @@ export function TradeScreen({ asset, side }: { asset: Asset; side: TradeSide }) 
             <path d="M15 6l-6 6 6 6" />
           </svg>
         </Link>
-        <h1 className="font-display text-lg font-bold">
+        <h1 className="text-lg font-semibold tracking-[-0.02em]">
           {side === "buy" ? "Buy" : "Sell"} {asset.name}
         </h1>
       </header>
