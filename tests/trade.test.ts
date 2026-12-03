@@ -54,6 +54,13 @@ describe("amounts", () => {
     expect(amountProblem(10.5, 10.5)).toBeNull();
     expect(amountProblem(12, null)).toBeNull(); // balance not loaded yet
   });
+
+  it("lets Sell all go below the minimum, but not a partial sell", () => {
+    expect(amountProblem(0.49, 0.49, true)).toBeNull(); // a $0.50 buy, after fees
+    expect(amountProblem(0.25, 0.49, false)).toBe("The minimum is $0.50.");
+    expect(amountProblem(0, 0, true)).toBe("Enter an amount.");
+    expect(amountProblem(600, 600, true)).toBe("During the beta the most per trade is $500.00.");
+  });
 });
 
 describe("SOL fee and rent estimate", () => {

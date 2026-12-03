@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { Asset } from "@/lib/assets/registry";
 import { getJson } from "@/lib/getJson";
 import { useSession } from "@/components/auth/session";
+import { useIsDesktop } from "@/components/ui/useIsDesktop";
 import { TradeForm } from "./TradeForm";
 
 /** Whether the logged-in wallet holds this asset: Sell is hidden otherwise. */
@@ -23,8 +24,12 @@ function useHeld(assetId: string, address: string | null): boolean {
   return !!held && held.address === address && held.held;
 }
 
-/** Desktop right column of the asset page. */
+/** Desktop right column of the asset page (mounted only at desktop widths, so phones don't poll quotes). */
 export function AssetTradePanel({ asset }: { asset: Asset }) {
+  return useIsDesktop() ? <TradePanel asset={asset} /> : null;
+}
+
+function TradePanel({ asset }: { asset: Asset }) {
   const session = useSession();
   const held = useHeld(asset.id, session.address);
   const [side, setSide] = useState<"buy" | "sell">("buy");
