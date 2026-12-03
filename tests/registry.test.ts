@@ -69,3 +69,10 @@ describe("toQuote", () => {
     expect(toQuote(undefined)).toEqual({ priceUsd: null, priceNgn: null, change24hPct: null, lastUpdatedAt: null });
   });
 });
+
+describe("About text", () => {
+  it("every xStock has a plain description (CoinGecko's is the issuer's marketing quote)", async () => {
+    const { REGISTRY } = await import("@/lib/assets/registry");
+    for (const a of REGISTRY.filter((a) => a.kind !== "cash")) expect(a.about, a.id).toMatch(/^[A-Z]/);
+  });
+});

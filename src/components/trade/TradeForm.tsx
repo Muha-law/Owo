@@ -14,7 +14,13 @@ import { Sheet } from "@/components/ui/Sheet";
 import { useTrade, type Trade } from "./useTrade";
 
 const sharesFmt = new Intl.NumberFormat("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
-const shares = (n: number) => `${sharesFmt.format(n)} ${n === 1 ? "share" : "shares"}`;
+// Small trades: 4 significant digits, so "You get" and "At least" differ visibly (0.003418 vs 0.003401).
+const smallSharesFmt = new Intl.NumberFormat("en-US", { minimumSignificantDigits: 4, maximumSignificantDigits: 4 });
+const smallUsdFmt = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 4, maximumFractionDigits: 4 });
+const SMALL_TRADE_USD = 10;
+const shares = (n: number, small = false) => `${(small && n < 1 ? smallSharesFmt : sharesFmt).format(n)} ${n === 1 ? "share" : "shares"}`;
+/** Dollars for You get / At least: 4 decimals under $10 so the slippage floor shows. */
+const usdPrecise = (n: number, small: boolean) => (small ? smallUsdFmt.format(n) : formatUsd(n));
 const pct = (n: number) => `${n.toFixed(2)}%`;
 const IMPACT_INK = { good: "text-brand", warn: "text-warn-ink", bad: "text-down" } as const;
 const PRICE_INK = { muted: "text-muted", warn: "text-warn-ink", bad: "text-down" } as const;
@@ -42,17 +48,11 @@ function MarketLine({ text, tone }: { text: string; tone: keyof typeof PRICE_INK
 
 function feeLine(cost: SolCost, solUsd: number | null, estimated: boolean) {
   const lamports = networkFeeLamports(cost);
-  const usd = solUsd === null ? "" : ` (${formatUsd((lamports / LAMPORTS_PER_SOL) * solUsd)})`;
+  const dollars = solUsd === null ? null : (lamports / LAMPORTS_PER_SOL) * solUsd;
+  const usd = dollars === null ? "" : ` (${dollars > 0 && dollars < 0.01 ? "< $0.01" : formatUsd(dollars)})`;
   return `${estimated ? "≈ " : ""}${formatSol(lamports)} SOL${usd}`;
 }
 
-/** "0.1% below CoinGecko" — how the price this quote pays compares with CoinGecko's. */
-function versusCoinGecko(quotePrice: number, cgPrice: number | null): string | null {
-  if (!cgPrice) return null;
-  const diff = ((quotePrice - cgPrice) / cgPrice) * 100;
-  if (Math.abs(diff) < 0.05) return "same as CoinGecko";
-  return `${Math.abs(diff).toFixed(1)}% ${diff > 0 ? "above" : "below"} CoinGecko`;
-}
 
 function Row({ label, children, ink = "" }: { label: React.ReactNode; children: React.ReactNode; ink?: string }) {
   return (
@@ -196,17 +196,8 @@ export function TradeForm({
 
       {/* Quote */}
       <dl className="flex flex-col rounded-[20px] border border-line bg-surface px-4 py-1.5" aria-busy={!q && !t.problem}>
-        <Row label={buy ? "You get" : "You sell"}>{q ? shares(q.shares) : "–"}</Row>
-        <Row label="Price per share">
-          {q ? (
-            <span className="flex flex-col items-end">
-              {formatUsd(q.pricePerShare)}
-              <span className="text-xs font-normal text-muted">{versusCoinGecko(q.pricePerShare, t.priceUsd)}</span>
-            </span>
-          ) : (
-            "–"
-          )}
-        </Row>
+        <Row label={buy ? "You get" : "You sell"}>{q ? shares(q.shares, q.usd < SMALL_TRADE_USD) : "–"}</Row>
+        <Row label="Price per share">{q ? formatUsd(q.pricePerShare) : "–"}</Row>
         <Row label="Price impact" ink={q ? IMPACT_INK[impactTone(q.impactPct)] : ""}>
           {q ? pct(q.impactPct) : "–"}
         </Row>
@@ -222,7 +213,7 @@ export function TradeForm({
         {loggedIn && (
           <Row label="Network fee">
             <span className="flex flex-col items-end">
-              {feeLine(t.solCost, q?.solUsd ?? null, true)}
+              {feeLine(t.solCost, q?.solUsd ?? null, !q?.built)}
               {t.solCost.rentLamports > 0 && <span className="text-xs font-normal text-muted">incl. one-time account setup</span>}
             </span>
           </Row>
@@ -316,6 +307,7 @@ function ConfirmSheet({ t, asset, side, readOnly, external }: { t: Trade; asset:
   // Stays open while a stale order is rebuilt ("building" with an order).
   const open = ["confirm", "signing", "sending", "building"].includes(t.stage) && !!t.order;
   const q: TradeQuote | null = t.order?.quote ?? null;
+  const small = !!q && q.usd < SMALL_TRADE_USD;
   const buy = side === "buy";
   const busy = t.stage === "signing" || t.stage === "sending" || t.stage === "building";
   const button = readOnly
@@ -340,8 +332,8 @@ function ConfirmSheet({ t, asset, side, readOnly, external }: { t: Trade; asset:
           )}
           <dl className="mt-3 flex flex-col">
             <Row label={buy ? "You pay" : "You sell"}>{buy ? formatUsd(q.usd) : shares(q.shares)}</Row>
-            <Row label="You get">{buy ? `≈ ${shares(q.shares)}` : `≈ ${formatUsd(q.usd)}`}</Row>
-            <Row label="At least">{buy ? shares(q.minReceived) : formatUsd(q.minReceived)}</Row>
+            <Row label="You get">{buy ? `≈ ${shares(q.shares, small)}` : `≈ ${usdPrecise(q.usd, small)}`}</Row>
+            <Row label="At least">{buy ? shares(q.minReceived, small) : usdPrecise(q.minReceived, small)}</Row>
             <Row label="Price per share">{formatUsd(q.pricePerShare)}</Row>
             <Row label="Price impact" ink={IMPACT_INK[impactTone(q.impactPct)]}>
               {pct(q.impactPct)}

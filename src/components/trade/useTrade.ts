@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { AssetWithQuote } from "@/lib/assets/quotes";
 import type { Asset } from "@/lib/assets/registry";
 import type { FairPrice } from "@/lib/fairprice/service";
@@ -133,7 +133,6 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
 
   // The official verdict is the asset page's card (CoinGecko's price vs other issuers); "Buy anyway" follows it.
   const priceOff = fair?.result.status === "off";
-  const vsMarket = useMemo(() => (live ? priceVsMarket(live.pricePerShare, fair?.reference?.priceUsd) : null), [live, fair]);
   const [armed, setArmed] = useState<string | null>(null); // "Buy anyway" needs a second tap for this quote key
 
   // Review → confirm → sign → send.
@@ -221,6 +220,8 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
     setWalletVersion((n) => n + 1);
   };
 
+  const shown = order?.quote ?? live;
+
   const close = () => {
     setStage("edit");
     setOrder(null);
@@ -241,13 +242,14 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
     estimateUsd,
     availableUsd,
     problem,
-    quote: live,
+    // While a built order is open (confirm sheet), the panel behind shows that frozen order, not the live quote.
+    quote: shown,
     quoteState,
-    solCost: costOf(live),
+    solCost: costOf(shown),
     solProblem: solIssue(live),
     orderSolProblem: order ? solIssue(order.quote) : null,
     orderCost: order ? costOf(order.quote) : null,
-    vsMarket,
+    vsMarket: shown ? priceVsMarket(shown.pricePerShare, fair?.reference?.priceUsd) : null,
     priceOff,
     armed: priceOff && armed === quoteKey,
     stage,
