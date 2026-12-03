@@ -9,12 +9,24 @@ import { AssetRow, AssetRowSkeleton } from "./AssetRow";
 import { ComingSoonNgx } from "./ComingSoonNgx";
 import { MarketBanner } from "./MarketBanner";
 
-const CHIPS: { label: string; kind: AssetKind | null }[] = [
-  { label: "All", kind: null },
-  { label: "Stocks", kind: "stock" },
-  { label: "ETFs", kind: "etf" },
-  { label: "Gold", kind: "commodity" },
+type Filter = AssetKind | "all" | "bigtech";
+
+const CHIPS: { label: string; filter: Filter }[] = [
+  { label: "All", filter: "all" },
+  { label: "Stocks", filter: "stock" },
+  { label: "ETFs", filter: "etf" },
+  { label: "Gold", filter: "commodity" },
 ];
+
+// Collections from Owo App.dc.html, filled from the live catalogue so their counts are real.
+const BIG_TECH = new Set(["apple", "nvidia", "microsoft", "alphabet", "amazon", "meta", "tesla"]);
+const COLLECTIONS: { filter: Filter; name: string; unit: [string, string]; className: string }[] = [
+  { filter: "bigtech", name: "Big Tech", unit: ["stock", "stocks"], className: "bg-night text-surface" },
+  { filter: "etf", name: "Index funds", unit: ["fund", "funds"], className: "bg-[#1F3A8A] text-surface" },
+  { filter: "commodity", name: "Safe havens", unit: ["gold fund", "gold funds"], className: "bg-[#EAD9A6] text-[#2B2208]" },
+];
+const inFilter = (a: CatalogRow, f: Filter) => f === "all" || (f === "bigtech" ? BIG_TECH.has(a.id) : a.kind === f);
+const TITLES: Record<Filter, string> = { all: "All assets", stock: "Stocks", etf: "ETFs", commodity: "Gold", cash: "Dollars", bigtech: "Big Tech" };
 
 const SORTS = {
   featured: "Featured",
@@ -53,7 +65,7 @@ export function ExploreView() {
   const [assets, setAssets] = useState<CatalogRow[] | null>(null);
   const [lastFetchFailed, setLastFetchFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [kind, setKind] = useState<AssetKind | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<Sort>("featured");
 
@@ -78,10 +90,10 @@ export function ExploreView() {
     if (!assets) return [];
     const q = search.trim().toLowerCase();
     const rows = assets.filter(
-      (a) => (!kind || a.kind === kind) && (!q || a.name.toLowerCase().includes(q) || a.ticker.toLowerCase().includes(q)),
+      (a) => inFilter(a, filter) && (!q || a.name.toLowerCase().includes(q) || a.ticker.toLowerCase().includes(q)),
     );
     return sortRows(rows, sort);
-  }, [assets, kind, search, sort]);
+  }, [assets, filter, search, sort]);
 
   const retry = () => {
     setLastFetchFailed(false);
@@ -89,26 +101,30 @@ export function ExploreView() {
   };
 
   return (
-    <div className="mt-5 space-y-4">
-      <label className="block">
+    <div className="flex flex-col gap-5">
+      <label className="flex h-12 items-center gap-2.5 rounded-button border border-line-strong bg-surface px-4 focus-within:border-brand">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A908B" strokeWidth="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
         <span className="sr-only">Search</span>
         <input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search stocks, ETFs, gold"
-          className="h-12 w-full rounded-button border border-line bg-surface px-4 text-base placeholder:text-muted focus:border-brand focus:outline-2 focus:outline-brand/30"
+          className="h-full min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-subtle"
         />
       </label>
 
-      <div className="flex gap-2 overflow-x-auto" role="group" aria-label="Filter by category">
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by category">
         {CHIPS.map((chip) => (
           <button
             key={chip.label}
             type="button"
-            aria-pressed={kind === chip.kind}
-            onClick={() => setKind(chip.kind)}
-            className="min-h-11 shrink-0 rounded-chip border border-line bg-surface px-4 text-sm font-semibold text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-surface"
+            aria-pressed={filter === chip.filter}
+            onClick={() => setFilter(chip.filter)}
+            className="min-h-11 shrink-0 rounded-chip border border-line-strong bg-surface px-3.5 text-[13px] font-medium text-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-surface md:min-h-[34px]"
           >
             {chip.label}
           </button>
@@ -117,22 +133,48 @@ export function ExploreView() {
 
       <MarketBanner />
 
+      {assets && (
+        <div className="grid grid-cols-3 gap-2 md:gap-3" role="group" aria-label="Collections">
+          {COLLECTIONS.map((c) => {
+            const n = assets.filter((a) => inFilter(a, c.filter)).length;
+            return (
+              <button
+                key={c.name}
+                type="button"
+                aria-pressed={filter === c.filter}
+                onClick={() => setFilter(filter === c.filter ? "all" : c.filter)}
+                className={`flex min-h-24 flex-col items-start justify-between gap-4 rounded-2xl border-2 border-transparent p-3 text-left md:min-h-32 md:gap-10 md:p-[18px] transition-transform hover:-translate-y-0.5 aria-pressed:border-brand ${c.className}`}
+              >
+                <span className="text-[15px] leading-tight font-semibold tracking-[-0.02em] md:text-lg">{c.name}</span>
+                <span className="text-xs opacity-75 md:text-[13px]">
+                  {n} {c.unit[n === 1 ? 0 : 1]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {status === "ready" && lastFetchFailed && (
         <p role="status" className="text-sm text-muted">
           Prices may be delayed. We&apos;ll keep trying.
         </p>
       )}
 
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted" aria-live="polite">
-          {status === "ready" ? `${visible.length} ${visible.length === 1 ? "asset" : "assets"}` : ""}
-        </p>
-        <label className="flex items-center gap-2 text-sm text-muted">
+      <section aria-label="Assets" aria-busy={status === "loading"} className="overflow-hidden rounded-card border border-line bg-surface">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-2.5 md:px-[22px] md:pt-5">
+        <h2 className="flex items-baseline gap-2.5 text-lg font-semibold tracking-[-0.02em]">
+          {TITLES[filter]}
+          <span className="font-mono text-xs font-normal tracking-normal text-subtle" aria-live="polite">
+            {status === "ready" ? `${visible.length} ${visible.length === 1 ? "asset" : "assets"}` : ""}
+          </span>
+        </h2>
+        <label className="flex items-center gap-2 text-[13px] text-muted">
           Sort
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as Sort)}
-            className="min-h-11 rounded-chip border border-line bg-surface px-3 text-sm font-semibold text-ink"
+            className="min-h-11 rounded-[10px] border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink md:min-h-[34px]"
           >
             {Object.entries(SORTS).map(([value, label]) => (
               <option key={value} value={value}>
@@ -142,10 +184,8 @@ export function ExploreView() {
           </select>
         </label>
       </div>
-
-      <section aria-label="Assets" aria-busy={status === "loading"} className="overflow-hidden rounded-card border border-line bg-surface">
         {status === "loading" && (
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-line-soft border-t border-line-soft">
             {Array.from({ length: 6 }, (_, i) => (
               <AssetRowSkeleton key={i} />
             ))}
@@ -168,7 +208,7 @@ export function ExploreView() {
               type="button"
               onClick={() => {
                 setSearch("");
-                setKind(null);
+                setFilter("all");
               }}
               className="min-h-11 rounded-button border border-line px-5 font-semibold"
             >
@@ -178,7 +218,7 @@ export function ExploreView() {
         )}
 
         {status === "ready" && visible.length > 0 && (
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-line-soft border-t border-line-soft">
             {visible.map((a) => (
               <AssetRow key={a.id} asset={a} />
             ))}
