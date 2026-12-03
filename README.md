@@ -4,8 +4,8 @@ Self-custodial dollar investing for Nigerians on Solana: hold USDC, fractions of
 US stocks and ETFs (xStocks) and tokenized gold, shown in USD and NGN. CoinGecko is the data
 layer for every price, chart and naira value.
 
-Milestone 1 covers the foundation, design tokens, the CoinGecko data layer, and the Explore screen.
-There is no wallet, swap or auth yet.
+Built so far: the foundation and CoinGecko data layer (Milestone 1), Explore (1.1), and the asset page with a live
+chart, the fair price check and Solana liquidity (Milestone 2). There is no wallet, swap or auth yet.
 
 ## Run
 
@@ -25,7 +25,7 @@ The app starts without a key. Routes that need CoinGecko return `503 config_erro
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Generates Next route types, then runs `tsc --noEmit` |
 | `npm test` | Vitest. Network is mocked, so no key is needed |
-| `npx tsx scripts/screenshot.ts [baseUrl] [outDir]` | Screenshots /explore at 390px and 1440px with the installed Chrome (server must be running) |
+| `npx tsx scripts/screenshot.ts [baseUrl] [outDir] [--at=ISO] [paths...]` | Screenshots pages (default `explore`) at 390px and 1440px with the installed Chrome. `--at` pins the clock, e.g. a Saturday for the closed-market state. Server must be running |
 | `npx tsx scripts/verify-registry.ts` | Checks every launch asset's CoinGecko ID, Solana mint and live USD/NGN price |
 
 ## API
@@ -34,7 +34,8 @@ The app starts without a key. Routes that need CoinGecko return `503 config_erro
 |---|---|
 | `GET /api/health` | `{ status, timestamp, version }` |
 | `GET /api/assets?kind=stock\|etf\|commodity\|cash` | Registry assets with `quote: { priceUsd, priceNgn, change24hPct, lastUpdatedAt }` |
-| `GET /api/assets/:id` | One asset with its quote and market stats |
+| `GET /api/assets/:id` | One asset with its quote, market stats, issuer, description and Solana liquidity |
+| `GET /api/assets/:id/fairprice` | `{ xstock, reference, result: { status, diffPct, direction } }`: the Solana xStock price against CoinGecko's RWA price (all issuers) |
 | `GET /api/assets/:id/chart?range=1D\|1W\|1M\|1Y\|All` | `{ id, range, days, prices: [timestampMs, priceUsd][] }` |
 
 Errors look like `{ error: { code, message } }`. The message is always the generic user-facing text; the detail is only in the server log (`[api] ...`). 400 means bad input, 404 an unknown asset, 503 a missing
@@ -44,9 +45,13 @@ Data is never mocked or filled in. A missing price is `null`.
 ## Layout
 
 - `src/lib/config/env.ts`: Zod-validated env, read lazily
-- `src/lib/coingecko/`: client (timeout, typed errors, TTL cache) and one file per data area (`prices`, `markets`, `coins`, `charts`, `rwa`)
+- `src/lib/coingecko/`: client (timeout, typed errors, TTL cache) and one file per data area (`prices`, `markets`, `coins`, `charts`, `rwa`, `onchain`)
 - `src/lib/assets/registry.ts`: curated launch list. IDs and mints were resolved through the API
 - `src/lib/market/hours.ts`: NYSE open/closed
+- `src/lib/fairprice/`: fair price check (pure `checkFairPrice`, thresholds 0.5% / 1.5%) and its data service
+- `src/lib/liquidity/thresholds.ts`: Deep / Okay / Thin thresholds and how many pools count
+- `src/proxy.ts`: unknown `/asset/:id` gets a real 404 (with Cache Components the page shell otherwise streams with 200)
 - `tests/fixtures/`: trimmed real CoinGecko responses the types were written from
 
-Prices by [CoinGecko](https://www.coingecko.com).
+Prices by [CoinGecko](https://www.coingecko.com). Charts by [TradingView Lightweight Charts™](https://www.tradingview.com/)
+(Apache-2.0; the attribution logo and notice are shown with every chart).

@@ -1,10 +1,10 @@
+import Link from "next/link";
 import type { AssetWithQuote } from "@/lib/assets/quotes";
 import type { AssetKind } from "@/lib/assets/registry";
+import { formatNgn, formatPct, formatUsd } from "@/lib/format";
+import { AssetTile } from "@/components/asset/AssetTile";
 
-const KIND_LABEL: Record<AssetKind, string> = { stock: "Stock", etf: "ETF", commodity: "Gold", cash: "Dollar" };
-
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-const ngn = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 });
+export const KIND_LABEL: Record<AssetKind, string> = { stock: "Stock", etf: "ETF", commodity: "Gold", cash: "Dollar" };
 
 function Change({ pct }: { pct: number | null }) {
   if (pct === null) return <span className="text-sm text-muted">–</span>;
@@ -12,8 +12,8 @@ function Change({ pct }: { pct: number | null }) {
   return (
     <span className={`text-sm font-semibold ${up ? "text-brand" : "text-down"}`}>
       <span className="sr-only">{up ? "Up" : "Down"} </span>
-      {up ? "+" : "−"}
-      {Math.abs(pct).toFixed(2)}%<span className="sr-only"> in 24 hours</span>
+      {formatPct(pct)}
+      <span className="sr-only"> in 24 hours</span>
     </span>
   );
 }
@@ -21,25 +21,24 @@ function Change({ pct }: { pct: number | null }) {
 export function AssetRow({ asset }: { asset: AssetWithQuote }) {
   const { quote, tile } = asset;
   return (
-    <li className="flex min-h-16 items-center gap-3 px-4 py-3">
-      <span
-        aria-hidden="true"
-        className="flex size-11 shrink-0 items-center justify-center rounded-button font-display text-sm font-extrabold"
-        style={{ backgroundColor: tile.bg, color: tile.fg }}
+    <li>
+      <Link
+        href={`/asset/${asset.id}`}
+        className="flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-bg focus-visible:bg-bg"
       >
-        {tile.mark}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold">{asset.name}</p>
-        <p className="text-sm text-muted">
-          {KIND_LABEL[asset.kind]} · {asset.ticker}
-        </p>
-      </div>
-      <div className="text-right">
-        <p className="font-display font-bold tabular-nums">{quote.priceUsd === null ? "–" : usd.format(quote.priceUsd)}</p>
-        <p className="text-xs text-muted tabular-nums">{quote.priceNgn === null ? "" : ngn.format(quote.priceNgn)}</p>
-        <Change pct={quote.change24hPct} />
-      </div>
+        <AssetTile tile={tile} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-semibold">{asset.name}</p>
+          <p className="text-sm text-muted">
+            {KIND_LABEL[asset.kind]} · {asset.ticker}
+          </p>
+        </div>
+        <div className="text-right">
+          <p className="font-display font-bold tabular-nums">{formatUsd(quote.priceUsd)}</p>
+          <p className="text-xs text-muted tabular-nums">{quote.priceNgn === null ? "" : formatNgn(quote.priceNgn)}</p>
+          <Change pct={quote.change24hPct} />
+        </div>
+      </Link>
     </li>
   );
 }

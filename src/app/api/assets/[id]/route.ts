@@ -1,6 +1,6 @@
 import { errorJson, errorResponse } from "@/lib/api/respond";
 import { findAsset } from "@/lib/assets/registry";
-import { getAssetDetail } from "@/lib/assets/quotes";
+import { getAssetDetail } from "@/lib/assets/detail";
 
 export async function GET(_request: Request, ctx: RouteContext<"/api/assets/[id]">) {
   const { id } = await ctx.params;

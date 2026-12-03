@@ -5,7 +5,7 @@ import { REGISTRY } from "../src/lib/assets/registry";
 import { getCoinDetail, solanaMintOf } from "../src/lib/coingecko/coins";
 import { getCoinMarkets, XSTOCKS_CATEGORY } from "../src/lib/coingecko/markets";
 import { getSimplePrices } from "../src/lib/coingecko/prices";
-import { getRwaMarkets } from "../src/lib/coingecko/rwa";
+import { getRwaIssuer, getRwaMarkets } from "../src/lib/coingecko/rwa";
 import { coinGeckoConfig } from "../src/lib/config/env";
 
 async function main() {
@@ -22,6 +22,9 @@ async function main() {
     getRwaMarkets({ ids: rwaIds }),
   ]);
   const inXstocks = new Set(xstocks.map((c) => c.id));
+  const issuerIds = [...new Set(REGISTRY.flatMap((a) => (a.issuerId ? [a.issuerId] : [])))];
+  const issuerTokens = new Map<string, Set<string>>();
+  for (const id of issuerIds) issuerTokens.set(id, new Set((await getRwaIssuer(id)).tokens.map((t) => t.id)));
 
   const usd = (n: number | null | undefined) => (n == null ? "-" : `$${n.toFixed(2)}`);
   const ngn = (n: number | null | undefined) => (n == null ? "-" : `NGN ${Math.round(n).toLocaleString("en-US")}`);
@@ -33,6 +36,8 @@ async function main() {
     const liveMint = solanaMintOf(detail);
     const mintOk = liveMint === asset.solanaMint;
     const price = prices[asset.coingeckoId];
+    const issuerOk = !asset.issuerId || issuerTokens.get(asset.issuerId)?.has(asset.coingeckoId) === true;
+    if (!issuerOk) failures++;
     if (!mintOk || price?.usd == null || price?.ngn == null) failures++;
     rows.push([
       asset.name,
@@ -43,6 +48,7 @@ async function main() {
       ngn(price?.ngn),
       asset.kind === "stock" || asset.kind === "etf" ? (inXstocks.has(asset.coingeckoId) ? "yes" : "NO") : "n/a",
       usd(rwas.find((r) => r.id === asset.rwaId)?.tokenized_market_data.current_price),
+      asset.issuerId ? `${asset.issuerId} ${issuerOk ? "ok" : "MISSING"}` : "-",
     ]);
   }
 
@@ -55,6 +61,7 @@ async function main() {
     "NGN",
     "xStocks cat.",
     "RWA (all issuers) USD",
+    "Issuer check",
   ];
   const widths = header.map((h, i) => Math.max(h.length, ...rows.map((r) => r[i].length)));
   const line = (cells: string[]) => cells.map((c, i) => c.padEnd(widths[i])).join("  ");

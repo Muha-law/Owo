@@ -1,33 +1,44 @@
-// Screenshots /explore at phone and desktop widths using the installed Chrome.
-// Usage: npx tsx scripts/screenshot.ts [baseUrl] [outDir]   (server must be running)
+// Screenshots pages at phone and desktop widths using the installed Chrome.
+// Usage: npx tsx scripts/screenshot.ts [baseUrl] [outDir] [--at=ISO-time] [paths...]   (server must be running)
+//   e.g. npx tsx scripts/screenshot.ts http://localhost:3000 screenshots asset/apple asset/gold
+//   --at pins the browser clock (e.g. a Saturday) to show the closed-market state at any hour.
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright-core";
 
-const [baseUrl = "http://localhost:3000", outDir = "screenshots"] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const at = args.find((a) => a.startsWith("--at="))?.slice(5);
+const [baseUrl = "http://localhost:3000", outDir = "screenshots", ...paths] = args.filter((a) => !a.startsWith("--"));
+// Leading slash optional: Git Bash on Windows rewrites "/asset/x" args into file paths.
+const PAGES = (paths.length ? paths : ["explore"]).map((p) => `/${p.replace(/^\/+/, "")}`);
 const VIEWPORTS = [
-  { name: "explore-390", width: 390, height: 844 },
-  { name: "explore-1440", width: 1440, height: 900 },
+  { name: "390", width: 390, height: 844 },
+  { name: "1440", width: 1440, height: 900 },
 ];
 
 async function main() {
   mkdirSync(outDir, { recursive: true });
   const browser = await chromium.launch({ channel: "chrome" });
   try {
-    for (const vp of VIEWPORTS) {
-      const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
-      const errors: string[] = [];
-      page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-      await page.goto(`${baseUrl}/explore`);
-      await page.locator('section[aria-label="Assets"][aria-busy="false"]').waitFor();
-      // Viewport shots, not fullPage: fullPage misplaces fixed and sticky elements (tab bar, sidebar).
-      for (const at of ["top", "bottom"] as const) {
-        if (at === "bottom") await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-        const file = `${outDir}/${vp.name}-${at}.png`;
-        await page.screenshot({ path: file });
-        console.log(file);
+    for (const path of PAGES) {
+      for (const vp of VIEWPORTS) {
+        const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
+        if (at) await page.clock.setFixedTime(new Date(at)); // Date only; timers still run
+        const errors: string[] = [];
+        page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+        await page.goto(`${baseUrl}${path}`, { waitUntil: "networkidle" });
+        await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'));
+        await page.waitForTimeout(500); // let the chart canvas paint
+        // Viewport shots, not fullPage: fullPage misplaces fixed and sticky elements (tab bar, sidebar).
+        const slug = path.replace(/^\//, "").replace(/\//g, "-") || "home";
+        for (const where of ["top", "bottom"] as const) {
+          if (where === "bottom") await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+          const file = `${outDir}/${slug}-${vp.name}-${where}${at ? "-at" : ""}.png`;
+          await page.screenshot({ path: file });
+          console.log(file);
+        }
+        console.log(`  console errors: ${errors.length ? errors.join(" | ") : "none"}`);
+        await page.close();
       }
-      console.log(`  console errors: ${errors.length ? errors.join(" | ") : "none"}`);
-      await page.close();
     }
   } finally {
     await browser.close();

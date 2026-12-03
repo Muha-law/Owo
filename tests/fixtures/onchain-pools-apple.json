@@ -1,0 +1,188 @@
+{
+  "data": [
+    {
+      "id": "solana_CKwJZwm7oj3nu4653N1EpDrqXbXAYXoPFiPeEnLouF8y",
+      "type": "pool",
+      "attributes": {
+        "address": "CKwJZwm7oj3nu4653N1EpDrqXbXAYXoPFiPeEnLouF8y",
+        "name": "AAPLx / USDC",
+        "reserve_in_usd": "317200.7725",
+        "volume_usd": {
+          "h24": "216911.303633623"
+        },
+        "base_token_price_usd": "352.1281742706"
+      },
+      "relationships": {
+        "dex": {
+          "data": {
+            "id": "raydium-clmm",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_ApniVWuZbZoruTAJdyJcLBA4AVw4DKGdV5fHxo6qrAZT",
+      "type": "pool",
+      "attributes": {
+        "address": "ApniVWuZbZoruTAJdyJcLBA4AVw4DKGdV5fHxo6qrAZT",
+        "name": "AAPLx / USDC",
+        "reserve_in_usd": "260807.9004",
+        "volume_usd": {
+          "h24": "73012.7157938826"
+        },
+        "base_token_price_usd": "352.2168789114"
+      },
+      "relationships": {
+        "dex": {
+          "data": {
+            "id": "raydium-clmm",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_Djdm88bGU5NLHvMEWCZqsbLGd28vL8KeS2mxejTnPzoW",
+      "type": "pool",
+      "attributes": {
+        "address": "Djdm88bGU5NLHvMEWCZqsbLGd28vL8KeS2mxejTnPzoW",
+        "name": "AAPLx / USDC",
+        "reserve_in_usd": "11742.9052",
+        "volume_usd": {
+          "h24": "156350.394148811"
+        },
+        "base_token_price_usd": "352.2625503062"
+      },
+      "relationships": {
+        "dex": {
+          "data": {
+            "id": "orca",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_9ZzFS5poUyyd1BMogv9LmcihFvC7KTBC1mioTDtnCuGB",
+      "type": "pool",
+      "attributes": {
+        "address": "9ZzFS5poUyyd1BMogv9LmcihFvC7KTBC1mioTDtnCuGB",
+        "name": "AAPLx / USDC",
+        "reserve_in_usd": "17224.9257",
+        "volume_usd": {
+          "h24": "41178.8981612161"
+        },
+        "base_token_price_usd": "351.692963601"
+      },
+      "relationships": {
+        "dex": {
+          "data": {
+            "id": "hadron",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_DTKDZVMq64STrLit7MbQw3q47TEpBBXkkGgnp88bbZec",
+      "type": "pool",
+      "attributes": {
+        "address": "DTKDZVMq64STrLit7MbQw3q47TEpBBXkkGgnp88bbZec",
+        "name": "AAPLx / SOL",
+        "reserve_in_usd": "18115.5151",
+        "volume_usd": {
+          "h24": "25934.4066430823"
+        },
+        "base_token_price_usd": "351.7858631011"
+      },
+      "relationships": {
+        "dex": {
+          "data": {
+            "id": "orca",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_AzN3J3n9bhYW7FY9F45NXnFWkwGrndPSYAcxAb6jNvVs",
+      "type": "pool",
+      "attributes": {
+        "address": "AzN3J3n9bhYW7FY9F45NXnFWkwGrndPSYAcxAb6jNvVs",
+        "name": "iNU / AAPLx",
+        "reserve_in_usd": "7330.127",
+        "volume_usd": {
+          "h24": "34004.5305238926"
+        },
+        "base_token_price_usd": "0.00001038295447"
+      },
+      "relationships": {
+        "dex": {
+          "data": {
+            "id": "raydium",
+            "type": "dex"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_GJfRQdxD3FmN4jZb1ngFrm8hRdCgmZLzmKD2FUnQXCN3",
+      "type": "pool",
+      "attributes": {
+        "address": "GJfRQdxD3FmN4jZb1ngFrm8hRdCgmZLzmKD2FUnQXCN3",
+        "name": "APPLE / AAPLx",
+        "reserve_in_usd": "2490.7262",
+        "volume_usd": {
+          "h24": "92032.8429582261"
+        },
+        "base_token_price_usd": "0.000003147921429"
+      },
+      "relationships": {
+        "dex": {
+          "data": {
+            "id": "pump-fun",
+            "type": "dex"
+          }
+        }
+      }
+    }
+  ],
+  "included": [
+    {
+      "id": "raydium-clmm",
+      "type": "dex",
+      "attributes": {
+        "name": "Raydium (CLMM)"
+      }
+    },
+    {
+      "id": "orca",
+      "type": "dex",
+      "attributes": {
+        "name": "Orca"
+      }
+    },
+    {
+      "id": "hadron",
+      "type": "dex",
+      "attributes": {
+        "name": "Hadron"
+      }
+    },
+    {
+      "id": "raydium",
+      "type": "dex",
+      "attributes": {
+        "name": "Raydium"
+      }
+    },
+    {
+      "id": "pump-fun",
+      "type": "dex",
+      "attributes": {
+        "name": "Pump.fun"
+      }
+    }
+  ]
+}

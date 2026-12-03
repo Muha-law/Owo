@@ -48,6 +48,10 @@ describe("registry", () => {
     expect(contrast("#0B6B45", "#E6F2EC")).toBeGreaterThanOrEqual(4.5); // brand on brand-soft
     expect(contrast("#B42318", "#FFFFFF")).toBeGreaterThanOrEqual(4.5); // down on surface
     expect(contrast("#6B3A06", "#FDF3E3")).toBeGreaterThanOrEqual(4.5); // warn
+    expect(contrast("#5B655F", "#FDF3E3")).toBeGreaterThanOrEqual(4.5); // muted on warn-bg (fair price card)
+    expect(contrast("#5B655F", "#E6F2EC")).toBeGreaterThanOrEqual(4.5); // muted on brand-soft
+    expect(contrast("#5B655F", "#FDECEB")).toBeGreaterThanOrEqual(4.5); // muted on down-soft
+    expect(contrast("#B42318", "#FDECEB")).toBeGreaterThanOrEqual(4.5); // down on down-soft
   });
 });
 

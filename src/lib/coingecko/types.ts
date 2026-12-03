@@ -29,7 +29,7 @@ export interface CoinMarket {
 }
 
 /** GET /coins/{id} with localization/tickers/market_data/community_data/developer_data = false */
-export interface CoinDetail {
+export interface CoinDetail extends CoinDescription {
   id: string;
   symbol: string;
   name: string;
@@ -103,4 +103,35 @@ export interface RwaDetail extends RwaListItem {
 export interface CoinGeckoErrorBody {
   error?: string | { status?: { error_code?: number; error_message?: string } };
   status?: { error_code?: number; error_message?: string };
+}
+
+/** GET /rwas/issuers/list item */
+export interface RwaIssuerListItem {
+  id: string;
+  name: string;
+}
+
+/** GET /coins/{id}: `description` is present even with localization=false (only `en`). */
+export interface CoinDescription {
+  description?: { en?: string };
+}
+
+/**
+ * GET /onchain/networks/{network}/tokens/{address}/pools?include=dex (JSON:API shape).
+ * Numbers arrive as strings. Typed from tests/fixtures/onchain-pools-apple.json.
+ */
+export interface OnchainPoolsResponse {
+  data: {
+    id: string;
+    type: "pool";
+    attributes: {
+      address: string;
+      name: string;
+      reserve_in_usd: string | null;
+      volume_usd: { h24: string | null };
+      base_token_price_usd: string | null;
+    };
+    relationships: { dex: { data: { id: string; type: "dex" } } };
+  }[];
+  included?: { id: string; type: string; attributes: { name: string } }[];
 }

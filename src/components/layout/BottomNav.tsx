@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isActive } from "./isActive";
 
 type IconName = "home" | "explore" | "activity" | "profile";
 
@@ -32,6 +33,7 @@ const ITEM = "flex min-h-11 flex-1 flex-col items-center justify-center gap-1 te
 
 export function BottomNav() {
   const pathname = usePathname();
+  if (pathname.startsWith("/asset/")) return null; // asset pages show their own Buy/Sell bar
   return (
     <nav
       aria-label="Main"
@@ -43,7 +45,7 @@ export function BottomNav() {
             {href ? (
               <Link
                 href={href}
-                aria-current={pathname.startsWith(href) ? "page" : undefined}
+                aria-current={isActive(pathname, href) ? "page" : undefined}
                 className={`${ITEM} text-muted aria-[current=page]:text-brand`}
               >
                 <Icon name={icon} />
