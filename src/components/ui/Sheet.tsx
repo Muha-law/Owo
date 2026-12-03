@@ -31,7 +31,12 @@ export function Sheet({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      onClose={onClose}
+      // Escape: let the parent decide. Not onClose: the "close" event also fires when `open` turns false, and calling
+      // onClose then (e.g. confirm sheet → result sheet) would reset the parent's state and hide the next sheet.
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
       onClick={(e) => e.target === e.currentTarget && onClose()} // click on the backdrop
       className="m-0 mt-auto w-full max-w-none rounded-t-card bg-surface p-0 text-ink backdrop:bg-ink/50 md:m-auto md:max-w-md md:rounded-card"
     >
