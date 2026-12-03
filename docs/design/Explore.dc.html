@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Owo explore</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B6B45}a:hover{color:#08502f}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F6F2; font-family: Inter, sans-serif; color: #101814; display: flex; flex-direction: column">
+  <div style="flex: 1; padding: 52px 20px 0; display: flex; flex-direction: column; gap: 16px; overflow: hidden">
+    <h1 style="margin: 0; font-family: Manrope, sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -0.6px">Explore</h1>
+
+    <label style="display: flex; align-items: center; gap: 10px; height: 48px; background: #FFFFFF; border: 1px solid #E3E6E0; border-radius: 14px; padding: 0 14px; color: #5B655F">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search</span>
+      <input type="search" placeholder="Search stocks, ETFs, gold" style="flex: 1; border: none; outline: none; background: transparent; font-family: Inter, sans-serif; font-size: 15px; color: #101814">
+    </label>
+
+    <div style="display: flex; gap: 8px; overflow: hidden">
+      <sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+        <button type="button" onClick="{{c.pick}}" style="flex: none; height: 36px; padding: 0 14px; border-radius: 999px; border: {{c.border}}; background: {{c.bg}}; color: {{c.fg}}; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; cursor: pointer">{{c.label}}</button>
+      </sc-for>
+    </div>
+
+    <div style="background: #FDF3E3; border-radius: 14px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A4B08" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+      <span style="font-size: 13px; line-height: 1.45; color: #6B3A06"><strong style="font-weight: 600">US market is closed.</strong> You can still buy, but prices can drift from Friday's close until Monday's open.</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+      <a href="#" style="text-decoration: none; color: #FFFFFF; background: #101814; border-radius: 16px; padding: 12px; height: 92px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-weight: 600; font-size: 14px">Big Tech</span><span style="font-size: 12px; color: #B9C2BC">8 stocks</span></a>
+      <a href="#" style="text-decoration: none; color: #FFFFFF; background: #1E3A8A; border-radius: 16px; padding: 12px; height: 92px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-weight: 600; font-size: 14px">Index funds</span><span style="font-size: 12px; color: #C7D2FE">Whole market</span></a>
+      <a href="#" style="text-decoration: none; color: #101814; background: #E9D9A6; border-radius: 16px; padding: 12px; height: 92px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-weight: 600; font-size: 14px">Safe havens</span><span style="font-size: 12px; color: #4A3F17">Gold, dollars</span></a>
+    </div>
+
+    <div style="display: flex; flex-direction: column">
+      <span style="font-family: Manrope, sans-serif; font-weight: 700; font-size: 17px; padding-bottom: 4px">All assets</span>
+      <sc-for list="{{assets}}" as="a" hint-placeholder-count="5">
+        <a href="#" style="text-decoration: none; color: #101814; display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #E3E6E0">
+          <div style="width: 40px; height: 40px; border-radius: 12px; background: {{a.bg}}; color: {{a.fg}}; font-family: Manrope, sans-serif; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center">{{a.mark}}</div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; font-size: 15px">{{a.name}}</span><span style="font-size: 12px; color: #5B655F">{{a.kind}}</span></div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><span style="font-weight: 600; font-size: 15px">{{a.price}}</span><span style="font-size: 12px; font-weight: 500; color: {{a.chColor}}">{{a.change}}</span></div>
+        </a>
+      </sc-for>
+    </div>
+  </div>
+
+  <nav aria-label="Main" style="height: 76px; background: #FFFFFF; border-top: 1px solid #E3E6E0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-bottom: 10px; box-sizing: border-box">
+    <a href="#" style="color: #5B655F; text-decoration: none; font-size: 11px; font-weight: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="#" style="color: #0B6B45; text-decoration: none; font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Explore</a>
+    <a href="#" style="color: #5B655F; text-decoration: none; font-size: 11px; font-weight: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>Activity</a>
+    <a href="#" style="color: #5B655F; text-decoration: none; font-size: 11px; font-weight: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Profile</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { picked: 'All' }; }
+  renderVals() {
+    const labels = ['All', 'Stocks', 'ETFs', 'Gold', 'Crypto'];
+    const up = '#0B6B45', down = '#B42318';
+    return {
+      chips: labels.map((l) => {
+        const on = this.state.picked === l;
+        return { label: l, bg: on ? '#101814' : '#FFFFFF', fg: on ? '#FFFFFF' : '#101814', border: on ? 'none' : '1px solid #E3E6E0', pick: () => this.setState({ picked: l }) };
+      }),
+      assets: [
+        { mark: 'A', bg: '#101814', fg: '#FFFFFF', name: 'Apple', kind: 'Stock', price: '$238.40', change: '+0.8%', chColor: up },
+        { mark: 'N', bg: '#2B7A3D', fg: '#FFFFFF', name: 'Nvidia', kind: 'Stock', price: '$152.10', change: '-1.8%', chColor: down },
+        { mark: 'S&P', bg: '#1E3A8A', fg: '#FFFFFF', name: 'S&P 500 ETF', kind: 'ETF', price: '$670.70', change: '+0.4%', chColor: up },
+        { mark: 'Au', bg: '#C9A227', fg: '#101814', name: 'Gold', kind: 'Commodity · per oz', price: '$2,941.00', change: '+0.2%', chColor: up }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -72,13 +72,13 @@ export type PricePoint = [number, number]; // [unix ms, USD]
 
 /**
  * What today's holdings would have been worth over the chart window (not real past performance).
- * Each asset's series has its own timestamps, so values go on a shared grid, carrying the last known
- * price forward (or the first one, before a series starts).
+ * Each asset's series has its own timestamps, so values go on a shared grid over the window every series
+ * covers (a younger asset's history isn't invented), carrying the last known price forward.
  */
 export function holdingsHistory(series: { amount: number; prices: PricePoint[] }[], points = 60): PricePoint[] {
   const usable = series.filter((s) => s.prices.length > 0);
   if (!usable.length) return [];
-  const start = Math.min(...usable.map((s) => s.prices[0][0]));
+  const start = Math.max(...usable.map((s) => s.prices[0][0]));
   const end = Math.max(...usable.map((s) => s.prices[s.prices.length - 1][0]));
   const steps = end > start ? points - 1 : 0;
   const cursors = usable.map(() => 0);

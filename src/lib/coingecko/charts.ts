@@ -5,12 +5,12 @@ import { TTL } from "./cache";
 
 import type { MarketChartResponse } from "./types";
 
-export const CHART_RANGES = ["1D", "1W", "1M", "1Y", "All"] as const;
+export const CHART_RANGES = ["1D", "1W", "1M", "3M", "1Y", "All"] as const;
 export type ChartRange = (typeof CHART_RANGES)[number];
 
 /** Demo keys are limited to the past 365 days (real 401, error_code 10012), so "All" is capped there. */
 export function daysForRange(range: ChartRange, plan: CoinGeckoPlan): string {
-  const days: Record<ChartRange, string> = { "1D": "1", "1W": "7", "1M": "30", "1Y": "365", All: "max" };
+  const days: Record<ChartRange, string> = { "1D": "1", "1W": "7", "1M": "30", "3M": "90", "1Y": "365", All: "max" };
   return range === "All" && plan === "demo" ? "365" : days[range];
 }
 

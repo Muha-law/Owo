@@ -1,7 +1,18 @@
 import type { PricePoint } from "@/lib/portfolio/value";
 
-/** Plain SVG line + fading area. Stretches to its box; `label` describes it for screen readers. */
-export function Sparkline({ points, label, className = "" }: { points: PricePoint[]; label: string; className?: string }) {
+/** Plain SVG line (+ optional fill) stretched to its box; `label` describes it for screen readers. */
+export function Sparkline({
+  points,
+  label,
+  fill,
+  className = "",
+}: {
+  points: PricePoint[];
+  label: string;
+  /** Area colour under the line (desktop design: #16302A). */
+  fill?: string;
+  className?: string;
+}) {
   if (points.length < 2) return null;
   const values = points.map(([, v]) => v);
   const min = Math.min(...values);
@@ -12,14 +23,16 @@ export function Sparkline({ points, label, className = "" }: { points: PricePoin
   const line = `M${xy.join("L")}`;
   return (
     <svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label={label} className={className}>
-      <defs>
-        <linearGradient id="spark-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#6FD3A0" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#6FD3A0" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d={`${line}L100,40L0,40Z`} fill="url(#spark-fill)" />
-      <path d={line} fill="none" stroke="#6FD3A0" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+      {fill && <path d={`${line}L100,40L0,40Z`} fill={fill} />}
+      <path
+        d={line}
+        fill="none"
+        stroke="#6FD3A0"
+        strokeWidth="2.5"
+        vectorEffect="non-scaling-stroke"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

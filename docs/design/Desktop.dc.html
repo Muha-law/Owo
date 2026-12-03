@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Owo desktop dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B6B45}a:hover{color:#08502f}
+</style>
+</helmet>
+<div style="min-height: 960px; background: #F5F6F2; font-family: Inter, sans-serif; color: #101814; display: flex; flex-wrap: wrap">
+  <aside style="flex: 1 1 220px; max-width: 260px; min-width: 200px; background: #FFFFFF; border-right: 1px solid #E3E6E0; padding: 28px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; align-items: center; gap: 8px; padding: 0 8px">
+      <svg width="30" height="30" viewBox="0 0 120 120" role="img" aria-label="owó logo"><circle cx="60" cy="60" r="38" fill="none" stroke="#101814" stroke-width="14"></circle><path d="M26 82 L50 60 L64 72 L100 34 M84 32 L102 32 L102 50" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"></path><path d="M26 82 L50 60 L64 72 L100 34 M84 32 L102 32 L102 50" fill="none" stroke="#0B6B45" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      <span style="font-family: Manrope, sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.5px">owó</span>
+    </div>
+    <nav aria-label="Main" style="display: flex; flex-direction: column; gap: 4px">
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+        <a href="#" style="text-decoration: none; display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; background: {{n.bg}}; color: {{n.fg}}; font-weight: {{n.weight}}; font-size: 14px">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: {{n.dot}}"></span>{{n.label}}</a>
+      </sc-for>
+    </nav>
+    <div style="flex: 1"></div>
+    <div style="border: 1px solid #E3E6E0; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; color: #5B655F">Your wallet</span>
+      <span style="font-weight: 600; font-size: 13px">7xKp…9fQa</span>
+      <a href="#" style="font-size: 12px; font-weight: 600">View on Solana explorer</a>
+    </div>
+  </aside>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 28px 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px; max-width: 1240px">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; color: #5B655F">Good evening, Tolu</span>
+        <h1 style="margin: 0; font-family: Manrope, sans-serif; font-weight: 800; font-size: 28px; letter-spacing: -0.6px">Portfolio</h1>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+        <label style="display: flex; align-items: center; gap: 8px; height: 44px; width: 280px; max-width: 100%; background: #FFFFFF; border: 1px solid #E3E6E0; border-radius: 12px; padding: 0 12px; box-sizing: border-box; color: #5B655F">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search</span>
+          <input type="search" placeholder="Search stocks, ETFs, gold" style="flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: Inter, sans-serif; font-size: 14px; color: #101814">
+        </label>
+        <button type="button" style="height: 44px; padding: 0 18px; border: 1px solid #D5D9D2; border-radius: 12px; background: #FFFFFF; color: #101814; font-family: Inter, sans-serif; font-weight: 600; font-size: 14px; cursor: pointer">Withdraw</button>
+        <button type="button" style="height: 44px; padding: 0 18px; border: none; border-radius: 12px; background: #0B6B45; color: #FFFFFF; font-family: Inter, sans-serif; font-weight: 600; font-size: 14px; cursor: pointer">Add money</button>
+      </div>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+        <section style="background: #101814; color: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 13px; color: #B9C2BC">Total value</span>
+              <span style="font-family: Manrope, sans-serif; font-weight: 800; font-size: 44px; letter-spacing: -1.2px">$1,284.50</span>
+              <span style="font-size: 14px"><span style="color: #6FD3A0; font-weight: 600">+$42.10 (3.4%)</span><span style="color: #B9C2BC"> this month · ≈ ₦1,926,750</span></span>
+            </div>
+            <div style="display: flex; background: #1F2A24; border-radius: 999px; padding: 3px">
+              <sc-for list="{{ranges}}" as="r" hint-placeholder-count="5">
+                <button type="button" onClick="{{r.pick}}" style="border: none; border-radius: 999px; padding: 6px 12px; background: {{r.bg}}; color: {{r.fg}}; font-family: Inter, sans-serif; font-weight: 600; font-size: 12px; cursor: pointer">{{r.label}}</button>
+              </sc-for>
+            </div>
+          </div>
+          <svg width="100%" height="170" viewBox="0 0 700 170" preserveAspectRatio="none" role="img" aria-label="Portfolio value rising over the selected period" style="margin-top: 8px">
+            <path d="M0 140 L50 132 L100 136 L150 118 L200 122 L250 104 L300 110 L350 90 L400 96 L450 76 L500 82 L550 58 L600 64 L650 40 L700 30 L700 170 L0 170 Z" fill="#16302A"></path>
+            <path d="M0 140 L50 132 L100 136 L150 118 L200 122 L250 104 L300 110 L350 90 L400 96 L450 76 L500 82 L550 58 L600 64 L650 40 L700 30" fill="none" stroke="#6FD3A0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #E3E6E0; border-radius: 20px; padding: 8px 20px 12px">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0">
+            <h2 style="margin: 0; font-family: Manrope, sans-serif; font-weight: 700; font-size: 17px">Your holdings</h2>
+            <a href="#" style="font-size: 13px; font-weight: 600">Export statement</a>
+          </div>
+          <div style="overflow-x: auto">
+            <table style="width: 100%; min-width: 560px; border-collapse: collapse; font-size: 14px">
+              <thead>
+                <tr style="color: #5B655F; font-size: 12px; text-align: left">
+                  <th style="font-weight: 500; padding: 8px 0; border-bottom: 1px solid #E3E6E0">Asset</th>
+                  <th style="font-weight: 500; padding: 8px 0; border-bottom: 1px solid #E3E6E0">Amount</th>
+                  <th style="font-weight: 500; padding: 8px 0; border-bottom: 1px solid #E3E6E0">Price</th>
+                  <th style="font-weight: 500; padding: 8px 0; border-bottom: 1px solid #E3E6E0">Value</th>
+                  <th style="font-weight: 500; padding: 8px 0; border-bottom: 1px solid #E3E6E0; text-align: right">Return</th>
+                </tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{holdings}}" as="h" hint-placeholder-count="4">
+                  <tr>
+                    <td style="padding: 12px 0; border-bottom: 1px solid #EEF0EC"><span style="display: flex; align-items: center; gap: 10px"><span style="width: 34px; height: 34px; border-radius: 10px; background: {{h.bg}}; color: {{h.fg}}; font-family: Manrope, sans-serif; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center">{{h.mark}}</span><span style="font-weight: 600">{{h.name}}</span></span></td>
+                    <td style="padding: 12px 0; border-bottom: 1px solid #EEF0EC; color: #5B655F">{{h.qty}}</td>
+                    <td style="padding: 12px 0; border-bottom: 1px solid #EEF0EC">{{h.price}}</td>
+                    <td style="padding: 12px 0; border-bottom: 1px solid #EEF0EC; font-weight: 600">{{h.value}}</td>
+                    <td style="padding: 12px 0; border-bottom: 1px solid #EEF0EC; text-align: right; font-weight: 600; color: {{h.chColor}}">{{h.change}}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div style="flex: 1 1 300px; max-width: 380px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <section style="background: #FFFFFF; border: 1px solid #E3E6E0; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <span style="width: 36px; height: 36px; border-radius: 10px; background: #101814; color: #FFFFFF; font-family: Manrope, sans-serif; font-weight: 800; display: flex; align-items: center; justify-content: center">A</span>
+            <span style="display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 15px">Buy Apple</span><span style="font-size: 12px; color: #5B655F">$238.40 per share</span></span>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0">
+            <span style="font-family: Manrope, sans-serif; font-weight: 800; font-size: 40px; letter-spacing: -1px">$50</span>
+            <span style="font-size: 13px; color: #5B655F">≈ ₦75,000 · 0.2087 shares</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+            <button type="button" style="height: 36px; border: 1px solid #E3E6E0; border-radius: 10px; background: #FFFFFF; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; color: #101814">$10</button>
+            <button type="button" style="height: 36px; border: 1px solid #E3E6E0; border-radius: 10px; background: #FFFFFF; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; color: #101814">$25</button>
+            <button type="button" style="height: 36px; border: none; border-radius: 10px; background: #101814; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; color: #FFFFFF">$50</button>
+            <button type="button" style="height: 36px; border: 1px solid #E3E6E0; border-radius: 10px; background: #FFFFFF; font-family: Inter, sans-serif; font-weight: 600; font-size: 13px; color: #101814">$100</button>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; background: #E6F2EC; border-radius: 12px; padding: 10px 12px; font-size: 12px; color: #3E5A4B">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0B6B45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
+            Fair price check passed · impact 0.02%
+          </div>
+          <button type="button" style="height: 50px; border: none; border-radius: 14px; background: #101814; color: #FFFFFF; font-family: Inter, sans-serif; font-weight: 600; font-size: 15px; cursor: pointer">Buy $50 of Apple</button>
+          <span style="font-size: 11px; color: #5B655F; text-align: center">Prices by CoinGecko · Routed through Jupiter on Solana</span>
+        </section>
+
+        <section style="background: #E6F2EC; border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-weight: 600; font-size: 15px">Auto-invest</span>
+          <span style="font-size: 13px; color: #3E5A4B; line-height: 1.5">$10 into Apple every Friday. Next buy Fri, 5 Dec. 6 buys so far.</span>
+          <a href="#" style="font-size: 13px; font-weight: 600; margin-top: 4px">Manage plans</a>
+        </section>
+
+        <section style="background: #FDF3E3; border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-weight: 600; font-size: 15px; color: #6B3A06">US market closed</span>
+          <span style="font-size: 13px; color: #6B3A06; line-height: 1.5">Trading stays open on Solana. Prices may drift from Friday's close until Monday's open, and we'll warn you before you buy.</span>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { range: '1M' }; }
+  renderVals() {
+    const up = '#0B6B45', down = '#B42318';
+    const navItems = ['Portfolio', 'Explore', 'Auto-invest', 'Activity', 'Settings'];
+    return {
+      nav: navItems.map((l, i) => ({ label: l, bg: i === 0 ? '#E6F2EC' : 'transparent', fg: i === 0 ? '#0B6B45' : '#3E4741', weight: i === 0 ? 600 : 500, dot: i === 0 ? '#0B6B45' : '#C9CEC7' })),
+      ranges: ['1W', '1M', '3M', '1Y', 'All'].map((k) => {
+        const on = this.state.range === k;
+        return { label: k, bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#101814' : '#B9C2BC', pick: () => this.setState({ range: k }) };
+      }),
+      holdings: [
+        { mark: '$', bg: '#E6F2EC', fg: '#0B6B45', name: 'US Dollar', qty: '420.00 USDC', price: '$1.00', value: '$420.00', change: '0.0%', chColor: '#5B655F' },
+        { mark: 'A', bg: '#101814', fg: '#FFFFFF', name: 'Apple', qty: '1.31 shares', price: '$238.40', value: '$312.40', change: '+5.2%', chColor: up },
+        { mark: 'S&P', bg: '#1E3A8A', fg: '#FFFFFF', name: 'S&P 500 ETF', qty: '0.42 shares', price: '$670.70', value: '$281.70', change: '+2.1%', chColor: up },
+        { mark: 'N', bg: '#2B7A3D', fg: '#FFFFFF', name: 'Nvidia', qty: '1.12 shares', price: '$152.10', value: '$170.40', change: '-1.8%', chColor: down },
+        { mark: 'Au', bg: '#C9A227', fg: '#101814', name: 'Gold', qty: '0.034 oz', price: '$2,941.00', value: '$100.00', change: '+0.6%', chColor: up }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

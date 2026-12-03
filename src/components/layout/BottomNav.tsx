@@ -14,22 +14,23 @@ const TABS: { label: string; href: string | null; icon: IconName }[] = [
   { label: "Profile", href: "/profile", icon: "profile" },
 ];
 
+// Icons from docs/design/Home.dc.html.
 const PATHS: Record<IconName, string> = {
-  home: "M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z",
-  explore: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm3.5-12.5-2 5-5 2 2-5z",
-  activity: "M3 12h4l3-7 4 14 3-7h4",
-  profile: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0",
+  home: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+  explore: "M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14ZM20 20l-3.5-3.5",
+  activity: "M4 6h16M4 12h16M4 18h10",
+  profile: "M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM4 21a8 8 0 0 1 16 0",
 };
 
 function Icon({ name }: { name: IconName }) {
   return (
-    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d={PATHS[name]} />
     </svg>
   );
 }
 
-const ITEM = "flex min-h-11 flex-1 flex-col items-center justify-center gap-1 text-xs font-semibold";
+const ITEM = "flex min-h-11 flex-1 flex-col items-center justify-center gap-1 pb-2.5 text-[11px] font-medium";
 
 export function BottomNav() {
   const pathname = usePathname();
@@ -46,7 +47,7 @@ export function BottomNav() {
               <Link
                 href={href}
                 aria-current={isActive(pathname, href) ? "page" : undefined}
-                className={`${ITEM} text-muted aria-[current=page]:text-brand`}
+                className={`${ITEM} text-muted aria-[current=page]:font-semibold aria-[current=page]:text-brand`}
               >
                 <Icon name={icon} />
                 {label}

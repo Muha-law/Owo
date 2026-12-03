@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Owo asset page, Apple</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0B6B45}a:hover{color:#08502f}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F6F2; font-family: Inter, sans-serif; color: #101814; display: flex; flex-direction: column">
+  <div style="flex: 1; padding: 52px 20px 0; display: flex; flex-direction: column; gap: 16px; overflow: hidden">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <a href="Explore.dc.html" aria-label="Back" style="width: 40px; height: 40px; border-radius: 12px; border: 1px solid #E3E6E0; background: #FFFFFF; color: #101814; display: flex; align-items: center; justify-content: center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+      <button type="button" aria-label="Add to watchlist" style="width: 40px; height: 40px; border-radius: 12px; border: 1px solid #E3E6E0; background: #FFFFFF; color: #101814; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg></button>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 48px; height: 48px; border-radius: 14px; background: #101814; color: #FFFFFF; font-family: Manrope, sans-serif; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center">A</div>
+      <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-family: Manrope, sans-serif; font-weight: 800; font-size: 22px">Apple</span><span style="font-size: 12px; color: #5B655F">AAPL · tokenized by xStocks · 1:1 backed</span></div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-family: Manrope, sans-serif; font-weight: 800; font-size: 36px; letter-spacing: -1px">$238.40</span>
+      <span style="font-size: 13px"><span style="color: #0B6B45; font-weight: 600">+$1.89 (0.8%)</span><span style="color: #5B655F"> {{rangeLabel}}</span></span>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E3E6E0; border-radius: 20px; padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 10px">
+      <svg width="100%" height="120" viewBox="0 0 330 120" preserveAspectRatio="none" role="img" aria-label="Apple price chart, trending up">
+        <path d="M0 96 L22 90 L44 94 L66 80 L88 84 L110 70 L132 76 L154 60 L176 64 L198 50 L220 58 L242 42 L264 46 L286 30 L308 34 L330 22 L330 120 L0 120 Z" fill="#E6F2EC"></path>
+        <path d="M0 96 L22 90 L44 94 L66 80 L88 84 L110 70 L132 76 L154 60 L176 64 L198 50 L220 58 L242 42 L264 46 L286 30 L308 34 L330 22" fill="none" stroke="#0B6B45" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{ranges}}" as="r" hint-placeholder-count="5">
+          <button type="button" onClick="{{r.pick}}" style="height: 32px; border: none; border-radius: 10px; background: {{r.bg}}; color: {{r.fg}}; font-family: Inter, sans-serif; font-weight: 600; font-size: 12px; cursor: pointer">{{r.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="background: #E6F2EC; border-radius: 16px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B6B45" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
+      <div style="display: flex; flex-direction: column; gap: 3px">
+        <span style="font-weight: 600; font-size: 14px">Fair price check passed</span>
+        <span style="font-size: 12px; line-height: 1.45; color: #3E5A4B">Onchain price is within 0.1% of the Nasdaq price. Enough liquidity for buys up to $5,000 with low impact.</span>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <div style="background: #FFFFFF; border: 1px solid #E3E6E0; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5B655F">You own</span><span style="font-weight: 600; font-size: 15px">1.31 shares · $312.40</span></div>
+      <div style="background: #FFFFFF; border: 1px solid #E3E6E0; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #5B655F">Your return</span><span style="font-weight: 600; font-size: 15px; color: #0B6B45">+$15.40 (5.2%)</span></div>
+    </div>
+  </div>
+
+  <div style="padding: 12px 20px 30px; background: #F5F6F2; border-top: 1px solid #E3E6E0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+    <a href="#" style="height: 54px; border-radius: 16px; border: 1px solid #D5D9D2; background: #FFFFFF; color: #101814; text-decoration: none; font-weight: 600; font-size: 16px; display: flex; align-items: center; justify-content: center">Sell</a>
+    <a href="Buy.dc.html" style="height: 54px; border-radius: 16px; background: #101814; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 16px; display: flex; align-items: center; justify-content: center">Buy</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { range: '1M' }; }
+  renderVals() {
+    const names = { '1D': 'today', '1W': 'past week', '1M': 'past month', '1Y': 'past year', 'All': 'all time' };
+    return {
+      rangeLabel: names[this.state.range],
+      ranges: Object.keys(names).map((k) => {
+        const on = this.state.range === k;
+        return { label: k, bg: on ? '#101814' : 'transparent', fg: on ? '#FFFFFF' : '#5B655F', pick: () => this.setState({ range: k }) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

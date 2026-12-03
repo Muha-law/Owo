@@ -163,6 +163,7 @@ describe("daysForRange", () => {
     expect(daysForRange("1D", "pro")).toBe("1");
     expect(daysForRange("1W", "pro")).toBe("7");
     expect(daysForRange("1M", "pro")).toBe("30");
+    expect(daysForRange("3M", "pro")).toBe("90");
     expect(daysForRange("1Y", "pro")).toBe("365");
     expect(daysForRange("All", "pro")).toBe("max");
     expect(daysForRange("All", "demo")).toBe("365");
