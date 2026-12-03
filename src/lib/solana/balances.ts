@@ -23,7 +23,7 @@ export class SolanaRpcError extends Error {
   readonly name = "SolanaRpcError";
 }
 
-async function rpc<T>(method: string, params: unknown[]): Promise<T> {
+export async function rpc<T>(method: string, params: unknown[]): Promise<T> {
   const res = await fetch(solanaRpcUrl(), {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -40,18 +40,70 @@ async function rpc<T>(method: string, params: unknown[]): Promise<T> {
   return body.result;
 }
 
-/** Token balances by mint across both token programs, in UI units. */
-export async function getTokenBalances(owner: string): Promise<Map<string, number>> {
-  const responses = await Promise.all(
-    [TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID].map((programId) =>
-      rpc<TokenAccountsResponse>("getTokenAccountsByOwner", [
-        owner,
-        { programId },
-        { encoding: "jsonParsed", commitment: "confirmed" },
-      ])
-    )
-  );
-  return sumByMint(responses);
+export interface WalletState {
+  /** UI amounts by mint, zero balances dropped. */
+  balances: Map<string, number>;
+  /** Raw amounts by mint (string: may exceed 2^53), zero balances kept. */
+  raw: Map<string, string>;
+  /** Mints the wallet already has a token account for, even at zero: buying those costs no rent. */
+  accounts: Set<string>;
+  lamports: number;
+}
+
+/** Token balances across both token programs, plus SOL. */
+export async function getWallet(owner: string): Promise<WalletState> {
+  const [responses, sol] = await Promise.all([
+    Promise.all(
+      [TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID].map((programId) =>
+        rpc<TokenAccountsResponse>("getTokenAccountsByOwner", [owner, { programId }, { encoding: "jsonParsed", commitment: "confirmed" }])
+      )
+    ),
+    rpc<{ value: number }>("getBalance", [owner, { commitment: "confirmed" }]),
+  ]);
+  const raw = new Map<string, bigint>();
+  for (const { value } of responses) {
+    for (const { account } of value) {
+      const { mint, tokenAmount } = account.data.parsed.info;
+      raw.set(mint, (raw.get(mint) ?? BigInt(0)) + BigInt(tokenAmount.amount));
+    }
+  }
+  return {
+    balances: sumByMint(responses),
+    raw: new Map([...raw].map(([m, n]) => [m, n.toString()])),
+    accounts: new Set(raw.keys()),
+    lamports: sol.value,
+  };
+}
+
+interface MintInfo {
+  decimals: number;
+  extensions?: { extension: string; state: { multiplier?: string; newMultiplier?: string; newMultiplierEffectiveTimestamp?: number } }[];
+}
+
+/** Token-2022 scaled UI amount: the new multiplier applies from its effective time (unix seconds). */
+export function currentMultiplier(info: MintInfo, nowSeconds: number): number {
+  const s = info.extensions?.find((e) => e.extension === "scaledUiAmountConfig")?.state;
+  if (!s?.multiplier) return 1;
+  const next = s.newMultiplier && s.newMultiplierEffectiveTimestamp !== undefined && nowSeconds >= s.newMultiplierEffectiveTimestamp;
+  return Number(next ? s.newMultiplier : s.multiplier);
+}
+
+const MINT_TTL_MS = 5 * 60_000;
+const mintCache = new Map<string, { at: number; info: MintInfo }>();
+
+/** Decimals and the current UI multiplier of a mint (cached 5 minutes; multipliers change rarely, with notice). */
+export async function getMintUnits(mint: string): Promise<{ decimals: number; multiplier: number }> {
+  let hit = mintCache.get(mint);
+  if (!hit || Date.now() - hit.at > MINT_TTL_MS) {
+    const res = await rpc<{ value: { data: { parsed: { info: MintInfo } } } | null }>("getAccountInfo", [
+      mint,
+      { encoding: "jsonParsed", commitment: "confirmed" },
+    ]);
+    if (!res.value) throw new SolanaRpcError("mint account not found");
+    hit = { at: Date.now(), info: res.value.data.parsed.info };
+    mintCache.set(mint, hit);
+  }
+  return { decimals: hit.info.decimals, multiplier: currentMultiplier(hit.info, Date.now() / 1000) };
 }
 
 /** A wallet can hold several accounts of one mint; their UI amounts add up. */

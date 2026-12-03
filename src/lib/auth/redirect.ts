@@ -1,5 +1,12 @@
 /** Pages that need a logged-in user. Explore and asset pages stay public. */
-export const PROTECTED_PATHS = ["/", "/profile"] as const;
+export const PROTECTED_PATHS = ["/", "/profile", "/activity"] as const;
+/** Every page under these needs a logged-in user too. */
+const PROTECTED_PREFIXES = ["/buy/", "/sell/"];
+/** Where the dev read-only wallet view works (it never reaches Profile: there's nothing to show but the user's own account). */
+const VIEW_ADDRESS_PATHS = ["/", "/activity"];
+
+const matches = (path: string, exact: readonly string[], prefixes: readonly string[]) =>
+  exact.includes(path) || prefixes.some((p) => path.startsWith(p));
 
 export interface AuthState {
   /** Privy has finished loading the session. Until then we neither redirect nor render private data. */
@@ -13,8 +20,9 @@ export interface AuthState {
 /** Where to send the user, or null to stay. Runs on the client: Privy keeps its token in the browser. */
 export function authRedirect({ ready, authenticated, path, viewAddress }: AuthState): string | null {
   if (!ready) return null;
-  const isProtected = (PROTECTED_PATHS as readonly string[]).includes(path);
-  if (isProtected && !authenticated && !(path === "/" && viewAddress)) return "/welcome";
+  const isProtected = matches(path, PROTECTED_PATHS, PROTECTED_PREFIXES);
+  const readOnly = !!viewAddress && matches(path, VIEW_ADDRESS_PATHS, PROTECTED_PREFIXES);
+  if (isProtected && !authenticated && !readOnly) return "/welcome";
   if (path === "/welcome" && authenticated) return "/";
   return null;
 }

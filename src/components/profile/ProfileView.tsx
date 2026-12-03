@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { initials, useSession } from "@/components/auth/session";
+import { AuthHold } from "@/components/auth/AuthHold";
 import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
 import { CopyButton } from "@/components/ui/CopyButton";
 
@@ -19,7 +20,13 @@ export function ProfileView() {
   const holding = useAuthRedirect();
   const [exportFailed, setExportFailed] = useState(false);
 
-  if (holding) return <span className="block h-64 animate-pulse rounded-card bg-line" aria-busy="true" aria-label="Loading" />;
+  if (holding) {
+    return (
+      <AuthHold>
+        <span className="block h-64 animate-pulse rounded-card bg-line" aria-busy="true" aria-label="Loading" />
+      </AuthHold>
+    );
+  }
 
   const exportWallet = async () => {
     setExportFailed(false);

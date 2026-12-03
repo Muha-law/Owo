@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { firstName, greeting, initials, useSession } from "@/components/auth/session";
+import { AuthHold } from "@/components/auth/AuthHold";
 import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
 import { UNAVAILABLE_MESSAGE } from "@/lib/api/messages";
 import type { ChartRange } from "@/lib/coingecko/charts";
@@ -41,7 +42,7 @@ export function HomeView() {
   const [currency, setCurrency] = useCurrency();
   const [addOpen, setAddOpen] = useState(false);
 
-  if (holding) return <HomeSkeleton />;
+  if (holding) return <AuthHold><HomeSkeleton /></AuthHold>;
 
   const name = viewAddress ? null : session.displayName;
   const first = firstName(name);
@@ -124,7 +125,7 @@ export function HomeView() {
         </div>
 
         <aside className="hidden w-[340px] shrink-0 flex-col gap-4 md:flex lg:w-[380px]">
-          {quickBuy && <HomeBuyCard asset={quickBuy} />}
+          {quickBuy && <HomeBuyCard asset={quickBuy} address={address} readOnly={!!viewAddress} />}
           <MarketClosedCard />
         </aside>
       </div>

@@ -1,0 +1,50 @@
+{
+  "swapMode": "ExactIn",
+  "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "outputMint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+  "inAmount": "1000000",
+  "outAmount": "680922",
+  "priceImpactPct": "0.0008949658890611663",
+  "routePlan": [
+    {
+      "percent": 100,
+      "bps": 10000,
+      "swapInfo": {
+        "label": "Whirlpools",
+        "inputMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "outputMint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh"
+      }
+    }
+  ],
+  "feeMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "feeBps": 10,
+  "platformFee": {
+    "feeBps": 10,
+    "feeMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+  },
+  "swapType": "aggregator",
+  "router": "dflow",
+  "guaranteedPrice": false,
+  "gasless": false,
+  "jitOptimized": false,
+  "signatureFeeLamports": 0,
+  "signatureFeePayer": null,
+  "prioritizationFeeLamports": 0,
+  "prioritizationFeePayer": null,
+  "rentFeeLamports": 0,
+  "rentFeePayer": null,
+  "requestId": "01a23bea-375c-701e-a041-a4b68543a010",
+  "taker": "<taker>",
+  "transaction": "",
+  "slippageBps": 50,
+  "otherAmountThreshold": "677517",
+  "errorCode": 1,
+  "errorMessage": "Insufficient funds",
+  "inUsdValue": 0.9990191534123628,
+  "outUsdValue": 0.9999132414771856,
+  "swapUsdValue": 0.9990191534123628,
+  "priceImpact": 0.08949658890611663,
+  "mode": "manual",
+  "error": "Insufficient funds",
+  "totalTime": 445
+}
