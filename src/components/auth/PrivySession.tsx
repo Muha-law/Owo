@@ -28,6 +28,7 @@ function Bridge({ children }: { children: React.ReactNode }) {
   const { wallets } = useWallets();
   const { signTransaction } = useSignTransaction();
   const wallet = authenticated ? solanaWallet(user) : null;
+  const connected = wallets.find((w) => w.address === wallet?.address);
 
   const [timedOut, setTimedOut] = useState(false);
   useEffect(() => {
@@ -50,8 +51,8 @@ function Bridge({ children }: { children: React.ReactNode }) {
     connectWallet: () => login({ loginMethods: ["wallet"] }),
     logout,
     exportWallet: () => exportWallet(wallet ? { address: wallet.address } : undefined),
+    canSign: !!connected,
     signTransaction: async (transaction) => {
-      const connected = wallets.find((w) => w.address === wallet?.address);
       if (!connected) throw new Error("Wallet not connected");
       const { signedTransaction } = await signTransaction({
         transaction,

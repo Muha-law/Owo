@@ -28,6 +28,8 @@ export interface Session {
    * sheet, external wallets (Phantom, Solflare) show their own approval popup. Returns the signed bytes.
    */
   signTransaction: (transaction: Uint8Array) => Promise<Uint8Array>;
+  /** The wallet is connected and can sign. Privy lists it a moment after login; confirming before then would fail. */
+  canSign: boolean;
 }
 
 const noop = () => {};
@@ -51,6 +53,7 @@ export const SIGNED_OUT: Session = {
   logout: asyncNoop,
   exportWallet: asyncNoop,
   signTransaction: noSigner,
+  canSign: false,
 };
 
 export const SessionContext = createContext<Session>(SIGNED_OUT);

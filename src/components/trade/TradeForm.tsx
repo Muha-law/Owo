@@ -274,7 +274,7 @@ export function TradeForm({
       </div>
 
       <SlippageSheet t={t} open={settingsOpen} onClose={() => setSettingsOpen(false)} />
-      <ConfirmSheet t={t} asset={asset} side={side} readOnly={readOnly} external={!session.embedded && !readOnly} />
+      <ConfirmSheet t={t} asset={asset} side={side} readOnly={readOnly} external={!session.embedded && !readOnly} connecting={!readOnly && !session.canSign} />
       <ResultSheet t={t} asset={asset} side={side} />
     </div>
   );
@@ -307,7 +307,22 @@ function SlippageSheet({ t, open, onClose }: { t: Trade; open: boolean; onClose:
   );
 }
 
-function ConfirmSheet({ t, asset, side, readOnly, external }: { t: Trade; asset: Asset; side: TradeSide; readOnly: boolean; external: boolean }) {
+function ConfirmSheet({
+  t,
+  asset,
+  side,
+  readOnly,
+  external,
+  connecting,
+}: {
+  t: Trade;
+  asset: Asset;
+  side: TradeSide;
+  readOnly: boolean;
+  external: boolean;
+  /** Logged in, but the wallet isn't connected yet (Privy lists it a moment after login). */
+  connecting: boolean;
+}) {
   // Stays open while a stale order is rebuilt ("building" with an order).
   const open = ["confirm", "signing", "sending", "building"].includes(t.stage) && !!t.order;
   const q: TradeQuote | null = t.order?.quote ?? null;
@@ -324,7 +339,9 @@ function ConfirmSheet({ t, asset, side, readOnly, external }: { t: Trade; asset:
         : "Signing…"
       : t.stage === "sending"
         ? "Sending to Solana…"
-        : `Confirm ${buy ? "purchase" : "sale"}`;
+        : connecting
+          ? "Connecting your wallet…"
+          : `Confirm ${buy ? "purchase" : "sale"}`;
   return (
     <Sheet title={buy ? `Buy ${asset.name}` : `Sell ${asset.name}`} open={open} onClose={() => !busy && t.close()}>
       {q && (
@@ -356,7 +373,7 @@ function ConfirmSheet({ t, asset, side, readOnly, external }: { t: Trade; asset:
           )}
           <button
             type="button"
-            disabled={readOnly || busy || !!t.orderSolProblem}
+            disabled={readOnly || busy || connecting || !!t.orderSolProblem}
             onClick={() => void t.confirm()}
             className="mt-4 h-14 w-full rounded-2xl bg-ink text-base font-semibold text-surface disabled:cursor-not-allowed disabled:opacity-60"
           >

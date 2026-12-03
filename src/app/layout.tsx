@@ -19,7 +19,9 @@ export const viewport: Viewport = { themeColor: "#F5F6F2", viewportFit: "cover" 
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${manrope.variable} ${inter.variable} h-full antialiased`}>
+    // suppressHydrationWarning: wallet extensions (e.g. Bybit) add data-* attributes to <html> before React loads.
+    // It covers this element's own attributes only, not its children.
+    <html lang="en" suppressHydrationWarning className={`${manrope.variable} ${inter.variable} h-full antialiased`}>
       <body className="min-h-full bg-bg font-sans text-ink">
         <PrivySession>{children}</PrivySession>
         <ServiceWorker />
