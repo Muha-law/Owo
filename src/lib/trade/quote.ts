@@ -95,3 +95,18 @@ export type ImpactTone = "good" | "warn" | "bad";
 export function impactTone(pct: number): ImpactTone {
   return pct < 0.5 ? "good" : pct <= 1 ? "warn" : "bad";
 }
+
+export type PriceTone = "muted" | "warn" | "bad";
+
+/**
+ * Neutral line on the buy and sell panels: the quote's price per share against the market (other issuers' average).
+ * Muted under 1%, amber 1–2%, red over 2%: a trade price always includes Jupiter's fee and some price impact.
+ * The official verdict stays on the asset page's fair price card.
+ */
+export function priceVsMarket(pricePerShare: number, marketPrice: number | null | undefined): { text: string; tone: PriceTone } | null {
+  if (!marketPrice || !(pricePerShare > 0)) return null;
+  const diff = ((pricePerShare - marketPrice) / marketPrice) * 100;
+  const abs = Math.abs(diff);
+  const text = abs < 0.05 ? "Your price: same as market" : `Your price: ${abs.toFixed(1)}% ${diff > 0 ? "above" : "below"} market`;
+  return { text, tone: abs < 1 ? "muted" : abs <= 2 ? "warn" : "bad" };
+}

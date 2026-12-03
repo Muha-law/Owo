@@ -3,15 +3,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AssetWithQuote } from "@/lib/assets/quotes";
 import type { Asset } from "@/lib/assets/registry";
-import { checkFairPrice } from "@/lib/fairprice/check";
 import type { FairPrice } from "@/lib/fairprice/service";
 import { getJson } from "@/lib/getJson";
 import { pollWhileVisible } from "@/lib/poll";
 import { amountProblem, estimateSolCost, percentOf, solProblem, toRaw, type SolCost } from "@/lib/trade/amounts";
-import { DEFAULT_SLIPPAGE_BPS, LAMPORTS, ORDER_MAX_AGE_MS, QUOTE_REFRESH_MS, USDC_DECIMALS, type SlippageBps } from "@/lib/trade/config";
+import { DEFAULT_SLIPPAGE_BPS, GASLESS_HINT, LAMPORTS, ORDER_MAX_AGE_MS, QUOTE_REFRESH_MS, USDC_DECIMALS, type SlippageBps } from "@/lib/trade/config";
 import { fromBase64, toBase64 } from "@/lib/trade/encoding";
 import { isUserRejection, type TradeErrorKind } from "@/lib/trade/errors";
-import type { TradeQuote, TradeSide } from "@/lib/trade/quote";
+import { priceVsMarket, type TradeQuote, type TradeSide } from "@/lib/trade/quote";
 import type { TradeResult } from "@/lib/trade/service";
 import { useSession } from "@/components/auth/session";
 
@@ -128,15 +127,18 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
     },
     [needsAccount, rent]
   );
-  const solIssue = (q: TradeQuote | null) => (!w || q?.built?.gasless ? null : solProblem(costOf(q), w.solLamports));
+  // Under 0.01 SOL on a trade of about $10+, Jupiter may pay all gas. Only the built order knows, so we don't block
+  // before it; the confirm sheet then shows "No SOL needed" or the SOL problem.
+  const mayBeGasless = !!w && w.solLamports < GASLESS_HINT.maxTakerLamports && estimateUsd >= GASLESS_HINT.minUsd;
+  const solIssue = (q: TradeQuote | null) => {
+    if (!w) return null;
+    if (q?.built) return q.built.gasless ? null : solProblem(costOf(q), w.solLamports);
+    return mayBeGasless ? null : solProblem(costOf(q), w.solLamports);
+  };
 
-  // Fair price check on the price this quote actually pays (not CoinGecko's), against other issuers.
-  const fairPrice: FairPrice | null = useMemo(() => {
-    if (!fair) return null;
-    const price = live?.pricePerShare ?? null;
-    return { ...fair, xstock: { ...fair.xstock, priceUsd: price }, result: checkFairPrice(price, fair.reference?.priceUsd ?? null) };
-  }, [fair, live]);
-  const priceOff = fairPrice?.result.status === "off";
+  // The official verdict is the asset page's card (CoinGecko's price vs other issuers); "Buy anyway" follows it.
+  const priceOff = fair?.result.status === "off";
+  const vsMarket = useMemo(() => (live ? priceVsMarket(live.pricePerShare, fair?.reference?.priceUsd) : null), [live, fair]);
   const [armed, setArmed] = useState<string | null>(null); // "Buy anyway" needs a second tap for this quote key
 
   // Review → confirm → sign → send.
@@ -144,7 +146,18 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
   const [order, setOrder] = useState<{ quote: TradeQuote; builtAt: number; refreshed: boolean } | null>(null);
   const [result, setResult] = useState<TradeResult | { status: "failed"; error: TradeErrorKind; signature: null } | null>(null);
 
-  const fail = (error: TradeErrorKind) => {
+  /** Failures also go to the server log: step, code and asset only (never the transaction). */
+  const report = (step: "build" | "sign" | "execute", code: string) => {
+    void fetch("/api/trade/report", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ step, code, asset: asset.id, side }),
+      keepalive: true,
+    }).catch(() => {});
+  };
+
+  const fail = (error: TradeErrorKind, step?: "build" | "sign" | "execute", code?: string) => {
+    if (step) report(step, code ?? error);
     setResult({ status: "failed", error, signature: null });
     setStage("done");
   };
@@ -155,12 +168,12 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
       `/api/trade/quote?asset=${asset.id}&side=${side}&amount=${rawKey}&slippageBps=${slippageBps}&taker=${address}`
     ).catch(() => null);
     if (!res?.ok) {
-      fail(res?.status === 503 || res?.status === 429 ? "busy" : "unknown");
+      fail(res?.status === 503 || res?.status === 429 ? "busy" : "unknown", "build", `http_${res?.status ?? "network"}`);
       return null;
     }
     const q = (await res.json()) as TradeQuote;
     if (q.problem || !q.built) {
-      fail(q.problem ?? "unknown");
+      fail(q.problem ?? "unknown", "build", q.problem ?? "not_built");
       return null;
     }
     return q;
@@ -196,7 +209,8 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
       signed = await session.signTransaction(fromBase64(order.quote.built!.transaction));
     } catch (err) {
       console.error("[trade] signing failed", err);
-      return fail(isUserRejection(err) ? "rejected" : "unknown");
+      const rejected = isUserRejection(err);
+      return fail(rejected ? "rejected" : "unknown", "sign", rejected ? "rejected" : err instanceof Error ? err.name : typeof err);
     }
     setStage("sending");
     const res = await fetch("/api/trade/execute", {
@@ -204,8 +218,10 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ asset: asset.id, side, requestId: order.quote.requestId, signedTransaction: toBase64(signed) }),
     }).catch(() => null);
-    if (!res?.ok) return fail(res?.status === 503 || res?.status === 429 ? "busy" : "unknown");
-    setResult((await res.json()) as TradeResult);
+    if (!res?.ok) return fail(res?.status === 503 || res?.status === 429 ? "busy" : "unknown", "execute", `http_${res?.status ?? "network"}`);
+    const result = (await res.json()) as TradeResult;
+    if (result.status === "failed") report("execute", result.error);
+    setResult(result);
     setStage("done");
     setWalletVersion((n) => n + 1);
   };
@@ -236,7 +252,8 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
     solProblem: solIssue(live),
     orderSolProblem: order ? solIssue(order.quote) : null,
     orderCost: order ? costOf(order.quote) : null,
-    fairPrice,
+    vsMarket,
+    mayBeGasless,
     priceOff,
     armed: priceOff && armed === quoteKey,
     stage,
