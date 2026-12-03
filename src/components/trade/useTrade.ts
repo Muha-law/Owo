@@ -6,7 +6,7 @@ import type { Asset } from "@/lib/assets/registry";
 import type { FairPrice } from "@/lib/fairprice/service";
 import { getJson } from "@/lib/getJson";
 import { pollWhileVisible } from "@/lib/poll";
-import { amountProblem, estimateSolCost, percentOf, solProblem, toRaw, type SolCost } from "@/lib/trade/amounts";
+import { amountProblem, builtSolCost, estimateSolCost, percentOf, solProblem, toRaw, type SolCost } from "@/lib/trade/amounts";
 import { DEFAULT_SLIPPAGE_BPS, LAMPORTS, ORDER_MAX_AGE_MS, QUOTE_REFRESH_MS, USDC_DECIMALS, type SlippageBps } from "@/lib/trade/config";
 import { fromBase64, toBase64 } from "@/lib/trade/encoding";
 import { isUserRejection, type TradeErrorKind } from "@/lib/trade/errors";
@@ -122,8 +122,7 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
     (q: TradeQuote | null): SolCost => {
       const est = estimateSolCost(needsAccount, rent);
       if (!q?.built) return est;
-      // Jupiter's own rent figure assumes a 165-byte account; xStock accounts are 179 bytes.
-      return { ...q.built.cost, rentLamports: needsAccount ? Math.max(q.built.cost.rentLamports, rent) : q.built.cost.rentLamports };
+      return builtSolCost(q.built.cost, needsAccount, rent);
     },
     [needsAccount, rent]
   );

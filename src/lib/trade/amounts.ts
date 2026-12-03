@@ -39,10 +39,23 @@ export interface SolCost {
   priorityLamports: number;
   /** One-time rent for the token account the trade creates; 0 when the wallet already has it. */
   rentLamports: number;
+  /** Rent for accounts the transaction opens and closes again: needed up front, refunded in the same transaction. */
+  transientLamports?: number;
 }
 
 /** What the trade itself costs in SOL (shown as the network fee). */
 export const networkFeeLamports = (c: SolCost) => c.signatureLamports + c.priorityLamports + c.rentLamports;
+
+/**
+ * A built order's cost. Jupiter's rentFeeLamports is gross: with the wallet already holding the receiving account it
+ * still reported 1,488,440 lamports on Nvidia buys, yet on chain only the fee was taken (5N97… buy, 3 Dec 2026), or
+ * a temporary account was opened and closed again (Apple sell). So that rent is shown as refunded, not as a cost.
+ * A new xStock account is 179 bytes, more than Jupiter's 165-byte estimate, hence the max.
+ */
+export function builtSolCost(jupiter: SolCost, needsAccount: boolean, accountRent: number): SolCost {
+  if (needsAccount) return { ...jupiter, rentLamports: Math.max(jupiter.rentLamports, accountRent) };
+  return { ...jupiter, rentLamports: 0, transientLamports: jupiter.rentLamports };
+}
 
 /** Cost before an order is built: Jupiter's quote has no fees until it knows the wallet. */
 export function estimateSolCost(needsTokenAccount: boolean, rentLamports: number = LAMPORTS.xstockAccountRent): SolCost {
@@ -55,7 +68,7 @@ export function estimateSolCost(needsTokenAccount: boolean, rentLamports: number
 
 /** The fee plus the balance a wallet must keep, or null when the wallet has enough SOL. */
 export function solProblem(cost: SolCost, walletLamports: number): string | null {
-  const needed = networkFeeLamports(cost) + LAMPORTS.walletReserve;
+  const needed = networkFeeLamports(cost) + (cost.transientLamports ?? 0) + LAMPORTS.walletReserve;
   if (walletLamports >= needed) return null;
   return `You need a little SOL for network fees (about ${formatSol(needed)} SOL). Add some on Add money.`;
 }

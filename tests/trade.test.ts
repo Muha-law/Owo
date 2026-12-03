@@ -251,3 +251,25 @@ describe("POST /api/trade/report", () => {
     log.mockRestore();
   });
 });
+
+describe("built order SOL cost (checked against real 5N97… trades, 3 Dec 2026)", () => {
+  // Jupiter's order for a $0.50 Nvidia buy into a wallet that already holds the Nvidia account.
+  const jupiter = { signatureLamports: 5_000, priorityLamports: 3_551, rentLamports: 1_488_440 };
+
+  it("shows only the fee when the wallet already has the account (on chain the buy cost 5,452 lamports, no rent)", async () => {
+    const { builtSolCost, networkFeeLamports, solProblem } = await import("@/lib/trade/amounts");
+    const cost = builtSolCost(jupiter, false, 1_559_560);
+    expect(networkFeeLamports(cost)).toBe(8_551); // ≈ 0.0001 SOL, not 0.0015
+    expect(cost.transientLamports).toBe(1_488_440);
+    // The wallet still needs that rent for the moment a temporary account exists: the balance check keeps it.
+    expect(solProblem(cost, 650_240 + 8_551 + 1_488_440)).toBeNull();
+    expect(solProblem(cost, 650_240 + 8_551)).not.toBeNull();
+  });
+
+  it("keeps the rent of a new 179-byte xStock account (first buy: +1,559,560 lamports kept)", async () => {
+    const { builtSolCost, networkFeeLamports } = await import("@/lib/trade/amounts");
+    const cost = builtSolCost(jupiter, true, 1_559_560);
+    expect(cost.rentLamports).toBe(1_559_560);
+    expect(networkFeeLamports(cost)).toBe(5_000 + 3_551 + 1_559_560);
+  });
+});
