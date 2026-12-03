@@ -9,6 +9,7 @@ import { getJson } from "@/lib/getJson";
 import { pollWhileVisible } from "@/lib/poll";
 import { amountProblem, estimateSolCost, percentOf, solProblem, toRaw, type SolCost } from "@/lib/trade/amounts";
 import { DEFAULT_SLIPPAGE_BPS, LAMPORTS, ORDER_MAX_AGE_MS, QUOTE_REFRESH_MS, USDC_DECIMALS, type SlippageBps } from "@/lib/trade/config";
+import { fromBase64, toBase64 } from "@/lib/trade/encoding";
 import { isUserRejection, type TradeErrorKind } from "@/lib/trade/errors";
 import type { TradeQuote, TradeSide } from "@/lib/trade/quote";
 import type { TradeResult } from "@/lib/trade/service";
@@ -24,8 +25,6 @@ export interface WalletBalances {
 export type Stage = "edit" | "building" | "confirm" | "signing" | "sending" | "done";
 
 const DEBOUNCE_MS = 400;
-const toBase64 = (bytes: Uint8Array) => btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(""));
-const fromBase64 = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 
 /**
  * Buy or sell one asset for USDC through Jupiter. Shared by the mobile /buy and /sell screens and the desktop panels.
