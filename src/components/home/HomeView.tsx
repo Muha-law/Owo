@@ -2,35 +2,33 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { firstName, greeting, initials, useSession } from "@/components/auth/session";
+import { firstName, greeting, useSession } from "@/components/auth/session";
 import { AuthHold } from "@/components/auth/AuthHold";
 import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
 import { UNAVAILABLE_MESSAGE } from "@/lib/api/messages";
 import type { ChartRange } from "@/lib/coingecko/charts";
 import { devViewAddress } from "@/lib/dev/viewAddress";
 import { shortAddress } from "@/lib/solana/address";
-import { ActionRow } from "./ActionRow";
 import { AddMoneySheet } from "./AddMoneySheet";
 import { HomeBuyCard } from "./HomeBuyCard";
-import { EmptyPortfolio, HoldingsList } from "./HoldingsList";
-import { MarketClosedCard } from "./MarketClosedCard";
+import { Allocation, EmptyPortfolio, HoldingsList } from "./HoldingsList";
+import { MarketCard } from "./MarketCard";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { TotalCard } from "./TotalCard";
 import { useCurrency } from "./useCurrency";
 import { usePortfolio } from "./usePortfolio";
 
-const QUICK_BUY_ID = "apple"; // as in Desktop.dc.html
+const QUICK_BUY_ID = "apple"; // as in Owo App.dc.html
 
 export function HomeSkeleton() {
   return (
     <div className="space-y-5" aria-busy="true" aria-label="Loading your portfolio">
       <span className="block h-10 w-48 animate-pulse rounded-button bg-line" />
-      <span className="block h-48 animate-pulse rounded-[24px] bg-line" />
+      <span className="block h-64 animate-pulse rounded-card bg-line" />
       <span className="block h-[72px] animate-pulse rounded-2xl bg-line" />
     </div>
   );
 }
-
-const HEADER_BUTTON = "h-11 rounded-xl px-[18px] text-sm font-semibold";
 
 export function HomeView() {
   const session = useSession();
@@ -51,35 +49,8 @@ export function HomeView() {
   const openAdd = () => setAddOpen(true);
 
   return (
-    <div className="flex flex-col gap-[18px] md:gap-6">
-      {/* Mobile header (Home.dc.html) */}
-      <header className="flex items-center gap-2.5 md:hidden">
-        <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand">
-          {initials(name)}
-        </span>
-        <h1 className="flex flex-col">
-          <span className="text-xs font-normal text-muted">{hello}</span>
-          <span className="text-[15px] font-semibold">{first ?? "there"}</span>
-        </h1>
-      </header>
-
-      {/* Desktop header (Desktop.dc.html) */}
-      <header className="hidden flex-wrap items-center justify-between gap-4 md:flex">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-[13px] text-muted">{first ? `${hello}, ${first}` : hello}</span>
-          <h1 className="font-display text-[28px] font-semibold tracking-[-0.6px]">Portfolio</h1>
-        </div>
-        {address && (
-          <div className="flex gap-2.5">
-            <button type="button" disabled title="Coming soon" className={`${HEADER_BUTTON} border border-line-strong bg-surface text-muted disabled:cursor-not-allowed`}>
-              Withdraw <span className="text-xs font-normal">Soon</span>
-            </button>
-            <button type="button" onClick={openAdd} className={`${HEADER_BUTTON} bg-brand text-surface`}>
-              Add money
-            </button>
-          </div>
-        )}
-      </header>
+    <div className="flex flex-col gap-6">
+      <PageHeader eyebrow={first ? `${hello}, ${first}` : hello} title="Portfolio" />
 
       {viewAddress && (
         <p className="rounded-xl border border-dashed border-line-strong px-3 py-2 text-xs text-muted">
@@ -87,8 +58,8 @@ export function HomeView() {
         </p>
       )}
 
-      <div className="md:flex md:items-start md:gap-6">
-        <div className="flex min-w-0 flex-1 flex-col gap-[18px] md:gap-6">
+      <div className="flex flex-col gap-5 min-[1180px]:flex-row min-[1180px]:items-start">
+        <div className="flex min-w-0 flex-1 flex-col gap-5">
           {portfolio.failed ? (
             <div role="alert" className="space-y-3 rounded-[20px] border border-line bg-surface px-4 py-6 text-center">
               <p className="font-semibold">{UNAVAILABLE_MESSAGE}</p>
@@ -111,11 +82,13 @@ export function HomeView() {
                 range={range}
                 onRange={setRange}
               />
-              <ActionRow onAddMoney={openAdd} />
               {portfolio.holdings === null ? (
-                <span className="block h-40 animate-pulse rounded-[20px] bg-line" aria-hidden="true" />
+                <span className="block h-40 animate-pulse rounded-card bg-line" aria-hidden="true" />
               ) : portfolio.holdings.length ? (
-                <HoldingsList holdings={portfolio.holdings} currency={currency} />
+                <>
+                  <Allocation holdings={portfolio.holdings} />
+                  <HoldingsList holdings={portfolio.holdings} currency={currency} />
+                </>
               ) : (
                 <EmptyPortfolio onAddMoney={openAdd} />
               )}
@@ -124,9 +97,9 @@ export function HomeView() {
           )}
         </div>
 
-        <aside className="hidden w-[340px] shrink-0 flex-col gap-4 md:flex lg:w-[380px]">
+        <aside className="hidden flex-col gap-3 md:flex min-[1180px]:sticky min-[1180px]:top-5 min-[1180px]:w-[340px] min-[1180px]:shrink-0">
           {quickBuy && <HomeBuyCard asset={quickBuy} address={address} readOnly={!!viewAddress} />}
-          <MarketClosedCard />
+          <MarketCard />
         </aside>
       </div>
     </div>
