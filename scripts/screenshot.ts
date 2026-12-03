@@ -1,5 +1,6 @@
 // Screenshots pages at phone and desktop widths using the installed Chrome.
-// Usage: npx tsx scripts/screenshot.ts [baseUrl] [outDir] [--at=ISO-time] [paths...]   (server must be running)
+// Usage: npx tsx scripts/screenshot.ts [baseUrl] [outDir] [--at=ISO] [--click=Name] [--tag=x] [paths...]
+//   (server must be running)
 //   e.g. npx tsx scripts/screenshot.ts http://localhost:3000 screenshots asset/apple asset/gold
 //   --at pins the browser clock (e.g. a Saturday) to show the closed-market state at any hour.
 import { mkdirSync } from "node:fs";
@@ -7,6 +8,8 @@ import { chromium } from "playwright-core";
 
 const args = process.argv.slice(2);
 const at = args.find((a) => a.startsWith("--at="))?.slice(5);
+const click = args.find((a) => a.startsWith("--click="))?.slice(8); // e.g. --click="Add money"
+const tag = args.find((a) => a.startsWith("--tag="))?.slice(6); // file-name suffix for several states of one page
 const [baseUrl = "http://localhost:3000", outDir = "screenshots", ...paths] = args.filter((a) => !a.startsWith("--"));
 // Leading slash optional: Git Bash on Windows rewrites "/asset/x" args into file paths.
 const PAGES = (paths.length ? paths : ["explore"]).map((p) => `/${p.replace(/^\/+/, "")}`);
@@ -27,10 +30,17 @@ async function main() {
         page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
         await page.goto(`${baseUrl}${path}`, { waitUntil: "networkidle" });
         await page.waitForFunction(() => !document.querySelector('[aria-busy="true"]'));
+        // Skeletons (.animate-pulse) gone means the data has arrived. Strings: tsx would inject helpers into functions.
+        await page.waitForFunction("!document.querySelector('.animate-pulse')", null, { timeout: 45_000 });
         await page.waitForTimeout(500); // let the chart canvas paint
+        if (click) {
+          await page.getByRole("button", { name: click }).first().click();
+          await page.waitForTimeout(400);
+        }
         // Viewport shots, not fullPage: fullPage misplaces fixed and sticky elements (tab bar, sidebar).
-        const slug = path.replace(/^\//, "").replace(/\//g, "-") || "home";
+        const slug = (path.replace(/^\//, "").replace(/\?.*$/, "").replace(/\//g, "-") || "home") + (tag ? `-${tag}` : "");
         for (const where of ["top", "bottom"] as const) {
+          if (where === "bottom" && click) break; // a dialog is open: one shot is enough
           if (where === "bottom") await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
           const file = `${outDir}/${slug}-${vp.name}-${where}${at ? "-at" : ""}.png`;
           await page.screenshot({ path: file });
