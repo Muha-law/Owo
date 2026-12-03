@@ -3,11 +3,11 @@ import type { FairPrice, ReferenceMethod } from "@/lib/fairprice/service";
 import { formatUsd } from "@/lib/format";
 
 const COPY: Record<FairPriceStatus, { title: string; card: string; titleInk: string }> = {
-  passed: { title: "Fair price check passed", card: "bg-brand-soft", titleInk: "text-brand" },
-  small_premium: { title: "Small premium", card: "bg-warn-bg", titleInk: "text-warn-ink" },
-  small_discount: { title: "Small discount", card: "bg-warn-bg", titleInk: "text-warn-ink" },
-  off: { title: "Price is off right now", card: "bg-down-soft", titleInk: "text-down" },
-  unverified: { title: "Can't verify price right now", card: "bg-surface border border-line", titleInk: "text-ink" },
+  passed: { title: "Fair price check passed", card: "border-brand-line bg-brand-soft", titleInk: "text-brand-deep" },
+  small_premium: { title: "Small premium", card: "border-warn-line bg-warn-bg", titleInk: "text-warn-ink" },
+  small_discount: { title: "Small discount", card: "border-warn-line bg-warn-bg", titleInk: "text-warn-ink" },
+  off: { title: "Price is off right now", card: "border-[#F2CFC6] bg-down-soft", titleInk: "text-down" },
+  unverified: { title: "Can't verify price right now", card: "border-line bg-surface", titleInk: "text-ink" },
 };
 
 const REFERENCE_LABEL: Record<ReferenceMethod, string> = {
@@ -76,7 +76,7 @@ export function FairPriceCard({
   const { result, xstock, reference } = fairPrice;
   if (fairPrice.noReference) {
     return (
-      <section aria-label="Fair price check" className="rounded-card border border-line bg-surface px-4 py-4">
+      <section aria-label="Fair price check" className="rounded-2xl border border-line bg-surface px-[18px] py-4">
         <h2 className="font-semibold">No independent price reference for this stock</h2>
       </section>
     );
@@ -89,7 +89,7 @@ export function FairPriceCard({
       : null;
 
   return (
-    <section aria-label="Fair price check" className={`rounded-card px-4 py-4 ${copy.card}`}>
+    <section aria-label="Fair price check" className={`rounded-2xl border px-[18px] py-4 ${copy.card}`}>
       <div className={`flex items-center gap-2 font-semibold ${copy.titleInk}`}>
         {result.status === "passed" ? <ShieldCheck /> : <Alert />}
         <h2>{copy.title}</h2>

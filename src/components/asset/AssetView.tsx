@@ -17,6 +17,7 @@ import { AssetTile } from "./AssetTile";
 import { FairPriceCard } from "./FairPriceCard";
 import { PriceChart, type ChartPoint } from "./PriceChart";
 import { AssetTradeBar, AssetTradePanel } from "@/components/trade/AssetTrade";
+import { PageHeader } from "@/components/layout/PageHeader";
 
 const REFRESH_MS = 30_000;
 // Literal list (not imported from charts.ts) so the client bundle doesn't pull in server config code.
@@ -36,8 +37,6 @@ function subline(asset: Asset, detail: AssetDetail | null): string {
   if (asset.kind === "cash") return `${asset.ticker} · on Solana`;
   const parts = [detail?.underlyingSymbol ?? asset.ticker];
   if (detail?.issuerName) parts.push(`${asset.kind === "commodity" ? "issued" : "tokenized"} by ${detail.issuerName}`);
-  const claim = asset.issuerId ? BACKING_CLAIMS[asset.issuerId] : undefined;
-  if (claim) parts.push(claim);
   return parts.join(" · ");
 }
 
@@ -106,82 +105,61 @@ export function AssetView({ asset, canBuy = true }: { asset: Asset; canBuy?: boo
   const rangeLabel = RANGES.find((r) => r.range === (chart?.range ?? range))?.label ?? "";
   const up = (change?.abs ?? 0) >= 0;
 
+  const claim = asset.issuerId ? BACKING_CLAIMS[asset.issuerId] : undefined;
+
   return (
     <>
-      <div className="md:grid md:grid-cols-[minmax(0,1fr)_340px] md:gap-8">
-        <div className="space-y-6">
-          <Link
-            href="/explore"
-            aria-label="Back to Explore"
-            className="-ml-2 inline-flex size-11 items-center justify-center rounded-button hover:bg-surface md:hidden"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              width="24"
-              height="24"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="m15 18-6-6 6-6" />
-            </svg>
-          </Link>
-
-          <header>
+      <div className="flex flex-col gap-6">
+      <PageHeader title={asset.name}>
+        <Link href="/explore" className="inline-flex min-h-6 items-center gap-1.5 self-start text-[13px] text-muted hover:text-ink">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <path d="M19 12H5M11 18l-6-6 6-6" />
+          </svg>
+          Explore
+        </Link>
+      </PageHeader>
+      <div className="flex flex-col gap-5 min-[1180px]:grid min-[1180px]:grid-cols-[minmax(0,1fr)_340px] min-[1180px]:items-start">
+        <div className="flex min-w-0 flex-col gap-5">
+          <section aria-label={`${asset.name} price`} aria-busy={chartLoading} className="rounded-card border border-line bg-surface px-4 pt-5 pb-4 md:px-6 md:pt-6">
             <div className="flex items-center gap-3">
               <AssetTile asset={asset} size="lg" />
-              <div className="min-w-0">
-                <h1 className="font-display text-2xl font-semibold tracking-tight">{asset.name}</h1>
-                <p className="text-sm text-muted">{subline(asset, detail)}</p>
-              </div>
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="font-mono text-xs text-muted">{subline(asset, detail)}</span>
+                {claim && (
+                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-brand">
+                    <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
+                    {claim} by real shares
+                  </span>
+                )}
+              </span>
             </div>
             {quote ? (
-              <div className="mt-5">
-                <p className="font-display text-4xl font-semibold tracking-tight tabular-nums">
+              <>
+                <p className="pt-[18px] pb-2 text-[42px] leading-none font-semibold tracking-[-0.05em] tabular-nums md:text-[56px]">
                   {formatUsd(quote.priceUsd)}
                 </p>
-                <p className="text-sm text-muted tabular-nums">{formatNgn(quote.priceNgn)}</p>
-                <p
-                  className={`mt-1 text-sm font-semibold tabular-nums ${
-                    change ? (up ? "text-brand" : "text-down") : "text-muted"
-                  }`}
-                >
-                  {change ? `${up ? "+" : "−"}${formatUsd(Math.abs(change.abs))} (${formatPct(change.pct)})` : "–"}
-                  <span className="font-normal text-muted"> {rangeLabel}</span>
+                <p className="text-sm text-muted tabular-nums">
+                  <span className={`font-semibold ${change ? (up ? "text-brand" : "text-down") : ""}`}>
+                    {change ? `${up ? "+" : "−"}${formatUsd(Math.abs(change.abs))} (${formatPct(change.pct)})` : "–"}
+                  </span>{" "}
+                  {rangeLabel} · ≈ {formatNgn(quote.priceNgn)}
                 </p>
-              </div>
+              </>
             ) : detailFailed ? (
-              <div
-                role="alert"
-                className="mt-5 space-y-3 rounded-card border border-line bg-surface px-4 py-6 text-center"
-              >
+              <div role="alert" className="mt-5 space-y-3 rounded-button bg-bg px-4 py-6 text-center">
                 <p className="font-semibold">{UNAVAILABLE_MESSAGE}</p>
-                <button
-                  type="button"
-                  onClick={retry}
-                  className="min-h-11 rounded-button bg-ink px-5 font-semibold text-surface"
-                >
+                <button type="button" onClick={retry} className="min-h-11 rounded-button bg-ink px-5 font-semibold text-surface">
                   Retry
                 </button>
               </div>
             ) : (
-              <div className="mt-5 space-y-2" aria-hidden="true">
-                <span className="block h-10 w-44 animate-pulse rounded bg-line" />
-                <span className="block h-4 w-28 animate-pulse rounded bg-line" />
-                <span className="block h-4 w-36 animate-pulse rounded bg-line" />
+              <div className="space-y-2 pt-[18px]" aria-hidden="true">
+                <span className="block h-12 w-48 animate-pulse rounded bg-line" />
+                <span className="block h-4 w-40 animate-pulse rounded bg-line" />
               </div>
             )}
-          </header>
 
-          <section
-            aria-label="Price chart"
-            aria-busy={chartLoading}
-            className="rounded-card border border-line bg-surface p-3"
-          >
-            <div className="relative">
+            <div className="relative pt-5">
               {chart ? (
                 <>
                   <div className={chartLoading ? "opacity-60 transition-opacity" : "transition-opacity"}>
@@ -196,11 +174,7 @@ export function AssetView({ asset, canBuy = true }: { asset: Asset; canBuy?: boo
               ) : chartFailed ? (
                 <div className="flex h-56 flex-col items-center justify-center gap-3 md:h-72">
                   <p className="text-sm text-muted">The chart is unavailable right now.</p>
-                  <button
-                    type="button"
-                    onClick={retry}
-                    className="min-h-11 rounded-button border border-line px-4 text-sm font-semibold"
-                  >
+                  <button type="button" onClick={retry} className="min-h-11 rounded-button border border-line px-4 text-sm font-semibold">
                     Retry
                   </button>
                 </div>
@@ -208,28 +182,28 @@ export function AssetView({ asset, canBuy = true }: { asset: Asset; canBuy?: boo
                 <div className="h-56 animate-pulse rounded-button bg-bg md:h-72" aria-hidden="true" />
               )}
             </div>
-            <div className="mt-2 grid grid-cols-5 gap-1" role="group" aria-label="Chart range">
-              {RANGES.map(({ range: r }) => (
-                <button
-                  key={r}
-                  type="button"
-                  aria-pressed={range === r}
-                  onClick={() => selectRange(r)}
-                  className="min-h-11 rounded-chip text-sm font-semibold text-muted aria-pressed:bg-ink aria-pressed:text-surface"
-                >
-                  {r}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3.5">
+              <div className="flex gap-1" role="group" aria-label="Chart range">
+                {RANGES.map(({ range: r }) => (
+                  <button
+                    key={r}
+                    type="button"
+                    aria-pressed={range === r}
+                    onClick={() => selectRange(r)}
+                    className="min-h-9 rounded-chip px-3 font-mono text-[11px] font-medium text-ink-2 hover:bg-line aria-pressed:bg-ink aria-pressed:text-surface"
+                  >
+                    {r}
+                  </button>
+                ))}
+              </div>
+              {/* Attribution notice from lightweight-charts' NOTICE file (Apache-2.0); the link is in the footer. */}
+              <p className="text-[11px] text-subtle">Chart: TradingView Lightweight Charts™, Copyright (с) 2025 TradingView, Inc.</p>
             </div>
-            {/* Attribution notice from lightweight-charts' NOTICE file (Apache-2.0); the link is in the footer. */}
-            <p className="mt-1 px-1 text-[11px] text-muted">
-              Chart: TradingView Lightweight Charts™, Copyright (с) 2025 TradingView, Inc.
-            </p>
           </section>
 
           {asset.kind !== "cash" &&
             (fairFailed && !fairPrice ? (
-              <section aria-label="Fair price check" className="rounded-card border border-line bg-surface px-4 py-4">
+              <section aria-label="Fair price check" className="rounded-2xl border border-line bg-surface px-[18px] py-4">
                 <h2 className="font-semibold">Can&apos;t verify price right now</h2>
               </section>
             ) : (
@@ -240,12 +214,11 @@ export function AssetView({ asset, canBuy = true }: { asset: Asset; canBuy?: boo
         </div>
 
         {asset.kind !== "cash" && (
-          <aside className="hidden md:block">
-            <div className="sticky top-10">
-              <AssetTradePanel asset={asset} canBuy={canBuy} />
-            </div>
+          <aside className="hidden md:block min-[1180px]:sticky min-[1180px]:top-5">
+            <AssetTradePanel asset={asset} canBuy={canBuy} />
           </aside>
         )}
+      </div>
       </div>
 
       {asset.kind !== "cash" && <AssetTradeBar asset={asset} canBuy={canBuy} />}

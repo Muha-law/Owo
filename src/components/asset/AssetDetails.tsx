@@ -13,11 +13,12 @@ const LABEL_STYLE = {
   Thin: "bg-down-soft text-down",
 } as const;
 
+// Facts strip from Owo App.dc.html: mono labels, cells divided by lines.
 function Stat({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-button border border-line bg-surface px-3 py-3">
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="mt-1 font-display font-bold tabular-nums">{children}</dd>
+    <div className="flex flex-col gap-1 border-line-soft px-[18px] py-4 [&:not(:last-child)]:border-b md:[&:not(:last-child)]:border-r md:[&:not(:last-child)]:border-b-0">
+      <dt className="font-mono text-[11px] tracking-[0.04em] text-subtle uppercase">{label}</dt>
+      <dd className="text-[15px] font-medium tabular-nums">{children}</dd>
     </div>
   );
 }
@@ -26,17 +27,17 @@ function About({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
   const short = excerpt(text);
   return (
-    <section aria-labelledby="about-heading">
-      <h2 id="about-heading" className="font-display text-lg font-bold">
+    <section aria-labelledby="about-heading" className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-[18px]">
+      <h2 id="about-heading" className="text-[15px] font-semibold tracking-[-0.015em]">
         About
       </h2>
-      <p className="mt-2 text-sm whitespace-pre-line text-muted">{open ? text : short.text}</p>
+      <p className="text-sm leading-relaxed whitespace-pre-line text-ink-2">{open ? text : short.text}</p>
       {short.truncated && (
         <button
           type="button"
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
-          className="min-h-11 text-sm font-semibold text-brand underline-offset-4 hover:underline"
+          className="min-h-11 self-start text-sm font-semibold text-brand underline-offset-4 hover:underline"
         >
           {open ? "Show less" : "Read more"}
         </button>
@@ -51,13 +52,13 @@ export function AssetDetails({ detail, mint }: { detail: AssetDetail | null; min
   const showLiquidity = detail?.kind !== "cash";
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-5">
       <section aria-labelledby="stats-heading">
         <h2 id="stats-heading" className="sr-only">
           Stats
         </h2>
-        <dl className="grid grid-cols-2 gap-2">
-          <Stat label="Market cap">{formatUsdCompact(m?.marketCapUsd)}</Stat>
+        <dl className="grid overflow-hidden rounded-2xl border border-line bg-surface md:grid-flow-col md:auto-cols-fr">
+          <Stat label="Token market cap">{formatUsdCompact(m?.marketCapUsd)}</Stat>
           <Stat label="24h volume">{formatUsdCompact(m?.volume24hUsd)}</Stat>
           <Stat label="24h high / low">{m ? `${formatUsd(m.high24hUsd)} / ${formatUsd(m.low24hUsd)}` : "–"}</Stat>
           {showLiquidity && (
@@ -76,20 +77,21 @@ export function AssetDetails({ detail, mint }: { detail: AssetDetail | null; min
               )}
             </Stat>
           )}
+          <Stat label="Trading">24/7</Stat>
         </dl>
         {showLiquidity && (
-          <p className="mt-2 text-xs text-muted">
+          <p className="mt-2 px-1 text-xs text-subtle">
             {liq?.topDex ? `Most liquidity on ${liq.topDex}, top ${liq.poolsCounted} pools counted. ` : ""}
             Exact price impact is shown before you confirm a buy.
           </p>
         )}
       </section>
 
-      <section
-        aria-label="On Solana"
-        className="flex flex-wrap items-center gap-2 rounded-card border border-line bg-surface px-4 py-3"
-      >
-        <span className="text-sm text-muted">On Solana</span>
+      <div className="grid gap-3 md:grid-cols-2 md:items-start">
+      {detail?.description ? <About text={detail.description} /> : null}
+      <section aria-label="On Solana" className="flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface p-[18px]">
+        <span className="w-full text-[15px] font-semibold tracking-[-0.015em]">On Solana</span>
+        <span className="text-[13px] text-muted">Token address</span>
         <code className="font-mono text-sm" title={mint}>
           {shortAddress(mint)}
         </code>
@@ -106,8 +108,7 @@ export function AssetDetails({ detail, mint }: { detail: AssetDetail | null; min
           </a>
         </span>
       </section>
-
-      {detail?.description ? <About text={detail.description} /> : null}
+      </div>
     </div>
   );
 }
