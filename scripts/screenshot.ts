@@ -1,5 +1,5 @@
 // Screenshots pages at phone and desktop widths using the installed Chrome.
-// Usage: npx tsx scripts/screenshot.ts [baseUrl] [outDir] [--at=ISO] [--fill=0.5] [--click=Name] [--tag=x] [--only=390|1440] [paths...]
+// Usage: npx tsx scripts/screenshot.ts [baseUrl] [outDir] [--at=ISO] [--fill=0.5] [--search=text] [--click=Name] [--tag=x] [--only=390|1440] [paths...]
 //   (server must be running)
 //   e.g. npx tsx scripts/screenshot.ts http://localhost:3000 screenshots asset/apple asset/gold
 //   --at pins the browser clock (e.g. a Saturday) to show the closed-market state at any hour.
@@ -10,6 +10,7 @@ const args = process.argv.slice(2);
 const at = args.find((a) => a.startsWith("--at="))?.slice(5);
 const click = args.find((a) => a.startsWith("--click="))?.slice(8); // e.g. --click="Add money"
 const fill = args.find((a) => a.startsWith("--fill="))?.slice(7); // types into the trade amount box first
+const search = args.find((a) => a.startsWith("--search="))?.slice(9); // types into Explore's search box
 const only = args.find((a) => a.startsWith("--only="))?.slice(7); // one viewport (the desktop and mobile trade UIs differ)
 const tag = args.find((a) => a.startsWith("--tag="))?.slice(6); // file-name suffix for several states of one page
 const [baseUrl = "http://localhost:3000", outDir = "screenshots", ...paths] = args.filter((a) => !a.startsWith("--"));
@@ -35,6 +36,9 @@ async function main() {
         // Skeletons (.animate-pulse) gone means the data has arrived. Strings: tsx would inject helpers into functions.
         await page.waitForFunction("!document.querySelector('.animate-pulse')", null, { timeout: 45_000 });
         await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" }); // the dev-mode "N" badge
+        if (search) {
+          await page.getByRole("searchbox").first().fill(search);
+        }
         await page.waitForTimeout(500); // let the chart canvas paint
         // Asset logos are lazy next/image images: wait (capped) until those on screen have loaded.
         await page.waitForFunction("[...document.images].every((i) => i.complete || i.getBoundingClientRect().top > innerHeight)", null, { timeout: 10_000 }).catch(() => {});
@@ -52,7 +56,10 @@ async function main() {
         const slug = (path.replace(/^\//, "").replace(/\?.*$/, "").replace(/\//g, "-") || "home") + (tag ? `-${tag}` : "");
         for (const where of ["top", "bottom"] as const) {
           if (where === "bottom" && click) break; // a dialog is open: one shot is enough
-          if (where === "bottom") await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+          if (where === "bottom") {
+            await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+            await page.waitForFunction("[...document.images].every((i) => i.complete || i.getBoundingClientRect().bottom < 0)", null, { timeout: 10_000 }).catch(() => {});
+          }
           const file = `${outDir}/${slug}-${vp.name}-${where}${at ? "-at" : ""}.png`;
           await page.screenshot({ path: file });
           console.log(file);

@@ -1,10 +1,10 @@
 import { errorJson, errorResponse } from "@/lib/api/respond";
-import { findAsset } from "@/lib/assets/registry";
+import { findKnownAsset } from "@/lib/assets/catalog";
 import { getAssetDetail } from "@/lib/assets/detail";
 
 export async function GET(_request: Request, ctx: RouteContext<"/api/assets/[id]">) {
   const { id } = await ctx.params;
-  const asset = findAsset(id);
+  const asset = await findKnownAsset(id);
   if (!asset) return errorJson(404, "not_found", `Unknown asset: ${id}`);
 
   try {

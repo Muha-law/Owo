@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { AssetWithQuote } from "@/lib/assets/quotes";
+import type { AssetWithQuote, CatalogRow } from "@/lib/assets/quotes";
 import type { AssetKind } from "@/lib/assets/registry";
 import { formatNgn, formatPct, formatUsd } from "@/lib/format";
 import { AssetTile } from "@/components/asset/AssetTile";
@@ -18,7 +18,7 @@ function Change({ pct }: { pct: number | null }) {
   );
 }
 
-export function AssetRow({ asset }: { asset: AssetWithQuote }) {
+export function AssetRow({ asset }: { asset: AssetWithQuote & Partial<Pick<CatalogRow, "liquidityLabel">> }) {
   const { quote } = asset;
   return (
     <li>
@@ -31,6 +31,12 @@ export function AssetRow({ asset }: { asset: AssetWithQuote }) {
           <p className="truncate font-semibold">{asset.name}</p>
           <p className="text-sm text-muted">
             {KIND_LABEL[asset.kind]} · {asset.ticker}
+            {asset.liquidityLabel === "Thin" && (
+              // Same pill as the asset page's liquidity label.
+              <span className="ml-1.5 rounded-chip bg-down-soft px-2 py-0.5 text-xs font-semibold text-down">
+                Thin<span className="sr-only"> liquidity</span>
+              </span>
+            )}
           </p>
         </div>
         <div className="text-right">

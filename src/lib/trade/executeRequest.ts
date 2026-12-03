@@ -1,4 +1,5 @@
-import { findAsset, type Asset } from "@/lib/assets/registry";
+import { findKnownAsset, isListed } from "@/lib/assets/catalog";
+import type { Asset } from "@/lib/assets/registry";
 import type { TradeSide } from "./quote";
 
 // A signed swap transaction is ≤ 1232 bytes on the wire (≈ 1644 base64 chars).
@@ -12,12 +13,13 @@ export type ExecuteRequest = { asset: Asset; side: TradeSide; requestId: string;
 const shape = (v: unknown) => (typeof v === "string" ? `string(${v.length})` : v === null ? "null" : typeof v);
 
 /** Checks POST /api/trade/execute's body. On failure, `problems` names each bad field and its type, for the server log. */
-export function parseExecuteRequest(body: unknown): { ok: true; value: ExecuteRequest } | { ok: false; problems: string[] } {
+export async function parseExecuteRequest(body: unknown): Promise<{ ok: true; value: ExecuteRequest } | { ok: false; problems: string[] }> {
   if (!body || typeof body !== "object") return { ok: false, problems: [`body: ${shape(body)}`] };
   const b = body as Record<string, unknown>;
   const problems: string[] = [];
-  const asset = typeof b.asset === "string" ? findAsset(b.asset) : undefined;
+  const asset = typeof b.asset === "string" ? await findKnownAsset(b.asset) : undefined;
   if (!asset || asset.kind === "cash") problems.push(`asset: ${shape(b.asset)} is not a tradable asset id`);
+  else if (b.side === "buy" && !(await isListed(asset.id))) problems.push(`asset: ${asset.id} is not available to buy`);
   if (b.side !== "buy" && b.side !== "sell") problems.push(`side: ${shape(b.side)} is not buy or sell`);
   if (typeof b.requestId !== "string" || !REQUEST_ID.test(b.requestId)) problems.push(`requestId: ${shape(b.requestId)} doesn't match ${REQUEST_ID}`);
   if (typeof b.signedTransaction !== "string" || !BASE64_TX.test(b.signedTransaction)) {

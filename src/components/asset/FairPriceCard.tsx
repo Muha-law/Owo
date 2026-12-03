@@ -74,6 +74,13 @@ export function FairPriceCard({
   if (!fairPrice) return <div className="h-24 animate-pulse rounded-card bg-line" aria-hidden="true" />;
 
   const { result, xstock, reference } = fairPrice;
+  if (fairPrice.noReference) {
+    return (
+      <section aria-label="Fair price check" className="rounded-card border border-line bg-surface px-4 py-4">
+        <h2 className="font-semibold">No independent price reference for this stock</h2>
+      </section>
+    );
+  }
   const copy = COPY[result.status];
   const diff = describeDiff(result.diffPct);
   const numbers =

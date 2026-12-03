@@ -62,3 +62,22 @@ export const REGISTRY: readonly Asset[] = RegistrySchema.parse(RAW);
 export function findAsset(id: string): Asset | undefined {
   return REGISTRY.find((a) => a.id === id);
 }
+
+/**
+ * Hand fixes for assets found through CoinGecko (keyed by CoinGecko id), where its name is off or the default
+ * neutral line would mislead. Everything else about them comes from the API.
+ */
+export const DISCOVERED_OVERRIDES: Record<string, { name?: string; about?: string }> = {
+  "gamestop-xstock": { name: "GameStop" },
+  "microstrategy-xstock": { name: "Strategy" }, // renamed from MicroStrategy in 2025
+  "dfdv-xstock": { name: "DeFi Development" },
+  "tsmc-xstock": { name: "TSMC" },
+  "tqqq-xstock": {
+    name: "Nasdaq 100 3x",
+    about: "Tracks ProShares UltraPro QQQ (TQQQ), a fund that aims for three times the Nasdaq 100's daily move, up or down. Losses grow fast, and over longer periods it can fall even when the index doesn't.",
+  },
+  "strategy-pp-variable-xstock": {
+    name: "Strategy preferred (STRC)",
+    about: "Tracks STRC, a preferred share issued by Strategy (formerly MicroStrategy). It pays a variable dividend and doesn't follow Strategy's common stock.",
+  },
+};

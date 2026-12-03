@@ -1,5 +1,5 @@
 import { getQuotes } from "@/lib/assets/quotes";
-import { REGISTRY, type Asset } from "@/lib/assets/registry";
+import { REGISTRY, findAsset, type Asset } from "@/lib/assets/registry";
 import { coinGeckoConfig } from "@/lib/config/env";
 import { getRwaIssuer, getRwaMarkets, getRwaTickers } from "@/lib/coingecko/rwa";
 import type { RwaMarket } from "@/lib/coingecko/types";
@@ -60,9 +60,15 @@ async function allIssuersReference(rwaId: string): Promise<Reference> {
   };
 }
 
+/**
+ * Curated assets fall back to CoinGecko's all-issuer average. Discovered ones don't: for a stock only xStocks
+ * tokenizes, that average is mostly our own token, and comparing a price with itself would always "pass".
+ */
 async function getReference(asset: Asset): Promise<Reference | null> {
   if (!asset.rwaId) return null;
-  return (await otherIssuersReference(asset, asset.rwaId)) ?? allIssuersReference(asset.rwaId);
+  const other = await otherIssuersReference(asset, asset.rwaId);
+  if (other || findAsset(asset.id) !== asset) return other;
+  return allIssuersReference(asset.rwaId);
 }
 
 export async function getFairPrice(asset: Asset) {
@@ -71,6 +77,8 @@ export async function getFairPrice(asset: Asset) {
     id: asset.id,
     xstock: { coingeckoId: asset.coingeckoId, priceUsd: quote.priceUsd, lastUpdatedAt: quote.lastUpdatedAt },
     reference,
+    /** Nothing independent to compare with (no other issuer trades it): shown as neutral, never as passed. */
+    noReference: reference === null,
     result: checkFairPrice(quote.priceUsd, reference?.priceUsd ?? null),
   };
 }

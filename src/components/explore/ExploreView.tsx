@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { UNAVAILABLE_MESSAGE } from "@/lib/api/messages";
-import type { AssetWithQuote } from "@/lib/assets/quotes";
+import type { CatalogRow } from "@/lib/assets/quotes";
 import type { AssetKind } from "@/lib/assets/registry";
 import { pollWhileVisible } from "@/lib/poll";
 import { AssetRow, AssetRowSkeleton } from "./AssetRow";
@@ -16,14 +16,33 @@ const CHIPS: { label: string; kind: AssetKind | null }[] = [
   { label: "Gold", kind: "commodity" },
 ];
 
+const SORTS = {
+  featured: "Featured",
+  popular: "Popular",
+  movers: "Biggest movers",
+  az: "A–Z",
+} as const;
+type Sort = keyof typeof SORTS;
+
+/** Featured keeps the server's order (the curated 11, then the rest by 24h volume). */
+function sortRows(rows: CatalogRow[], sort: Sort): CatalogRow[] {
+  if (sort === "featured") return rows;
+  const by = {
+    popular: (a: CatalogRow, b: CatalogRow) => (b.volume24hUsd ?? -1) - (a.volume24hUsd ?? -1),
+    movers: (a: CatalogRow, b: CatalogRow) => Math.abs(b.quote.change24hPct ?? 0) - Math.abs(a.quote.change24hPct ?? 0),
+    az: (a: CatalogRow, b: CatalogRow) => a.name.localeCompare(b.name),
+  }[sort];
+  return [...rows].sort(by);
+}
+
 const REFRESH_MS = 30_000;
 
 /** Returns null on any failure; the reason is logged on the server, never shown here. */
-async function fetchAssets(): Promise<AssetWithQuote[] | null> {
+async function fetchAssets(): Promise<CatalogRow[] | null> {
   try {
     const res = await fetch("/api/assets");
     if (!res.ok) return null;
-    return (await res.json()).assets;
+    return ((await res.json()).assets as CatalogRow[]).filter((a) => a.listed); // unlisted = held-only, not on Explore
   } catch {
     return null;
   }
@@ -31,11 +50,12 @@ async function fetchAssets(): Promise<AssetWithQuote[] | null> {
 
 export function ExploreView() {
   // Old prices stay on screen while a refresh is in flight, so there is no flicker.
-  const [assets, setAssets] = useState<AssetWithQuote[] | null>(null);
+  const [assets, setAssets] = useState<CatalogRow[] | null>(null);
   const [lastFetchFailed, setLastFetchFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [kind, setKind] = useState<AssetKind | null>(null);
   const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<Sort>("featured");
 
   useEffect(() => {
     let cancelled = false;
@@ -57,10 +77,11 @@ export function ExploreView() {
   const visible = useMemo(() => {
     if (!assets) return [];
     const q = search.trim().toLowerCase();
-    return assets.filter(
+    const rows = assets.filter(
       (a) => (!kind || a.kind === kind) && (!q || a.name.toLowerCase().includes(q) || a.ticker.toLowerCase().includes(q)),
     );
-  }, [assets, kind, search]);
+    return sortRows(rows, sort);
+  }, [assets, kind, search, sort]);
 
   const retry = () => {
     setLastFetchFailed(false);
@@ -101,6 +122,26 @@ export function ExploreView() {
           Prices may be delayed. We&apos;ll keep trying.
         </p>
       )}
+
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-muted" aria-live="polite">
+          {status === "ready" ? `${visible.length} ${visible.length === 1 ? "asset" : "assets"}` : ""}
+        </p>
+        <label className="flex items-center gap-2 text-sm text-muted">
+          Sort
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value as Sort)}
+            className="min-h-11 rounded-chip border border-line bg-surface px-3 text-sm font-semibold text-ink"
+          >
+            {Object.entries(SORTS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
       <section aria-label="Assets" aria-busy={status === "loading"} className="overflow-hidden rounded-card border border-line bg-surface">
         {status === "loading" && (

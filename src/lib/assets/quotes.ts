@@ -12,6 +12,9 @@ export interface Quote {
 
 export type AssetWithQuote = Asset & { quote: Quote };
 
+/** A row of /api/assets: listed = on Explore and buyable; unlisted ones are known so holdings still show. */
+export type CatalogRow = AssetWithQuote & { listed: boolean; liquidityLabel: "Deep" | "Okay" | "Thin" | null; volume24hUsd: number | null };
+
 /** Missing fields stay null: we never fill in a price CoinGecko did not give us. */
 export function toQuote(entry: SimplePriceResponse[string] | undefined): Quote {
   return {
@@ -22,8 +25,9 @@ export function toQuote(entry: SimplePriceResponse[string] | undefined): Quote {
   };
 }
 
-/** One /simple/price call for the whole registry, so every caller shares one cache entry. */
+/** One /simple/price call; registry ids are always included, so single-asset callers share one cache entry. */
 export async function getQuotes(assets: readonly Asset[] = REGISTRY): Promise<AssetWithQuote[]> {
-  const prices = await getSimplePrices(REGISTRY.map((a) => a.coingeckoId));
+  const ids = new Set([...REGISTRY, ...assets].map((a) => a.coingeckoId));
+  const prices = await getSimplePrices([...ids]);
   return assets.map((a) => ({ ...a, quote: toQuote(prices[a.coingeckoId]) }));
 }

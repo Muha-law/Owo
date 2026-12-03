@@ -1,13 +1,12 @@
 import { clientIp, createRateLimiter } from "@/lib/api/rateLimit";
 import { errorJson, errorResponse } from "@/lib/api/respond";
-import { REGISTRY } from "@/lib/assets/registry";
+import { getCatalog } from "@/lib/assets/catalog";
 import { getWallet, isSolanaAddress } from "@/lib/solana/balances";
 
-const ID_BY_MINT = new Map(REGISTRY.map((a) => [a.solanaMint, a.id]));
 const limit = createRateLimiter(60, 60_000); // per IP: protects our RPC quota
 
 /**
- * Registry token balances of a Solana wallet (public chain data). Other tokens are ignored.
+ * Known-asset token balances of a Solana wallet (public chain data). Other tokens are ignored.
  * `raw` and `accounts` (registry ids with a token account, even empty) and `solLamports` feed the trade checks.
  */
 export async function GET(request: Request, ctx: RouteContext<"/api/wallet/[address]/balances">) {
@@ -20,7 +19,8 @@ export async function GET(request: Request, ctx: RouteContext<"/api/wallet/[addr
   const { address } = await ctx.params;
   if (!isSolanaAddress(address)) return errorJson(400, "invalid_address", "Not a Solana address");
   try {
-    const wallet = await getWallet(address);
+    const [wallet, { entries }] = await Promise.all([getWallet(address), getCatalog()]);
+    const ID_BY_MINT = new Map(entries.map((e) => [e.asset.solanaMint, e.asset.id]));
     const balances: Record<string, number> = {};
     const raw: Record<string, string> = {};
     for (const [mint, amount] of wallet.balances) {

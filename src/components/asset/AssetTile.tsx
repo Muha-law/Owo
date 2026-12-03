@@ -25,6 +25,7 @@ export function AssetTile({ asset, size = "md" }: { asset: Pick<Asset, "id" | "n
   const { px, className } = SIZES[size];
   const [src, setSrc] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     let cancelled = false;
     void loadImages().then((images) => !cancelled && setSrc(images[asset.id] ?? null));
@@ -33,26 +34,27 @@ export function AssetTile({ asset, size = "md" }: { asset: Pick<Asset, "id" | "n
     };
   }, [asset.id]);
 
-  if (src && !failed) {
-    return (
-      <Image
-        src={src}
-        alt=""
-        aria-hidden="true"
-        width={px}
-        height={px}
-        onError={() => setFailed(true)}
-        className={`shrink-0 bg-surface object-cover ${className}`}
-      />
-    );
-  }
+  const showImage = src && !failed;
+  // The letter tile stays underneath until the logo has painted (logos can have transparent corners, so it's
+  // removed then rather than left behind).
   return (
     <span
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center font-display font-extrabold ${className}`}
-      style={{ backgroundColor: asset.tile.bg, color: asset.tile.fg }}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden font-display font-extrabold ${className}`}
+      style={loaded ? undefined : { backgroundColor: asset.tile.bg, color: asset.tile.fg }}
     >
-      {asset.tile.mark}
+      {!loaded && asset.tile.mark}
+      {showImage && (
+        <Image
+          src={src}
+          alt=""
+          width={px}
+          height={px}
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+          className={`absolute inset-0 size-full object-cover ${loaded ? "" : "opacity-0"}`}
+        />
+      )}
     </span>
   );
 }
