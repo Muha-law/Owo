@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-/** `what` names the copied thing for screen readers, e.g. "mint address". */
+/** `what` names the copied thing for screen readers, e.g. "mint address". A `className` replaces the default look. */
 export function CopyButton({ text, what, className = "" }: { text: string; what: string; className?: string }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
@@ -18,7 +18,7 @@ export function CopyButton({ text, what, className = "" }: { text: string; what:
     <button
       type="button"
       onClick={copy}
-      className={`min-h-11 rounded-button border border-line bg-surface px-3 text-sm font-semibold ${className}`}
+      className={className || "min-h-11 rounded-button border border-line bg-surface px-3 text-sm font-semibold"}
     >
       <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
       <span className="sr-only"> {what}</span>

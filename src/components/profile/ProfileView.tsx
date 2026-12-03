@@ -1,16 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { initials, useSession } from "@/components/auth/session";
+import { useSession } from "@/components/auth/session";
 import { AuthHold } from "@/components/auth/AuthHold";
 import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
 import { CopyButton } from "@/components/ui/CopyButton";
+import { useCurrency } from "@/components/home/useCurrency";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { shortAddress } from "@/lib/solana/address";
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+/** Settings row from Owo App.dc.html: title and note on the left, the control on the right (stacked on phones). */
+function Row({ title, note, children }: { title: string; note: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="border-t border-line px-4 py-4 first:border-t-0 md:px-5">
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="mt-1">{children}</dd>
+    <div className="grid items-center gap-x-6 gap-y-3 border-t border-line-soft px-4 py-5 first:border-t-0 md:grid-cols-2 md:px-[22px]">
+      <span className="flex flex-col gap-0.5">
+        <span className="text-[15px] font-semibold">{title}</span>
+        <span className="text-[13px] text-muted">{note}</span>
+      </span>
+      <div>{children}</div>
     </div>
   );
 }
@@ -19,6 +26,7 @@ export function ProfileView() {
   const session = useSession();
   const holding = useAuthRedirect();
   const [exportFailed, setExportFailed] = useState(false);
+  const [currency, setCurrency] = useCurrency();
 
   if (holding) {
     return (
@@ -38,64 +46,68 @@ export function ProfileView() {
   };
 
   return (
-    <div className="mx-auto max-w-xl space-y-6">
-      <header className="flex items-center gap-3">
-        <span aria-hidden="true" className="flex size-14 items-center justify-center rounded-chip bg-brand-soft font-display text-lg font-semibold text-brand">
-          {initials(session.displayName)}
-        </span>
-        <div className="min-w-0">
-          <h1 className="font-display text-2xl font-semibold">{session.displayName ?? "Profile"}</h1>
-          {session.email && <p className="truncate text-sm text-muted">{session.email}</p>}
-        </div>
-      </header>
+    <div className="flex flex-col gap-6">
+      <PageHeader eyebrow="Wallet and account" title="Settings" />
 
-      <dl className="rounded-card border border-line bg-surface">
-        <Row label="Email">{session.email ?? <span className="text-muted">Not linked</span>}</Row>
-        <Row label="Solana wallet">
+      <section aria-label="Settings" className="max-w-[760px] overflow-hidden rounded-card border border-line bg-surface">
+        <Row title="Wallet" note={session.embedded ? "Your owó wallet. Only you hold the keys: owó can't move or freeze it." : "A wallet you connected."}>
           {session.address ? (
-            <>
-              <code className="block font-mono text-sm break-all">{session.address}</code>
-              <div className="mt-3 flex gap-2">
-                <CopyButton text={session.address} what="wallet address" />
+            <span className="flex items-center justify-between gap-2.5 rounded-[10px] bg-bg py-1 pr-1 pl-3">
+              <code className="font-mono text-[13px]" title={session.address}>
+                {shortAddress(session.address)}
+              </code>
+              <span className="flex">
+                <CopyButton text={session.address} what="wallet address" className="min-h-11 px-3 text-[13px] font-medium text-brand" />
                 <a
                   href={`https://solscan.io/account/${session.address}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center rounded-button border border-line bg-surface px-3 text-sm font-semibold"
+                  className="inline-flex min-h-11 items-center px-3 text-[13px] font-medium text-brand"
                 >
                   Solscan ↗<span className="sr-only"> (opens in a new tab)</span>
                 </a>
-              </div>
-              <p className="mt-2 text-xs text-muted">
-                {session.embedded ? "Your owó wallet. Only you control it." : "A wallet you connected."}
-              </p>
-            </>
+              </span>
+            </span>
           ) : (
-            <span className="text-muted">Setting up your wallet…</span>
+            <span className="text-sm text-muted">Setting up your wallet…</span>
           )}
         </Row>
-      </dl>
-
-      {session.embedded && (
-        <section className="rounded-card border border-line bg-surface px-4 py-4 md:px-5">
-          <h2 className="font-semibold">Export wallet</h2>
-          <p className="mt-1 text-sm text-muted">
-            See your private key so you can use this wallet in another app. Anyone with the key can take your money: never share it.
-          </p>
-          <button type="button" onClick={exportWallet} className="mt-3 min-h-11 rounded-button border border-line-strong px-4 text-sm font-semibold">
-            Export wallet
+        <Row title="Main currency" note="The other one shows alongside.">
+          <div role="group" aria-label="Main currency" className="flex w-fit gap-0.5 rounded-[10px] bg-line-soft p-[3px]">
+            {(["USD", "NGN"] as const).map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={currency === c}
+                onClick={() => setCurrency(c)}
+                className="min-h-11 rounded-lg px-[18px] font-mono text-xs font-medium text-ink-2 aria-pressed:bg-ink aria-pressed:text-surface md:min-h-[34px]"
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        </Row>
+        {session.embedded && (
+          <Row
+            title="Export wallet"
+            note="See your private key to use this wallet in another app. Anyone with the key can take your money: never share it."
+          >
+            <button type="button" onClick={exportWallet} className="min-h-10 w-fit rounded-[10px] border border-line-strong px-4 text-sm font-medium hover:border-ink">
+              Export wallet
+            </button>
+            {exportFailed && <p role="alert" className="mt-2 text-sm text-down">Export didn&apos;t open. Try again.</p>}
+          </Row>
+        )}
+        <Row title="Account" note={[session.displayName, session.email ?? "No email linked"].filter(Boolean).join(" · ")}>
+          <button
+            type="button"
+            onClick={() => void session.logout()}
+            className="min-h-10 w-fit rounded-[10px] border border-line-strong bg-surface px-4 text-sm font-medium text-down hover:border-down"
+          >
+            Log out
           </button>
-          {exportFailed && <p role="alert" className="mt-2 text-sm text-down">Export didn&apos;t open. Try again.</p>}
-        </section>
-      )}
-
-      <button
-        type="button"
-        onClick={() => void session.logout()}
-        className="min-h-12 w-full rounded-button border border-line bg-surface font-semibold text-down"
-      >
-        Log out
-      </button>
+        </Row>
+      </section>
     </div>
   );
 }
