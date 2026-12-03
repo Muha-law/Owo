@@ -118,7 +118,8 @@ export function listing(asset: Asset, curated: boolean, liquidity: number | null
   if (liquidity === undefined) return { listed: false, reason: "liquidity lookup failed" };
   if (liquidity === null) return { listed: false, reason: "no Solana pools" };
   if (liquidity < LIQUIDITY_THRESHOLDS_USD.hideBelow) {
-    return { listed: false, reason: `$${Math.floor(liquidity / 1000)}k Solana liquidity (under $${LIQUIDITY_THRESHOLDS_USD.hideBelow / 1000}k)` };
+    // No figure in the reason: reasons go into the committed snapshot, which holds no market data.
+    return { listed: false, reason: `Solana liquidity under $${LIQUIDITY_THRESHOLDS_USD.hideBelow / 1000}k` };
   }
   return { listed: true };
 }
@@ -204,7 +205,18 @@ export async function buildCatalog(): Promise<Catalog> {
  * and a fresh catalog is built in the background (after the response) when it's older than an hour.
  * shortcut: per-process state; each server instance refreshes on its own. A shared store would dedupe that.
  */
-let state: { at: number; catalog: Catalog } = { at: 0, catalog: snapshot as unknown as Catalog };
+// The snapshot holds metadata only; live fields stay empty until the first background refresh fills them.
+const fromSnapshot: Catalog = {
+  entries: (snapshot.entries as { asset: Asset; listed: boolean }[]).map((e) => ({
+    ...e,
+    liquidityUsd: null,
+    liquidityLabel: null,
+    volume24hUsd: null,
+    image: null,
+  })),
+  filtered: snapshot.filtered,
+};
+let state: { at: number; catalog: Catalog } = { at: 0, catalog: fromSnapshot };
 let pending: Promise<void> | null = null;
 
 function refresh(): Promise<void> {

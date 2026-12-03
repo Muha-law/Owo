@@ -52,7 +52,7 @@ describe("catalog", () => {
     const other = { ...apple, id: "circle" };
     expect(listing(apple, true, 10).listed).toBe(true);
     expect(listing(other, false, 50_000).listed).toBe(true);
-    expect(listing(other, false, 49_999)).toEqual({ listed: false, reason: "$49k Solana liquidity (under $50k)" });
+    expect(listing(other, false, 49_999)).toEqual({ listed: false, reason: "Solana liquidity under $50k" });
     expect(listing(other, false, null)).toEqual({ listed: false, reason: "no Solana pools" });
     expect(listing(other, false, undefined)).toEqual({ listed: false, reason: "liquidity lookup failed" });
   });
@@ -75,5 +75,14 @@ describe("catalog", () => {
     expect(listed.slice(-2)).toEqual(["strategy-pp-variable-xstock", "dfdv-xstock"]);
     expect(listed).not.toContain("tqqq-xstock");
     expect(listed).not.toContain("vida-global-xstock");
+  });
+});
+
+describe("committed snapshot", () => {
+  it("holds metadata only: no prices, volumes, market caps, liquidity figures or image URLs", () => {
+    for (const e of snapshot.entries) expect(Object.keys(e).sort()).toEqual(["asset", "listed"]);
+    const text = JSON.stringify({ entries: snapshot.entries.map((e) => ({ ...e, asset: { ...e.asset, about: "" } })), filtered: snapshot.filtered });
+    // The only dollar amount allowed is the $50k threshold in the liquidity reason.
+    expect(text.replaceAll("under $50k", "")).not.toMatch(/image|volume|market_?cap|liquidityUsd|price|https?:|\$\d/i);
   });
 });
