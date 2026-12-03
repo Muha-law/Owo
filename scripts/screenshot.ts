@@ -36,6 +36,8 @@ async function main() {
         await page.waitForFunction("!document.querySelector('.animate-pulse')", null, { timeout: 45_000 });
         await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" }); // the dev-mode "N" badge
         await page.waitForTimeout(500); // let the chart canvas paint
+        // Asset logos are lazy next/image images: wait (capped) until those on screen have loaded.
+        await page.waitForFunction("[...document.images].every((i) => i.complete || i.getBoundingClientRect().top > innerHeight)", null, { timeout: 10_000 }).catch(() => {});
         if (fill) {
           await page.getByLabel("Amount in dollars").first().fill(fill);
           await page.waitForLoadState("networkidle"); // the quote for the typed amount

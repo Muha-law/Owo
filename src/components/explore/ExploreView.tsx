@@ -6,6 +6,7 @@ import type { AssetWithQuote } from "@/lib/assets/quotes";
 import type { AssetKind } from "@/lib/assets/registry";
 import { pollWhileVisible } from "@/lib/poll";
 import { AssetRow, AssetRowSkeleton } from "./AssetRow";
+import { ComingSoonNgx } from "./ComingSoonNgx";
 import { MarketBanner } from "./MarketBanner";
 
 const CHIPS: { label: string; kind: AssetKind | null }[] = [
@@ -143,6 +144,8 @@ export function ExploreView() {
           </ul>
         )}
       </section>
+
+      <ComingSoonNgx />
     </div>
   );
 }

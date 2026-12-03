@@ -26,3 +26,13 @@ export function getCoinMarkets(query: MarketsQuery, opts: CallOptions = {}): Pro
     { ...opts, ttlMs: TTL.price },
   );
 }
+
+/** Logo URL per CoinGecko id (the `image` field of /coins/markets), held for the 1h metadata TTL. */
+export async function getCoinImages(ids: string[], opts: CallOptions = {}): Promise<Record<string, string>> {
+  const markets = await cgGet<CoinMarket[]>(
+    "/coins/markets",
+    { vs_currency: "usd", ids: ids.join(","), per_page: 250 },
+    { ...opts, ttlMs: TTL.metadata },
+  );
+  return Object.fromEntries(markets.filter((m) => m.image).map((m) => [m.id, m.image]));
+}

@@ -22,7 +22,7 @@ function displayName(user: User | null): string | null {
 }
 
 function Bridge({ children }: { children: React.ReactNode }) {
-  const { ready, authenticated, user, login, logout } = usePrivy();
+  const { ready, authenticated, user, login, logout, getAccessToken } = usePrivy();
   const { initOAuth } = useLoginWithOAuth();
   const { exportWallet } = useExportWallet();
   const { wallets } = useWallets();
@@ -52,6 +52,7 @@ function Bridge({ children }: { children: React.ReactNode }) {
     logout,
     exportWallet: () => exportWallet(wallet ? { address: wallet.address } : undefined),
     canSign: !!connected,
+    getAccessToken,
     signTransaction: async (transaction) => {
       if (!connected) throw new Error("Wallet not connected");
       const { signedTransaction } = await signTransaction({

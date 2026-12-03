@@ -19,14 +19,14 @@ function Change({ pct }: { pct: number | null }) {
 }
 
 export function AssetRow({ asset }: { asset: AssetWithQuote }) {
-  const { quote, tile } = asset;
+  const { quote } = asset;
   return (
     <li>
       <Link
         href={`/asset/${asset.id}`}
         className="flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-bg focus-visible:bg-bg"
       >
-        <AssetTile tile={tile} />
+        <AssetTile asset={asset} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{asset.name}</p>
           <p className="text-sm text-muted">
