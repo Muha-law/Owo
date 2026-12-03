@@ -36,7 +36,7 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
   const session = useSession();
   const buy = side === "buy";
   const [amount, setAmount] = useState("5"); // dollars, when buying
-  const [percent, setPercent] = useState(50); // of the holding, when selling
+  const [percent, setPercent] = useState(100); // of the holding, when selling; small holdings can only be sold whole
   const [slippageBps, setSlippageBps] = useState<SlippageBps>(DEFAULT_SLIPPAGE_BPS);
 
   // Wallet: on load, on focus, and after every trade.
@@ -85,13 +85,14 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
   const raw = buy ? toRaw(amount, USDC_DECIMALS) : percentOf(heldRaw, percent);
   const estimateUsd = buy ? Number(amount) : priceUsd === null ? NaN : heldShares * (percent / 100) * priceUsd;
   const availableUsd = !w ? null : buy ? (w.balances.usdc ?? 0) : priceUsd === null ? null : heldShares * priceUsd;
-  const problem = amountProblem(estimateUsd, availableUsd);
+  const sellAll = !buy && percent === 100;
+  const problem = amountProblem(estimateUsd, availableUsd, sellAll);
   const rawKey = raw && raw > BigInt(0) ? raw.toString() : null;
 
   // Live quote: debounced on change, then every 10s while the screen is visible.
   const [quote, setQuote] = useState<{ key: string; quote: TradeQuote } | null>(null);
   const [quoteState, setQuoteState] = useState<"idle" | "loading" | "busy" | "failed">("idle");
-  const quoteKey = rawKey && !amountProblem(estimateUsd, null) ? `${asset.id}|${side}|${rawKey}|${slippageBps}` : null;
+  const quoteKey = rawKey && !amountProblem(estimateUsd, null, sellAll) ? `${asset.id}|${side}|${rawKey}|${slippageBps}` : null;
   useEffect(() => {
     if (!quoteKey) return;
     let cancelled = false;

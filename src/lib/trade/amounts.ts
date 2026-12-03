@@ -22,10 +22,13 @@ export function percentOf(raw: bigint, percent: number): bigint {
   return (raw * BigInt(percent)) / BigInt(100);
 }
 
-/** Plain-words problem with the amount, or null when it's fine. `availableUsd` null means not loaded yet. */
-export function amountProblem(usd: number, availableUsd: number | null): string | null {
+/**
+ * Plain-words problem with the amount, or null when it's fine. `availableUsd` null means not loaded yet.
+ * `sellAll` skips the minimum: a $0.50 buy is worth a little less after fees, and must still be sellable.
+ */
+export function amountProblem(usd: number, availableUsd: number | null, sellAll = false): string | null {
   if (!Number.isFinite(usd) || usd <= 0) return "Enter an amount.";
-  if (usd < TRADE_LIMITS.minUsd) return `The minimum is ${formatUsd(TRADE_LIMITS.minUsd)}.`;
+  if (usd < TRADE_LIMITS.minUsd && !sellAll) return `The minimum is ${formatUsd(TRADE_LIMITS.minUsd)}.`;
   if (usd > TRADE_LIMITS.maxUsd) return `During the beta the most per trade is ${formatUsd(TRADE_LIMITS.maxUsd)}.`;
   if (availableUsd !== null && usd > availableUsd + 1e-9) return `You have ${formatUsd(availableUsd)} available.`;
   return null;
