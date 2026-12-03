@@ -23,11 +23,13 @@ Everything is real: mainnet, live CoinGecko data, real swaps and on-chain histor
 | Explore | <img src="docs/screenshots/explore-390-top.png" width="220"> | <img src="docs/screenshots/explore-1440-top.png" width="520"> |
 | Asset + fair price check | <img src="docs/screenshots/asset-nvidia-390-top.png" width="220"> | <img src="docs/screenshots/asset-nvidia-1440-top.png" width="520"> |
 | Buy confirm | <img src="docs/screenshots/buy-nvidia-confirm-390-top.png" width="220"> | <img src="docs/screenshots/home-buy-confirm-1440-top.png" width="520"> |
-| Buy success | _added after the next live trade_ | _added after the next live trade_ |
+| Buy success | | <img src="docs/screenshots/success-buy.png" width="520"> |
+| Sell success | | <img src="docs/screenshots/success-sell.png" width="520"> |
 | Activity | <img src="docs/screenshots/activity-390-top.png" width="220"> | <img src="docs/screenshots/activity-1440-top.png" width="520"> |
 
 The screenshots show a real mainnet wallet in the development-only read-only view, which is why the confirm button says
-it can't sign. The Activity entries are real $0.50 buys and sells.
+it can't sign. The Activity entries are real $0.50 buys and sells. The success screens are from real
+trades on that wallet, signed with its Privy embedded wallet.
 
 ## How we use CoinGecko
 
