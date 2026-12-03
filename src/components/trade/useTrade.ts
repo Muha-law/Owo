@@ -7,7 +7,7 @@ import type { FairPrice } from "@/lib/fairprice/service";
 import { getJson } from "@/lib/getJson";
 import { pollWhileVisible } from "@/lib/poll";
 import { amountProblem, estimateSolCost, percentOf, solProblem, toRaw, type SolCost } from "@/lib/trade/amounts";
-import { DEFAULT_SLIPPAGE_BPS, GASLESS_HINT, LAMPORTS, ORDER_MAX_AGE_MS, QUOTE_REFRESH_MS, USDC_DECIMALS, type SlippageBps } from "@/lib/trade/config";
+import { DEFAULT_SLIPPAGE_BPS, LAMPORTS, ORDER_MAX_AGE_MS, QUOTE_REFRESH_MS, USDC_DECIMALS, type SlippageBps } from "@/lib/trade/config";
 import { fromBase64, toBase64 } from "@/lib/trade/encoding";
 import { isUserRejection, type TradeErrorKind } from "@/lib/trade/errors";
 import { priceVsMarket, type TradeQuote, type TradeSide } from "@/lib/trade/quote";
@@ -127,14 +127,9 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
     },
     [needsAccount, rent]
   );
-  // Under 0.01 SOL on a trade of about $10+, Jupiter may pay all gas. Only the built order knows, so we don't block
-  // before it; the confirm sheet then shows "No SOL needed" or the SOL problem.
-  const mayBeGasless = !!w && w.solLamports < GASLESS_HINT.maxTakerLamports && estimateUsd >= GASLESS_HINT.minUsd;
-  const solIssue = (q: TradeQuote | null) => {
-    if (!w) return null;
-    if (q?.built) return q.built.gasless ? null : solProblem(costOf(q), w.solLamports);
-    return mayBeGasless ? null : solProblem(costOf(q), w.solLamports);
-  };
+  // Jupiter's docs describe automatic gasless orders, but in testing (3 Dec 2026) none came back gasless for our
+  // key, and a 0-SOL taker gets "Failed to get quotes". So SOL is required unless a built order says gasless.
+  const solIssue = (q: TradeQuote | null) => (!w || q?.built?.gasless ? null : solProblem(costOf(q), w.solLamports));
 
   // The official verdict is the asset page's card (CoinGecko's price vs other issuers); "Buy anyway" follows it.
   const priceOff = fair?.result.status === "off";
@@ -253,7 +248,6 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
     orderSolProblem: order ? solIssue(order.quote) : null,
     orderCost: order ? costOf(order.quote) : null,
     vsMarket,
-    mayBeGasless,
     priceOff,
     armed: priceOff && armed === quoteKey,
     stage,
