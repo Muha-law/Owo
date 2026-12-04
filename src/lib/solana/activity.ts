@@ -1,9 +1,10 @@
+import { SEND_PROGRAMS } from "@/lib/withdraw/rules";
 import { rpc } from "./balances";
 
 /** A transaction as getTransaction / getTransactionsForAddress return it (encoding json), fields we read. */
 export interface ChainTx {
   blockTime: number | null;
-  transaction: { signatures: string[] };
+  transaction: { signatures: string[]; message?: { accountKeys: string[]; instructions: { programIdIndex: number }[] } };
   meta: { err: unknown; preTokenBalances?: TokenBalance[]; postTokenBalances?: TokenBalance[] } | null;
 }
 
@@ -17,8 +18,10 @@ export interface ActivityItem {
   signature: string;
   /** ms since epoch */
   time: number | null;
-  side: "buy" | "sell";
+  side: "buy" | "sell" | "send";
   assetId: string;
+  /** For sends: the wallet that received the USDC. */
+  to?: string;
   shares: number;
   usd: number;
 }
@@ -57,10 +60,37 @@ export function parseSwap(tx: ChainTx, owner: string, usdcMint: string, idByMint
   };
 }
 
+/**
+ * A plain USDC send from the owner to one other wallet: only the owner's USDC changed (down), one other owner's USDC
+ * went up by the same amount, and every top-level program is a transfer program (so swaps, which also move SOL or
+ * other tokens through a DEX, never count). Anything else is null.
+ */
+export function parseSend(tx: ChainTx, owner: string, usdcMint: string): ActivityItem | null {
+  if (!tx.meta || tx.meta.err || !tx.transaction.message) return null;
+  const { accountKeys, instructions } = tx.transaction.message;
+  if (!instructions.length || instructions.some((i) => !SEND_PROGRAMS.has(accountKeys[i.programIdIndex]))) return null;
+  const { preTokenBalances: pre, postTokenBalances: post } = tx.meta;
+  const owners = new Set([...(pre ?? []), ...(post ?? [])].map((b) => b.owner).filter((o): o is string => !!o));
+  const deltas = [...owners].map((o) => ({ owner: o, delta: round(held(post, o, usdcMint) - held(pre, o, usdcMint)) })).filter((d) => d.delta !== 0);
+  const mine = deltas.find((d) => d.owner === owner);
+  const theirs = deltas.filter((d) => d.owner !== owner);
+  const otherMints = [...(pre ?? []), ...(post ?? [])].some((b) => b.owner === owner && b.mint !== usdcMint && round(held(post, owner, b.mint) - held(pre, owner, b.mint)) !== 0);
+  if (!mine || mine.delta >= 0 || otherMints || theirs.length !== 1 || round(theirs[0].delta + mine.delta) !== 0) return null;
+  return {
+    signature: tx.transaction.signatures[0],
+    time: tx.blockTime === null ? null : tx.blockTime * 1000,
+    side: "send",
+    assetId: "usdc",
+    shares: -mine.delta,
+    usd: -mine.delta,
+    to: theirs[0].owner,
+  };
+}
+
 /** Helius-only RPC method; one call returns full transactions (docs: helius.dev/docs/rpc/gettransactionsforaddress). */
 const HISTORY_LIMIT = 100;
 
-/** The owner's USDC ↔ registry swaps, newest first. shortcut: last 100 successful transactions only; add paging (paginationToken) when people trade more. */
+/** The owner's USDC ↔ registry swaps and USDC sends, newest first. shortcut: last 100 successful transactions only; add paging (paginationToken) when people trade more. */
 export async function getActivity(owner: string, usdcMint: string, idByMint: Map<string, string>): Promise<ActivityItem[]> {
   const result = await rpc<{ data: ChainTx[] }>("getTransactionsForAddress", [
     owner,
@@ -75,5 +105,5 @@ export async function getActivity(owner: string, usdcMint: string, idByMint: Map
       filters: { status: "succeeded" },
     },
   ]);
-  return result.data.map((tx) => parseSwap(tx, owner, usdcMint, idByMint)).filter((a): a is ActivityItem => a !== null);
+  return result.data.map((tx) => parseSwap(tx, owner, usdcMint, idByMint) ?? parseSend(tx, owner, usdcMint)).filter((a): a is ActivityItem => a !== null);
 }

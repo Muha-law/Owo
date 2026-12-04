@@ -5,12 +5,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "@/components/auth/session";
 import { AddMoneySheet } from "@/components/home/AddMoneySheet";
+import { WithdrawSheet } from "@/components/withdraw/WithdrawSheet";
 
 const BUTTON = "h-10 rounded-[10px] px-4 text-sm";
 
 /**
  * Page header from Owo App.dc.html: eyebrow and title, then search, Withdraw and Add money.
- * Withdraw (to a Nigerian bank) isn't built, so it shows "Soon". Search jumps to Explore, which has the search box.
+ * Withdraw sends USDC to another Solana address. Search jumps to Explore, which has the search box.
  */
 export function PageHeader({
   eyebrow,
@@ -28,6 +29,7 @@ export function PageHeader({
   const address = shown ?? session.address;
   const pathname = usePathname();
   const [addOpen, setAddOpen] = useState(false);
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
   return (
     <header className="flex flex-wrap items-center justify-between gap-4">
       <div className="flex min-w-0 flex-col gap-1">
@@ -49,9 +51,10 @@ export function PageHeader({
         )}
         {address && (
           <>
-            <button type="button" disabled title="Coming soon" className={`${BUTTON} border border-line-strong bg-surface font-medium text-subtle`}>
-              Withdraw <span className="text-xs">Soon</span>
+            <button type="button" onClick={() => setWithdrawOpen(true)} className={`${BUTTON} border border-line-strong bg-surface font-semibold text-ink hover:border-ink`}>
+              Withdraw
             </button>
+            <WithdrawSheet address={address} open={withdrawOpen} onClose={() => setWithdrawOpen(false)} readOnly={address !== session.address} />
             <button type="button" onClick={() => setAddOpen(true)} className={`${BUTTON} bg-brand font-semibold text-surface hover:bg-brand-hover`}>
               Add money
             </button>
