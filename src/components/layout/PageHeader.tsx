@@ -12,8 +12,20 @@ const BUTTON = "h-10 rounded-[10px] px-4 text-sm";
  * Page header from Owo App.dc.html: eyebrow and title, then search, Withdraw and Add money.
  * Withdraw (to a Nigerian bank) isn't built, so it shows "Soon". Search jumps to Explore, which has the search box.
  */
-export function PageHeader({ eyebrow, title, children }: { eyebrow?: React.ReactNode; title: React.ReactNode; children?: React.ReactNode }) {
-  const { address } = useSession();
+export function PageHeader({
+  eyebrow,
+  title,
+  children,
+  address: shown,
+}: {
+  eyebrow?: React.ReactNode;
+  title: React.ReactNode;
+  children?: React.ReactNode;
+  /** The wallet the page shows, when it isn't the session's (Home's dev-only ?viewAddress=). */
+  address?: string | null;
+}) {
+  const session = useSession();
+  const address = shown ?? session.address;
   const pathname = usePathname();
   const [addOpen, setAddOpen] = useState(false);
   return (

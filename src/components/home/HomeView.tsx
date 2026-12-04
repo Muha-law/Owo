@@ -50,7 +50,7 @@ export function HomeView() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={first ? `${hello}, ${first}` : hello} title="Portfolio" />
+      <PageHeader eyebrow={first ? `${hello}, ${first}` : hello} title="Portfolio" address={address} />
 
       {viewAddress && (
         <p className="rounded-xl border border-dashed border-line-strong px-3 py-2 text-xs text-muted">
