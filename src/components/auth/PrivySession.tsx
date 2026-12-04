@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { PrivyProvider, useLoginWithOAuth, usePrivy, type User } from "@privy-io/react-auth";
 import { toSolanaWalletConnectors, useExportWallet, useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
+import { reloadAfterLogin } from "@/lib/auth/redirect";
 import { SessionContext, SIGNED_OUT, type Session } from "./session";
 
 // Read at build time; the app id is public by design (it identifies the app, it isn't a secret).
@@ -24,7 +25,10 @@ function displayName(user: User | null): string | null {
 function Bridge({ children }: { children: React.ReactNode }) {
   const { ready, authenticated, user, login, logout, getAccessToken } = usePrivy();
   // Logged so a failed Google sign-in (often on the way back from Google) shows its reason in the console.
-  const { initOAuth } = useLoginWithOAuth({ onError: (error) => console.error("[auth] Google sign-in failed:", error) });
+  const { initOAuth } = useLoginWithOAuth({
+    onComplete: (event) => reloadAfterLogin(event) && window.location.replace("/"),
+    onError: (error) => console.error("[auth] Google sign-in failed:", error),
+  });
   const { exportWallet } = useExportWallet();
   const { wallets } = useWallets();
   const { signTransaction } = useSignTransaction();

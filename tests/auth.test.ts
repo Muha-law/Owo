@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authRedirect } from "@/lib/auth/redirect";
+import { authRedirect, reloadAfterLogin } from "@/lib/auth/redirect";
 import { devViewAddress } from "@/lib/dev/viewAddress";
 import { isActive } from "@/components/layout/isActive";
 
@@ -40,6 +40,13 @@ describe("authRedirect", () => {
       expect(authRedirect({ ready: true, authenticated: false, path, viewAddress: WALLET })).toBeNull();
     }
     expect(authRedirect({ ready: true, authenticated: false, path: "/profile", viewAddress: WALLET })).toBe("/welcome");
+  });
+});
+
+describe("reloadAfterLogin", () => {
+  it("reloads after a sign-in that just completed, never for users who were already signed in", () => {
+    expect(reloadAfterLogin({ wasAlreadyAuthenticated: false })).toBe(true);
+    expect(reloadAfterLogin({ wasAlreadyAuthenticated: true })).toBe(false);
   });
 });
 
