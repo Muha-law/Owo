@@ -46,7 +46,7 @@ function MarketLine({ text, tone }: { text: string; tone: keyof typeof PRICE_INK
   );
 }
 
-function feeLine(cost: SolCost, solUsd: number | null, estimated: boolean) {
+export function feeLine(cost: SolCost, solUsd: number | null, estimated: boolean) {
   const lamports = networkFeeLamports(cost);
   const dollars = solUsd === null ? null : (lamports / LAMPORTS_PER_SOL) * solUsd;
   const usd = dollars === null ? "" : ` (${dollars > 0 && dollars < 0.01 ? "< $0.01" : formatUsd(dollars)})`;
@@ -54,7 +54,7 @@ function feeLine(cost: SolCost, solUsd: number | null, estimated: boolean) {
 }
 
 
-function Row({ label, children, ink = "" }: { label: React.ReactNode; children: React.ReactNode; ink?: string }) {
+export function Row({ label, children, ink = "" }: { label: React.ReactNode; children: React.ReactNode; ink?: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3 border-b border-line-soft py-[11px] text-sm last:border-b-0">
       <dt className="text-muted">{label}</dt>

@@ -150,7 +150,8 @@ Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 - **Self-custodial auto-invest:** a weekly buy using Privy's server-side signing permissions, limited to a weekly
   amount the user approves. Jupiter's recurring products don't fit yet: Recurring V1 doesn't support Token-2022
   (xStocks) and the newer DCA product holds funds in a custodial vault.
-- **Withdraw** to a bank or another wallet is marked "Soon".
+- **Withdraw** sends USDC on Solana to another address (an exchange deposit address, to cash out to naira there).
+  Withdrawing straight to a Nigerian bank isn't built. Hand test: [docs/WITHDRAW-HAND-TEST.md](docs/WITHDRAW-HAND-TEST.md).
 - Beta trade limits are $0.50 to $500. Users need a little SOL for network fees.
   Jupiter documents automatic gasless orders, but in our tests none of our orders came back gasless, so we don't
   promise it.

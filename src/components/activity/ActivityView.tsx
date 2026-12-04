@@ -104,8 +104,8 @@ export function ActivityView() {
         </div>
       ) : current.items.length === 0 ? (
         <section className="flex flex-col items-center gap-2 rounded-card border border-line bg-surface px-6 py-10 text-center">
-          <h2 className="text-lg font-semibold tracking-[-0.02em]">No trades yet</h2>
-          <p className="text-sm text-muted">Your buys and sells will show up here.</p>
+          <h2 className="text-lg font-semibold tracking-[-0.02em]">Nothing here yet</h2>
+          <p className="text-sm text-muted">Your buys, sells and withdrawals will show up here.</p>
           <Link href="/explore" className="mt-3 flex min-h-11 items-center rounded-[10px] bg-ink px-5 text-sm font-semibold text-surface hover:bg-brand">
             Explore assets
           </Link>
@@ -119,24 +119,26 @@ export function ActivityView() {
                 {group.items.map((item) => {
                   const { asset } = item;
                   const bought = item.side === "buy";
+                  const sent = item.side === "send";
+                  const what = sent ? "withdrawal" : bought ? "purchase" : "sale";
                   return (
                     <li key={item.signature} className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3.5 border-t border-line-soft px-4 py-3 tabular-nums md:px-[22px]">
                       <AssetTile asset={asset} size="row" />
                       <span className="flex min-w-0 flex-col">
                         <span className="truncate text-sm font-medium">
-                          {bought ? "Bought" : "Sold"} {asset.name}
+                          {sent ? `Sent ${formatUsd(item.usd)} USDC to ${shortAddress(item.to ?? "")}` : `${bought ? "Bought" : "Sold"} ${asset.name}`}
                         </span>
                         <span className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-subtle">
                           <span>
                             {item.time !== null && `${timeFmt.format(item.time)} · `}
-                            {sharesFmt.format(item.shares)} shares
+                            {sent ? "Withdrawal" : `${sharesFmt.format(item.shares)} shares`}
                           </span>
                           <a
                             href={`https://solscan.io/tx/${item.signature}`}
                             target="_blank"
                             rel="noreferrer"
                             className="inline-flex min-h-6 items-center gap-1 font-mono text-[11px] text-brand hover:underline"
-                            aria-label={`View ${bought ? "purchase" : "sale"} of ${asset.name} on Solscan`}
+                            aria-label={`View ${what}${sent ? "" : ` of ${asset.name}`} on Solscan`}
                           >
                             {item.signature.slice(0, 4)}…{item.signature.slice(-4)}
                             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -145,8 +147,8 @@ export function ActivityView() {
                           </a>
                         </span>
                       </span>
-                      <span className={`text-sm font-semibold ${bought ? "" : "text-brand"}`}>
-                        {bought ? "−" : "+"}
+                      <span className={`text-sm font-semibold ${bought || sent ? "" : "text-brand"}`}>
+                        {bought || sent ? "−" : "+"}
                         {formatUsd(item.usd)}
                       </span>
                     </li>
