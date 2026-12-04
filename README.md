@@ -143,8 +143,10 @@ Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 - **Not launched publicly.** owó needs **KYC and a legal review** (Nigerian SEC rules on foreign securities, the
   issuers' eligibility terms for tokenized stocks) before it's offered to the public.
-- **Naira on-ramp:** today users fund with USDC on Solana. Next: a naira on-ramp partner so users can pay with a bank
-  transfer.
+- **Naira on-ramp (Fonbnk):** naira bank-transfer on-ramp, built for Fonbnk's sandbox behind `FONBNK_MODE`
+  (off | sandbox | live, default off), live after KYB. Its signed link (USDC on Solana to the user's own wallet) is
+  unit-tested; an end-to-end sandbox run needs sandbox credentials from Fonbnk's dashboard. Until then, Add money
+  explains how to get USDC (Quidax, Busha, P2P, card via MoonPay, or someone sends it).
 - **Self-custodial auto-invest:** a weekly buy using Privy's server-side signing permissions, limited to a weekly
   amount the user approves. Jupiter's recurring products don't fit yet: Recurring V1 doesn't support Token-2022
   (xStocks) and the newer DCA product holds funds in a custodial vault.

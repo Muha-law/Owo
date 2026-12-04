@@ -43,6 +43,19 @@ const EnvSchema = z.object({
     .trim()
     .optional()
     .transform((v) => v || undefined),
+  /** Fonbnk naira on-ramp: off (default), sandbox (no real money) or live (after KYB). */
+  FONBNK_MODE: z.enum(["off", "sandbox", "live"]).default("off"),
+  /** Server only. Fonbnk merchant "Source" and URL signature secret, from the dashboard of the mode in use. */
+  FONBNK_SOURCE: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
+  FONBNK_SIGNATURE_SECRET: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
   /** Server only. Bearer token for /api/admin/* in production (unset: those routes are 404 in production). */
   ADMIN_TOKEN: z
     .string()
