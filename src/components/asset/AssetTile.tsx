@@ -9,6 +9,7 @@ const SIZES = {
   sm: { px: 32, className: "size-8 rounded-lg text-[11px]" },
   row: { px: 36, className: "size-9 rounded-[9px] text-[11px]" },
   md: { px: 36, className: "size-9 rounded-[9px] text-[11px]" },
+  card: { px: 40, className: "size-10 rounded-[11px] text-[13px]" }, // Welcome showcase cards
   lg: { px: 44, className: "size-11 rounded-[11px] text-[13px]" },
 } as const;
 
