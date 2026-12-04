@@ -70,21 +70,13 @@ function LeftGlow() {
 function useIntro(root: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = root.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Hydrated late (slow phone, or a client-side visit): the content is already showing, so don't replay it.
+    const lag = performance.now();
+    if (!el || lag > 1000 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const q = (s: string) => [...el.querySelectorAll<HTMLElement | SVGElement>(s)];
     const anims: Animation[] = [];
     const go = (n: Element, k: Keyframe[], o: KeyframeAnimationOptions) => anims.push(n.animate(k, o));
-    const splash = q("[data-splash]")[0];
-
-    q("[data-draw]").forEach((p, i) => go(p, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 700, delay: 100 + i * 220, easing: "cubic-bezier(.6,0,.2,1)", fill: "forwards" }));
-    q("[data-splash-word]").forEach((w) => go(w, [{ opacity: 0, transform: "translateX(-8px)" }, { opacity: 1, transform: "none" }], { duration: 500, delay: 520, easing: EASE, fill: "forwards" }));
-    const S = 1250;
-    if (splash) {
-      const out = splash.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-24px)" }], { duration: 500, delay: S, easing: "cubic-bezier(.7,0,.3,1)", fill: "forwards" });
-      anims.push(out);
-      void out.finished.then(() => splash.setAttribute("hidden", ""), () => {});
-    }
-    const T = S + 250;
+    const T = 1500 - lag; // the CSS splash leaves at 1.25-1.75s after page start
     q("[data-panel]").forEach((p) => go(p, [{ opacity: 0, transform: "translateX(40px)" }, { opacity: 1, transform: "none" }], { duration: 900, delay: T, easing: EASE, fill: "backwards" }));
     const rise = q("[data-rise]");
     rise.slice(0, 2).forEach((n, i) => go(n, [{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 600, delay: T + i * 100, easing: EASE, fill: "backwards" }));
@@ -122,7 +114,6 @@ function useIntro(root: React.RefObject<HTMLElement | null>) {
       clearTimeout(timer);
       anims.forEach((a) => a.cancel());
       fills.forEach((f) => f.getAnimations().forEach((a) => a.cancel()));
-      splash?.setAttribute("hidden", "");
     };
   }, [root]);
 }
@@ -139,14 +130,17 @@ export function WelcomeView() {
 
   return (
     <main ref={root} className="grid min-h-dvh grid-cols-[repeat(auto-fit,minmax(min(100%,480px),1fr))] bg-bg">
-      {/* Splash: our logo draws itself, then lifts away. Hidden by CSS for reduced motion. */}
-      <div data-splash="" aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-bg motion-reduce:hidden">
+      {/* Splash: our logo draws itself, then lifts away. All CSS; hidden for reduced motion. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-50 flex animate-[owo-splash-out_500ms_cubic-bezier(.7,0,.3,1)_1250ms_forwards] items-center justify-center bg-bg motion-reduce:hidden"
+      >
         <div className="flex items-center gap-3.5">
           <svg viewBox="0 0 120 120" width="56" height="56" fill="none">
-            <circle data-draw="" cx="60" cy="60" r="38" stroke="#121714" strokeWidth="14" pathLength={1} strokeDasharray="1" strokeDashoffset="1" />
-            <path data-draw="" d={LINE} stroke="#0E6B45" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1" strokeDashoffset="1" />
+            <circle className="animate-[owo-draw_700ms_cubic-bezier(.6,0,.2,1)_100ms_forwards]" cx="60" cy="60" r="38" stroke="#121714" strokeWidth="14" pathLength={1} strokeDasharray="1" strokeDashoffset="1" />
+            <path className="animate-[owo-draw_700ms_cubic-bezier(.6,0,.2,1)_320ms_forwards]" d={LINE} stroke="#0E6B45" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1" strokeDashoffset="1" />
           </svg>
-          <span data-splash-word="" className="text-[44px] font-bold tracking-[-0.04em] opacity-0">
+          <span className="animate-[owo-fade-in_500ms_cubic-bezier(.2,.8,.2,1)_520ms_forwards] text-[44px] font-bold tracking-[-0.04em] opacity-0">
             owó
           </span>
         </div>
@@ -183,7 +177,7 @@ export function WelcomeView() {
                   {w}
                 </span>
                 {w === "freeze" && (
-                  <span data-underline="" className="absolute inset-x-0 bottom-[0.06em] h-[0.07em] origin-left rounded-[1px] bg-brand motion-safe:[transform:scaleX(0)]" />
+                  <span data-underline="" className="absolute inset-x-0 bottom-[0.06em] h-[0.07em] origin-left rounded-[1px] bg-brand" />
                 )}
               </span>
             ))}
@@ -262,7 +256,7 @@ export function WelcomeView() {
               <span className="size-1.5 rounded-full bg-brand-bright shadow-[0_0_0_3px_rgba(126,224,172,.18)]" />
               Settles on Solana · 24/7
             </span>
-            <span className="inline-flex items-center gap-2 rounded-chip bg-brand px-3.5 py-2 text-[13px] font-semibold text-surface">
+            <span className="inline-flex flex-none items-center gap-2 rounded-chip bg-brand px-3.5 py-2 text-[13px] font-semibold whitespace-nowrap text-surface">
               <LockIcon />
               Your keys, your shares
             </span>

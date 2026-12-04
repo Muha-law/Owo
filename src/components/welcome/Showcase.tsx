@@ -384,7 +384,8 @@ export function Showcase({ live, flash }: { live: Live; flash: Flash }) {
   // Parallax, cursor spotlight and the dragged card, eased per frame.
   useEffect(() => {
     const el = root.current;
-    if (!el) return;
+    // Touch only taps (no parallax, no drag), so no frame loop there. Reduced motion keeps drag but not parallax.
+    if (!el || !window.matchMedia("(pointer: fine)").matches) return;
     const still = reducedMotion();
     const cols = [col0, col1, col2];
     let tx = 0;
@@ -444,11 +445,14 @@ export function Showcase({ live, flash }: { live: Live; flash: Flash }) {
     if (e.button !== 0 || !root.current) return;
     const cash = byId[id].kind === "cash";
     if (e.pointerType === "touch") {
-      const up = () => {
-        window.removeEventListener("pointerup", up);
-        if (!cash) preview(id);
+      // A touch that becomes a scroll ends in pointercancel: drop both listeners either way.
+      const end = (ev: PointerEvent) => {
+        window.removeEventListener("pointerup", end);
+        window.removeEventListener("pointercancel", end);
+        if (ev.type === "pointerup" && !cash) preview(id);
       };
-      window.addEventListener("pointerup", up, { once: true });
+      window.addEventListener("pointerup", end);
+      window.addEventListener("pointercancel", end);
       return;
     }
     e.preventDefault();
@@ -645,7 +649,7 @@ export function Tape({ live }: { live: Live }) {
           const pct = live[a.id].pct;
           return (
             <span key={i} className="inline-flex items-baseline gap-1.5 text-xs whitespace-nowrap tabular-nums">
-              <span className="font-mono text-[11px] text-muted">{a.ticker.replace(/x$/, "")}</span>
+              <span className="font-mono text-[11px] text-muted">{a.ticker}</span>
               <span className="font-medium">{formatUsd(live[a.id].price)}</span>
               {pct !== null && (
                 <span className={`text-[11px] font-medium ${pct < 0 ? "text-down" : "text-brand"}`}>
