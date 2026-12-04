@@ -26,3 +26,13 @@ export function authRedirect({ ready, authenticated, path, viewAddress }: AuthSt
   if (path === "/welcome" && authenticated) return "/";
   return null;
 }
+
+/**
+ * Privy 3.52's headless OAuth return races its own startup check: the Google sign-in succeeds and the tokens are
+ * saved, but the startup check (begun before the tokens existed) then marks the user signed out until a reload.
+ * So a sign-in that just completed reloads into Home. Never for an already-signed-in user (Privy also reports those
+ * as "login complete" on every page load), or every page would reload forever.
+ */
+export function reloadAfterLogin(event: { wasAlreadyAuthenticated: boolean }): boolean {
+  return !event.wasAlreadyAuthenticated;
+}
