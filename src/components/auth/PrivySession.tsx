@@ -23,7 +23,8 @@ function displayName(user: User | null): string | null {
 
 function Bridge({ children }: { children: React.ReactNode }) {
   const { ready, authenticated, user, login, logout, getAccessToken } = usePrivy();
-  const { initOAuth } = useLoginWithOAuth();
+  // Logged so a failed Google sign-in (often on the way back from Google) shows its reason in the console.
+  const { initOAuth } = useLoginWithOAuth({ onError: (error) => console.error("[auth] Google sign-in failed:", error) });
   const { exportWallet } = useExportWallet();
   const { wallets } = useWallets();
   const { signTransaction } = useSignTransaction();
@@ -47,7 +48,7 @@ function Bridge({ children }: { children: React.ReactNode }) {
     address: wallet?.address ?? null,
     embedded: wallet?.walletClientType === "privy",
     loginWithEmail: () => login({ loginMethods: ["email"] }),
-    loginWithGoogle: () => void initOAuth({ provider: "google" }),
+    loginWithGoogle: () => void initOAuth({ provider: "google" }).catch((err) => console.error("[auth] Google sign-in could not start:", err)),
     connectWallet: () => login({ loginMethods: ["wallet"] }),
     logout,
     exportWallet: () => exportWallet(wallet ? { address: wallet.address } : undefined),
