@@ -7,6 +7,7 @@ import { AuthHold } from "@/components/auth/AuthHold";
 import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
 import { EarnCard } from "@/components/earn/EarnCard";
 import { NairaShield } from "@/components/home/NairaShield";
+import { useDividends } from "@/components/home/useDividends";
 import { UNAVAILABLE_MESSAGE } from "@/lib/api/messages";
 import type { ChartRange } from "@/lib/coingecko/charts";
 import { devViewAddress } from "@/lib/dev/viewAddress";
@@ -41,6 +42,7 @@ export function HomeView() {
   const portfolio = usePortfolio(holding ? null : address, range);
   const [currency, setCurrency] = useCurrency();
   const [addOpen, setAddOpen] = useState(false);
+  const dividends = useDividends(address, portfolio.units, portfolio.holdings);
 
   if (holding) return <AuthHold><HomeSkeleton /></AuthHold>;
 
@@ -91,7 +93,7 @@ export function HomeView() {
               ) : portfolio.holdings.length ? (
                 <>
                   <Allocation holdings={portfolio.holdings} />
-                  <HoldingsList holdings={portfolio.holdings} currency={currency} />
+                  <HoldingsList holdings={portfolio.holdings} currency={currency} dividends={dividends} />
                 </>
               ) : (
                 <EmptyPortfolio onAddMoney={openAdd} />
