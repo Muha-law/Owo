@@ -1,7 +1,16 @@
 import Link from "next/link";
 import { AssetTile } from "@/components/asset/AssetTile";
-import { formatHolding, formatMoney, formatPct, type DisplayCurrency } from "@/lib/format";
+import { formatHolding, formatMoney, formatPct, formatUsd, type DisplayCurrency } from "@/lib/format";
 import type { Holding } from "@/lib/portfolio/value";
+import type { Dividends } from "./useDividends";
+
+const sinceFmt = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", year: "numeric" });
+
+/** "Dividends $0.12 reinvested" under a holding that has dividend tracking. */
+function DividendLine({ usd }: { usd: number | undefined }) {
+  if (usd === undefined) return null;
+  return <span className="block text-xs text-subtle tabular-nums">Dividends {formatUsd(usd)} reinvested</span>;
+}
 
 /** 1-decimal 24h change; anything that rounds to zero is a neutral "0.0%" (as in the design), not "−0.0%" in red. */
 function change(pct: number | null): { text: string; ink: string } {
@@ -11,7 +20,7 @@ function change(pct: number | null): { text: string; ink: string } {
 }
 
 /** Phones: rows instead of the design's sideways-scrolling table. */
-function HoldingsRows({ holdings, currency }: { holdings: Holding[]; currency: DisplayCurrency }) {
+function HoldingsRows({ holdings, currency, dividends }: { holdings: Holding[]; currency: DisplayCurrency; dividends: Dividends | null }) {
   return (
     <ul className="border-t border-line-soft md:hidden">
       {holdings.map((h) => {
@@ -23,6 +32,7 @@ function HoldingsRows({ holdings, currency }: { holdings: Holding[]; currency: D
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="truncate text-sm font-medium">{h.asset.name}</span>
                 <span className="text-xs text-subtle tabular-nums">{formatHolding(h.amount, h.asset.kind, h.asset.ticker)}</span>
+                <DividendLine usd={dividends?.usd[h.asset.id]} />
               </span>
               <span className="flex flex-col items-end gap-0.5 tabular-nums">
                 <span className="text-sm font-semibold">
@@ -42,7 +52,7 @@ const TH = "border-b border-line-soft px-[11px] py-2 font-normal first:pl-[22px]
 const TD = "border-b border-line-soft px-[11px] py-3 first:pl-[22px] last:pr-[22px]";
 
 /** Desktop table (Owo App.dc.html). "24h" instead of the design's "Return": we don't know what was paid. */
-function HoldingsTable({ holdings }: { holdings: Holding[] }) {
+function HoldingsTable({ holdings, dividends }: { holdings: Holding[]; dividends: Dividends | null }) {
   return (
     <div className="hidden overflow-x-auto md:block">
       <table className="w-full min-w-[620px] border-collapse text-sm">
@@ -69,7 +79,10 @@ function HoldingsTable({ holdings }: { holdings: Holding[] }) {
                     </span>
                   </Link>
                 </td>
-                <td className={`${TD} text-muted`}>{formatHolding(h.amount, h.asset.kind, h.asset.ticker)}</td>
+                <td className={`${TD} text-muted`}>
+                  {formatHolding(h.amount, h.asset.kind, h.asset.ticker)}
+                  <DividendLine usd={dividends?.usd[h.asset.id]} />
+                </td>
                 <td className={TD}>{formatMoney(h.asset.quote.priceUsd, "USD")}</td>
                 <td className={`${TD} font-semibold`}>{formatMoney(h.valueUsd, "USD")}</td>
                 <td className={`${TD} text-right font-medium ${change(pct).ink}`}>{change(pct).text}</td>
@@ -84,15 +97,22 @@ function HoldingsTable({ holdings }: { holdings: Holding[] }) {
 
 const CARD = "overflow-hidden rounded-card border border-line bg-surface";
 
-export function HoldingsList({ holdings, currency }: { holdings: Holding[]; currency: DisplayCurrency }) {
+export function HoldingsList({ holdings, currency, dividends = null }: { holdings: Holding[]; currency: DisplayCurrency; dividends?: Dividends | null }) {
   const onlyCash = holdings.every((h) => h.asset.kind === "cash");
   return (
     <section aria-labelledby="holdings-heading" className={CARD}>
       <h2 id="holdings-heading" className="px-4 pt-5 pb-3 text-lg font-semibold tracking-[-0.02em] md:px-[22px]">
         Your holdings
       </h2>
-      <HoldingsRows holdings={holdings} currency={currency} />
-      <HoldingsTable holdings={holdings} />
+      {dividends && (
+        <p className="-mt-1 px-4 pb-3 text-xs text-muted md:px-[22px]">
+          Dividends earned: <strong className="text-ink">{formatUsd(dividends.totalUsd)}</strong> (reinvested as extra shares), tracked
+          on this device since {sinceFmt.format(dividends.since)}. Earlier dividends aren&apos;t included: the chain doesn&apos;t keep
+          that history.
+        </p>
+      )}
+      <HoldingsRows holdings={holdings} currency={currency} dividends={dividends} />
+      <HoldingsTable holdings={holdings} dividends={dividends} />
       {onlyCash && (
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 md:p-[22px]">
           <span className="flex flex-col gap-0.5">

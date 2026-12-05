@@ -13,10 +13,13 @@ const PRICE_REFRESH_MS = 30_000;
  * Live portfolio for a wallet: prices every 30s while visible, balances on load and whenever the
  * page regains focus, and the history (over `range`) of what the current holdings were worth.
  */
+/** Per held token (not USDC): raw amount, decimals and current UI multiplier. */
+export type TokenUnits = Record<string, { raw: string; decimals: number; multiplier: number }>;
+
 export function usePortfolio(address: string | null, range: ChartRange = "1W") {
   const [assets, setAssets] = useState<AssetWithQuote[] | null>(null);
   const [pricesFailed, setPricesFailed] = useState(false);
-  const [balances, setBalances] = useState<{ address: string; balances: Balances } | null>(null);
+  const [balances, setBalances] = useState<{ address: string; balances: Balances; units: TokenUnits } | null>(null);
   const [balancesFailed, setBalancesFailed] = useState(false);
   const [history, setHistory] = useState<{ key: string; points: PricePoint[] } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -40,9 +43,14 @@ export function usePortfolio(address: string | null, range: ChartRange = "1W") {
     if (!address) return;
     let cancelled = false;
     const refresh = async () => {
-      const res = await getJson<{ balances: Balances }>(`/api/wallet/${address}/balances`);
+      const res = await getJson<{ balances: Balances; raw: Record<string, string>; units?: Record<string, { decimals: number; multiplier: number }> }>(
+        `/api/wallet/${address}/balances`,
+      );
       if (cancelled) return;
-      if (res) setBalances({ address, balances: res.balances });
+      if (res) {
+        const units = Object.fromEntries(Object.entries(res.units ?? {}).map(([id, u]) => [id, { ...u, raw: res.raw[id] ?? "0" }]));
+        setBalances({ address, balances: res.balances, units });
+      }
       setBalancesFailed(!res);
     };
     void refresh();
@@ -55,6 +63,7 @@ export function usePortfolio(address: string | null, range: ChartRange = "1W") {
 
   // Balances of another wallet (after a switch) are never shown.
   const current = balances && balances.address === address ? balances.balances : null;
+  const units = balances && balances.address === address ? balances.units : null;
   const holdings = useMemo(() => (assets && current ? valueHoldings(current, assets) : null), [assets, current]);
   const totals = useMemo(() => (holdings ? portfolioTotals(holdings) : null), [holdings]);
 
@@ -88,5 +97,7 @@ export function usePortfolio(address: string | null, range: ChartRange = "1W") {
     failed: (pricesFailed && !assets) || (balancesFailed && !current),
     retry: () => setAttempt((n) => n + 1),
     assets,
+    /** Raw amount, decimals and UI multiplier of each held xStock, for dividends. */
+    units,
   };
 }
