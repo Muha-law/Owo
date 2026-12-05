@@ -216,18 +216,19 @@ const fromSnapshot: Catalog = {
   })),
   filtered: snapshot.filtered,
 };
-let state: { at: number; catalog: Catalog } = { at: 0, catalog: fromSnapshot };
+// Elapsed time via performance.now(): Date.now() is refused while Cache Components prerenders a page (asset/[id]).
+let state: { at: number; catalog: Catalog } = { at: -Infinity, catalog: fromSnapshot }; // -Infinity: refresh on first use
 let pending: Promise<void> | null = null;
 
 function refresh(): Promise<void> {
   pending ??= buildCatalog()
     .then((catalog) => {
-      state = { at: Date.now(), catalog };
+      state = { at: performance.now(), catalog };
       console.info(`[catalog] refreshed: ${catalog.entries.filter((e) => e.listed).length} listed, ${catalog.filtered.length} filtered`);
     })
     .catch((err) => {
       console.error("[catalog] refresh failed, keeping the previous catalog:", err instanceof Error ? err.message : err);
-      state = { ...state, at: Date.now() - TTL.metadata + 60_000 }; // retry in a minute
+      state = { ...state, at: performance.now() - TTL.metadata + 60_000 }; // retry in a minute
     })
     .finally(() => (pending = null));
   return pending;
@@ -244,7 +245,7 @@ function refreshInBackground() {
 
 /** The current catalog, instantly. Starts a background refresh when it's over an hour old. */
 export async function getCatalog(): Promise<Catalog> {
-  if (Date.now() - state.at > TTL.metadata) refreshInBackground();
+  if (performance.now() - state.at > TTL.metadata) refreshInBackground();
   return state.catalog;
 }
 

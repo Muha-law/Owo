@@ -120,8 +120,19 @@ function HoldingsTable({ holdings, dividends }: { holdings: Holding[]; dividends
 
 const CARD = "overflow-hidden rounded-card border border-line bg-surface";
 
-export function HoldingsList({ holdings, currency, dividends = null }: { holdings: Holding[]; currency: DisplayCurrency; dividends?: Dividends | null }) {
-  const onlyCash = holdings.every((h) => h.asset.kind === "cash");
+export function HoldingsList({
+  holdings,
+  currency,
+  dividends = null,
+  earnUsd = 0,
+}: {
+  holdings: Holding[];
+  currency: DisplayCurrency;
+  dividends?: Dividends | null;
+  /** USDC in Earn: money already put to work, so no "You only hold dollars" prompt. */
+  earnUsd?: number;
+}) {
+  const onlyCash = earnUsd <= 0 && holdings.every((h) => h.asset.kind === "cash");
   return (
     <section aria-labelledby="holdings-heading" className={CARD}>
       <h2 id="holdings-heading" className="px-4 pt-5 pb-3 text-lg font-semibold tracking-[-0.02em] md:px-[22px]">

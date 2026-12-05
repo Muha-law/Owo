@@ -100,7 +100,7 @@ export function HomeView() {
               ) : portfolio.holdings.length || earnUsd > 0 ? (
                 <>
                   <Allocation holdings={portfolio.holdings} earnUsd={earnUsd} />
-                  {portfolio.holdings.length > 0 && <HoldingsList holdings={portfolio.holdings} currency={currency} dividends={dividends} />}
+                  {portfolio.holdings.length > 0 && <HoldingsList holdings={portfolio.holdings} currency={currency} dividends={dividends} earnUsd={earnUsd} />}
                 </>
               ) : (
                 <EmptyPortfolio onAddMoney={openAdd} />
