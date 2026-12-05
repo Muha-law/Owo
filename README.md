@@ -159,6 +159,16 @@ Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 - **Dividends:** each xStock shows dividends reinvested since its token launched (from the Token-2022 multiplier) and
   the user's own, counted from their first visible buy where the chain proves it, otherwise from when that device first
   saw the holding (the chain keeps only the latest multiplier change). The per-user record lives in the browser.
+- **owó Weekly** (Home → Your week): a 5-slide recap of the past 7 days (or since joining) from real prices, the
+  naira rate and Activity, with a 1080×1920 share card (`/api/weekly/card`, next/og) that shows percentages only. The
+  portfolio % uses today's holdings over the week (not a return); Earn interest for the week is an APR estimate,
+  because Jupiter only reports total earnings.
+- **Alerts** (Profile, and "Notify me at…" on asset pages): web push for a price above/below, $1 in naira above/below,
+  or an Earn-rate move. A Vercel Schedule (`vercel.json`, beta) calls `/api/alerts/check` about every 30 minutes;
+  on the Hobby plan schedules run at most every 15 minutes, 5,000 runs a month, so 30 minutes uses about 1,440.
+  Alerts and subscriptions live in the same Upstash Redis as "Notify me" (two hashes: about two commands per run).
+  Needs `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `CRON_SECRET` in Vercel; without them the UI says
+  alerts aren't set up. On iPhone, push works only from the installed Home Screen app (iOS 16.4+).
 - **Languages:** an English / Yoruba / Pidgin / Hausa toggle for Welcome, Home, Explore and Buy/Sell, with financial
   terms reviewed by a native speaker.
 - Beta trade limits are $0.50 to $500. Users need a little SOL for network fees.

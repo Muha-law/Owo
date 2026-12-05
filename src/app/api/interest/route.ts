@@ -1,17 +1,10 @@
 import { clientIp, createRateLimiter } from "@/lib/api/rateLimit";
 import { errorJson, errorResponse } from "@/lib/api/respond";
 import { UPCOMING_IDS } from "@/lib/assets/upcoming";
-import { verifyPrivyToken } from "@/lib/auth/privyToken";
+import { userOf } from "@/lib/auth/requestUser";
 import { addInterest, interestOf } from "@/lib/interest/store";
 
 const limit = createRateLimiter(30, 60_000);
-
-/** The logged-in Privy user, from `Authorization: Bearer <Privy access token>`. */
-async function userOf(request: Request): Promise<string | null> {
-  const appId = process.env.NEXT_PUBLIC_PRIVY_APP_ID;
-  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-  return appId && token ? verifyPrivyToken(token, appId) : null;
-}
 
 /** GET /api/interest → { assets: [ids] }: the upcoming stocks this user asked to hear about. */
 export async function GET(request: Request) {

@@ -43,6 +43,23 @@ const EnvSchema = z.object({
     .trim()
     .optional()
     .transform((v) => v || undefined),
+  /** Web push (alerts). The public VAPID key is public by design; the private key and CRON_SECRET are server only. */
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
+  VAPID_PRIVATE_KEY: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
+  /** Vercel sends it as `Authorization: Bearer <CRON_SECRET>` on scheduled runs. */
+  CRON_SECRET: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => v || undefined),
   /** Fonbnk naira on-ramp: off (default), sandbox (no real money) or live (after KYB). */
   FONBNK_MODE: z.enum(["off", "sandbox", "live"]).default("off"),
   /** Server only. Fonbnk merchant "Source" and URL signature secret, from the dashboard of the mode in use. */
@@ -122,3 +139,11 @@ export function redisConfig(source: EnvSource = process.env): { url: string; tok
 }
 
 export const adminToken = (source: EnvSource = process.env) => readEnv(source).ADMIN_TOKEN;
+
+/** VAPID keys for web push, or null when alerts aren't set up. */
+export function pushConfig(source: EnvSource = process.env): { publicKey: string; privateKey: string } | null {
+  const env = readEnv(source);
+  return env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY ? { publicKey: env.NEXT_PUBLIC_VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY } : null;
+}
+
+export const cronSecret = (source: EnvSource = process.env) => readEnv(source).CRON_SECRET;

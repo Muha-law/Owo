@@ -19,6 +19,7 @@ import { PriceChart, type ChartPoint } from "./PriceChart";
 import { AssetTradeBar, AssetTradePanel } from "@/components/trade/AssetTrade";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Explain } from "@/components/ui/Explain";
+import { NotifyMeAt } from "@/components/alerts/Alerts";
 
 const REFRESH_MS = 30_000;
 // Literal list (not imported from charts.ts) so the client bundle doesn't pull in server config code.
@@ -152,6 +153,11 @@ export function AssetView({ asset, canBuy = true }: { asset: Asset; canBuy?: boo
                   </span>{" "}
                   {rangeLabel} · ≈ {formatNgn(quote.priceNgn)}
                 </p>
+                {asset.kind !== "cash" && (
+                  <div className="mt-3">
+                    <NotifyMeAt assetId={asset.id} name={asset.name} priceUsd={quote.priceUsd} />
+                  </div>
+                )}
               </>
             ) : detailFailed ? (
               <div role="alert" className="mt-5 space-y-3 rounded-button bg-bg px-4 py-6 text-center">

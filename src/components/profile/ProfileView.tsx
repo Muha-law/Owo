@@ -8,6 +8,7 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { useCurrency } from "@/components/home/useCurrency";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { shortAddress } from "@/lib/solana/address";
+import { AlertsPanel } from "@/components/alerts/Alerts";
 
 /** Settings row from Owo App.dc.html: title and note on the left, the control on the right (stacked on phones). */
 function Row({ title, note, children }: { title: string; note: React.ReactNode; children: React.ReactNode }) {
@@ -98,6 +99,9 @@ export function ProfileView() {
             {exportFailed && <p role="alert" className="mt-2 text-sm text-down">Export didn&apos;t open. Try again.</p>}
           </Row>
         )}
+        <Row title="Alerts" note="Push notifications for a price, the naira rate or the Earn rate.">
+          <AlertsPanel />
+        </Row>
         <Row title="Account" note={[session.displayName, session.email ?? "No email linked"].filter(Boolean).join(" · ")}>
           <button
             type="button"
