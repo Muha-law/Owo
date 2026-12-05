@@ -18,7 +18,7 @@ const POLL_MS = 1_500;
  * Checks that a signed transaction is a withdraw from `from`: its fee payer, signed, and only calling the programs a
  * withdraw uses. Keeps this route from relaying anything else. Returns a reason (field names only) or null.
  */
-export function checkSignedWithdraw(base64: string, from: string): string | null {
+export function checkSignedWithdraw(base64: string, from: string, allowed: ReadonlySet<string> = WITHDRAW_PROGRAMS): string | null {
   if (!BASE64_TX.test(base64)) return "signedTransaction isn't base64 of 100–2000 chars";
   try {
     const tx = getTransactionDecoder().decode(getBase64Encoder().encode(base64));
@@ -27,7 +27,7 @@ export function checkSignedWithdraw(base64: string, from: string): string | null
     if (message.staticAccounts[0] !== from) return "fee payer isn't the sender";
     if (!(tx.signatures as Record<string, unknown>)[from]) return "not signed by the sender";
     const programs = message.instructions.map((i) => message.staticAccounts[i.programAddressIndex]);
-    if (programs.some((p) => !p || !WITHDRAW_PROGRAMS.has(p))) return "calls a program a withdraw doesn't use";
+    if (programs.some((p) => !p || !allowed.has(p))) return "calls a program this transaction type doesn't use";
     return null;
   } catch {
     return "signedTransaction doesn't decode";

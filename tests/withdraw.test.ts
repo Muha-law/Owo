@@ -94,7 +94,7 @@ describe("checkSignedWithdraw", () => {
     const other = await generateKeyPairSigner();
     expect(checkSignedWithdraw(await signed(me, other), me.address)).toBe("fee payer isn't the sender");
     const memo: Instruction = { programAddress: address(MEMO_PROGRAM), data: new Uint8Array([104, 105]) };
-    expect(checkSignedWithdraw(await signed(me, me, [memo]), me.address)).toBe("calls a program a withdraw doesn't use");
+    expect(checkSignedWithdraw(await signed(me, me, [memo]), me.address)).toBe("calls a program this transaction type doesn't use");
     const unsigned = getBase64EncodedWireTransaction(
       compileTransaction(
         pipe(

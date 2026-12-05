@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { firstName, greeting, useSession } from "@/components/auth/session";
 import { AuthHold } from "@/components/auth/AuthHold";
 import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
+import { EarnCard } from "@/components/earn/EarnCard";
 import { UNAVAILABLE_MESSAGE } from "@/lib/api/messages";
 import type { ChartRange } from "@/lib/coingecko/charts";
 import { devViewAddress } from "@/lib/dev/viewAddress";
@@ -82,6 +83,7 @@ export function HomeView() {
                 range={range}
                 onRange={setRange}
               />
+              <EarnCard address={address} readOnly={!!viewAddress} />
               {portfolio.holdings === null ? (
                 <span className="block h-40 animate-pulse rounded-card bg-line" aria-hidden="true" />
               ) : portfolio.holdings.length ? (
