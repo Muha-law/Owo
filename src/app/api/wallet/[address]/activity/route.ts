@@ -1,3 +1,4 @@
+import { JL_USDC_MINT } from "@/lib/earn/lend";
 import { clientIp, createRateLimiter } from "@/lib/api/rateLimit";
 import { errorJson, errorResponse } from "@/lib/api/respond";
 import { getCatalog } from "@/lib/assets/catalog";
@@ -19,7 +20,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/wallet/[addr
   try {
     const { entries } = await getCatalog();
     const byId = new Map([...REGISTRY, ...entries.map((e) => e.asset)].map((a) => [a.id, a])); // REGISTRY: USDC, for sends
-    const found = await getActivity(address, USDC_MINT, new Map(entries.map((e) => [e.asset.solanaMint, e.asset.id])));
+    const found = await getActivity(address, USDC_MINT, new Map(entries.map((e) => [e.asset.solanaMint, e.asset.id])), JL_USDC_MINT);
     // Name and tile travel with each item: the browser only knows the curated list.
     const items = found.map((i) => {
       const a = byId.get(i.assetId)!;

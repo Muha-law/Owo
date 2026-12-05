@@ -18,7 +18,8 @@ export interface ActivityItem {
   signature: string;
   /** ms since epoch */
   time: number | null;
-  side: "buy" | "sell" | "send";
+  /** earn_in / earn_out: USDC into or out of Jupiter Lend Earn. */
+  side: "buy" | "sell" | "send" | "earn_in" | "earn_out";
   assetId: string;
   /** For sends: the wallet that received the USDC. */
   to?: string;
@@ -87,11 +88,33 @@ export function parseSend(tx: ChainTx, owner: string, usdcMint: string): Activit
   };
 }
 
+/**
+ * A Jupiter Lend Earn deposit or withdrawal: the owner's only changed balances are USDC and jlUSDC, moving in
+ * opposite directions. `jlMint` is passed in so this file stays free of server-only imports.
+ */
+export function parseEarn(tx: ChainTx, owner: string, usdcMint: string, jlMint: string): ActivityItem | null {
+  if (!tx.meta || tx.meta.err) return null;
+  const { preTokenBalances: pre, postTokenBalances: post } = tx.meta;
+  const mints = new Set([...(pre ?? []), ...(post ?? [])].filter((b) => b.owner === owner).map((b) => b.mint));
+  const changed = [...mints].map((mint) => ({ mint, delta: round(held(post, owner, mint) - held(pre, owner, mint)) })).filter((c) => c.delta !== 0);
+  const usdc = changed.find((c) => c.mint === usdcMint);
+  const jl = changed.find((c) => c.mint === jlMint);
+  if (changed.length !== 2 || !usdc || !jl || Math.sign(usdc.delta) === Math.sign(jl.delta)) return null;
+  return {
+    signature: tx.transaction.signatures[0],
+    time: tx.blockTime === null ? null : tx.blockTime * 1000,
+    side: usdc.delta < 0 ? "earn_in" : "earn_out",
+    assetId: "usdc",
+    shares: Math.abs(usdc.delta),
+    usd: Math.abs(usdc.delta),
+  };
+}
+
 /** Helius-only RPC method; one call returns full transactions (docs: helius.dev/docs/rpc/gettransactionsforaddress). */
 const HISTORY_LIMIT = 100;
 
 /** The owner's USDC ↔ registry swaps and USDC sends, newest first. shortcut: last 100 successful transactions only; add paging (paginationToken) when people trade more. */
-export async function getActivity(owner: string, usdcMint: string, idByMint: Map<string, string>): Promise<ActivityItem[]> {
+export async function getActivity(owner: string, usdcMint: string, idByMint: Map<string, string>, jlMint: string): Promise<ActivityItem[]> {
   const result = await rpc<{ data: ChainTx[] }>("getTransactionsForAddress", [
     owner,
     {
@@ -105,5 +128,7 @@ export async function getActivity(owner: string, usdcMint: string, idByMint: Map
       filters: { status: "succeeded" },
     },
   ]);
-  return result.data.map((tx) => parseSwap(tx, owner, usdcMint, idByMint) ?? parseSend(tx, owner, usdcMint)).filter((a): a is ActivityItem => a !== null);
+  return result.data
+    .map((tx) => parseSwap(tx, owner, usdcMint, idByMint) ?? parseEarn(tx, owner, usdcMint, jlMint) ?? parseSend(tx, owner, usdcMint))
+    .filter((a): a is ActivityItem => a !== null);
 }

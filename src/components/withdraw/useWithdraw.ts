@@ -23,7 +23,7 @@ const BUILT_MAX_AGE_MS = 45_000;
 const now = () => Date.now();
 
 /** Raw units → the exact decimal string ("12.345678"), so Max sends the whole balance with no rounding. */
-const rawToString = (raw: bigint) => {
+export const rawToString = (raw: bigint) => {
   const s = raw.toString().padStart(USDC_DECIMALS + 1, "0");
   return `${s.slice(0, -USDC_DECIMALS)}.${s.slice(-USDC_DECIMALS)}`.replace(/\.?0+$/, "");
 };

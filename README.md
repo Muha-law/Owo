@@ -152,6 +152,9 @@ Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md).
   (xStocks) and the newer DCA product holds funds in a custodial vault.
 - **Withdraw** sends USDC on Solana to another address (an exchange deposit address, to cash out to naira there).
   Withdrawing straight to a Nigerian bank isn't built. Hand test: [docs/WITHDRAW-HAND-TEST.md](docs/WITHDRAW-HAND-TEST.md).
+- **Earn** deposits USDC into Jupiter Lend Earn (beta API) from Home, with the live rate (Jupiter's APR) and earnings
+  from Jupiter's API. The position is jlUSDC in the user's own wallet; it isn't counted in Total value yet.
+  Hand test: [docs/EARN-HAND-TEST.md](docs/EARN-HAND-TEST.md).
 - Beta trade limits are $0.50 to $500. Users need a little SOL for network fees.
   Jupiter documents automatic gasless orders, but in our tests none of our orders came back gasless, so we don't
   promise it.
