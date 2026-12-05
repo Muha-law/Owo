@@ -7,6 +7,7 @@ export type WithdrawErrorKind =
   | "split_accounts"
   | "expired"
   | "busy"
+  | "withdraw_limited"
   | "unknown";
 
 export const WITHDRAW_ERROR_COPY: Record<WithdrawErrorKind, { title: string; body: string }> = {
@@ -23,6 +24,10 @@ export const WITHDRAW_ERROR_COPY: Record<WithdrawErrorKind, { title: string; bod
   },
   expired: { title: "It took too long", body: "The transfer wasn't sent in time, so nothing left your wallet. Try again." },
   busy: { title: "Too many requests", body: "We're getting a lot of requests right now. Try again in a few seconds. Nothing was sent." },
+  withdraw_limited: {
+    title: "Withdrawals are limited right now",
+    body: "Jupiter is limiting large withdrawals right now. Try a smaller amount or wait a few hours.",
+  },
   unknown: { title: "The transfer didn't go through", body: "Something went wrong before it was sent. Nothing left your wallet. Try again." },
 };
 

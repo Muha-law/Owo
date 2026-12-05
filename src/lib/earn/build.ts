@@ -36,6 +36,9 @@ const tokenAmount = async (account: string): Promise<bigint | null> => {
  * Builds (never signs or sends) a Jupiter Lend USDC deposit or withdrawal for `from` to sign. Withdraw-all redeems
  * every jlUSDC share, so no dust is left behind (a USDC amount converts to shares with rounding).
  */
+/** Jupiter Lend pays out at most the vault's withdrawable amount at a time; above it the withdrawal would fail. */
+export const exceedsWithdrawable = (amount: bigint, withdrawableRaw: string | null) => withdrawableRaw !== null && amount > BigInt(withdrawableRaw);
+
 export async function buildEarn(from: string, action: EarnAction, amount: bigint | null): Promise<EarnBuildResult> {
   const owner = address(from);
   const [[usdcAta], [jlAta], solUsd] = await Promise.all([
@@ -55,6 +58,7 @@ export async function buildEarn(from: string, action: EarnAction, amount: bigint
     const summary = await getEarnSummary(from);
     const assets = BigInt(summary.assetsRaw);
     if (!shares || assets === BigInt(0)) return { ok: false, error: "insufficient_funds" };
+    if (exceedsWithdrawable(action === "withdraw_all" ? assets : (amount ?? BigInt(0)), summary.withdrawableRaw)) return { ok: false, error: "withdraw_limited" };
     if (action === "withdraw_all") {
       usdcRaw = assets;
       instructions = await earnInstructions("redeem", from, shares);
