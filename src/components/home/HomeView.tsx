@@ -8,6 +8,7 @@ import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
 import { EarnCard } from "@/components/earn/EarnCard";
 import { useEarnSummary } from "@/components/earn/useEarn";
 import { firstBuys, useActivity } from "@/components/home/useActivity";
+import { FirstRunGuide } from "@/components/home/FirstRunGuide";
 import { NairaShield } from "@/components/home/NairaShield";
 import { useDividends } from "@/components/home/useDividends";
 import { UNAVAILABLE_MESSAGE } from "@/lib/api/messages";
@@ -37,7 +38,8 @@ export function HomeSkeleton() {
 
 export function HomeView() {
   const session = useSession();
-  const viewAddress = devViewAddress(useSearchParams().get("viewAddress"));
+  const params = useSearchParams();
+  const viewAddress = devViewAddress(params.get("viewAddress"));
   const holding = useAuthRedirect(viewAddress);
   const address = viewAddress ?? session.address;
   const [range, setRange] = useState<ChartRange>("1W");
@@ -106,6 +108,8 @@ export function HomeView() {
                 <EmptyPortfolio onAddMoney={openAdd} />
               )}
               <AddMoneySheet address={address} open={addOpen} onClose={() => setAddOpen(false)} />
+              {/* signed-in users only; the dev read-only view shows it only with &guide (for screenshots) */}
+              <FirstRunGuide address={viewAddress ? (params.has("guide") ? "preview" : null) : session.address} />
             </>
           )}
         </div>

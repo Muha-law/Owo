@@ -12,6 +12,7 @@ import { useSession } from "@/components/auth/session";
 import { useMarketOpen } from "@/components/market/useMarketOpen";
 import { Sheet } from "@/components/ui/Sheet";
 import { useTrade, type Trade } from "./useTrade";
+import { Explain } from "@/components/ui/Explain";
 
 const sharesFmt = new Intl.NumberFormat("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 // Small trades: 4 significant digits, so "You get" and "At least" differ visibly (0.003418 vs 0.003401).
@@ -202,14 +203,17 @@ export function TradeForm({
       <dl className="flex flex-col rounded-[20px] border border-line bg-surface px-4 py-1.5" aria-busy={!q && !t.problem}>
         <Row label={buy ? "You get" : "You sell"}>{q ? shares(q.shares, q.usd < SMALL_TRADE_USD) : "–"}</Row>
         <Row label="Price per share">{q ? formatUsd(q.pricePerShare) : "–"}</Row>
-        <Row label="Price impact" ink={q ? IMPACT_INK[impactTone(q.impactPct)] : ""}>
+        <Row label={<>Price impact<Explain topic="impact" /></>} ink={q ? IMPACT_INK[impactTone(q.impactPct)] : ""}>
           {q ? pct(q.impactPct) : "–"}
         </Row>
         <Row
           label={
-            <button type="button" onClick={() => setSettingsOpen(true)} className="inline-flex min-h-6 items-center gap-1 text-muted underline decoration-dotted underline-offset-4">
-              Max slippage
-            </button>
+            <>
+              <button type="button" onClick={() => setSettingsOpen(true)} className="inline-flex min-h-6 items-center gap-1 text-muted underline decoration-dotted underline-offset-4">
+                Max slippage
+              </button>
+              <Explain topic="slippage" />
+            </>
           }
         >
           {(t.slippageBps / 100).toFixed(1)}%
@@ -356,10 +360,10 @@ function ConfirmSheet({
             <Row label="You get">{buy ? `≈ ${shares(q.shares, small)}` : `≈ ${usdPrecise(q.usd, small)}`}</Row>
             <Row label="At least">{buy ? shares(q.minReceived, small) : usdPrecise(q.minReceived, small)}</Row>
             <Row label="Price per share">{formatUsd(q.pricePerShare)}</Row>
-            <Row label="Price impact" ink={IMPACT_INK[impactTone(q.impactPct)]}>
+            <Row label={<>Price impact<Explain topic="impact" /></>} ink={IMPACT_INK[impactTone(q.impactPct)]}>
               {pct(q.impactPct)}
             </Row>
-            <Row label="Max slippage">{(q.slippageBps / 100).toFixed(1)}%</Row>
+            <Row label={<>Max slippage<Explain topic="slippage" /></>}>{(q.slippageBps / 100).toFixed(1)}%</Row>
             <Row label="Network fee">
               {q.built?.gasless ? "No SOL needed for this trade" : t.orderCost ? feeLine(t.orderCost, q.solUsd, false) : "–"}
             </Row>

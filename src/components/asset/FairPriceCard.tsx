@@ -1,6 +1,7 @@
 import type { FairPriceStatus } from "@/lib/fairprice/check";
 import type { FairPrice, ReferenceMethod } from "@/lib/fairprice/service";
 import { formatUsd } from "@/lib/format";
+import { Explain } from "@/components/ui/Explain";
 
 const COPY: Record<FairPriceStatus, { title: string; card: string; titleInk: string }> = {
   passed: { title: "Fair price check passed", card: "border-brand-line bg-brand-soft", titleInk: "text-brand-deep" },
@@ -77,7 +78,10 @@ export function FairPriceCard({
   if (fairPrice.noReference) {
     return (
       <section aria-label="Fair price check" className="rounded-2xl border border-line bg-surface px-[18px] py-4">
-        <h2 className="font-semibold">No independent price reference for this stock</h2>
+        <h2 className="font-semibold">
+          No independent price reference for this stock
+          <Explain topic="fairprice" />
+        </h2>
       </section>
     );
   }
@@ -92,7 +96,10 @@ export function FairPriceCard({
     <section aria-label="Fair price check" className={`rounded-2xl border px-[18px] py-4 ${copy.card}`}>
       <div className={`flex items-center gap-2 font-semibold ${copy.titleInk}`}>
         {result.status === "passed" ? <ShieldCheck /> : <Alert />}
-        <h2>{copy.title}</h2>
+        <h2>
+          {copy.title}
+          <Explain topic="fairprice" />
+        </h2>
       </div>
       {result.status === "off" && (
         <p className="mt-1 text-sm text-ink">
