@@ -20,13 +20,13 @@ export async function GET(request: Request, ctx: RouteContext<"/api/wallet/[addr
   try {
     const { entries } = await getCatalog();
     const byId = new Map([...REGISTRY, ...entries.map((e) => e.asset)].map((a) => [a.id, a])); // REGISTRY: USDC, for sends
-    const found = await getActivity(address, USDC_MINT, new Map(entries.map((e) => [e.asset.solanaMint, e.asset.id])), JL_USDC_MINT);
+    const { items: found, complete } = await getActivity(address, USDC_MINT, new Map(entries.map((e) => [e.asset.solanaMint, e.asset.id])), JL_USDC_MINT);
     // Name and tile travel with each item: the browser only knows the curated list.
     const items = found.map((i) => {
       const a = byId.get(i.assetId)!;
       return { ...i, asset: { id: a.id, name: a.name, tile: a.tile } };
     });
-    return Response.json({ address, items, source: "Solana RPC" }, { headers: { "cache-control": "no-store" } });
+    return Response.json({ address, items, complete, source: "Solana RPC" }, { headers: { "cache-control": "no-store" } });
   } catch (err) {
     return errorResponse(err);
   }

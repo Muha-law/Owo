@@ -24,3 +24,15 @@ export async function getPriceChart(id: string, range: ChartRange, opts: CallOpt
   );
   return { days, prices: chart.prices };
 }
+
+/**
+ * Naira per dollar since `sinceMs`, as CoinGecko prices USDC in NGN ([unix ms, NGN] points). Whole days, so nearby
+ * requests share one cached call. Pro keys only reach past 365 days; Demo keys are capped there.
+ */
+export async function getNairaHistory(sinceMs: number, opts: CallOptions = {}) {
+  const config = opts.config ?? coinGeckoConfig();
+  const wanted = Math.ceil((Date.now() - sinceMs) / 86_400_000) + 1;
+  const days = String(config.plan === "demo" ? Math.min(wanted, 365) : wanted);
+  const chart = await cgGet<MarketChartResponse>("/coins/usd-coin/market_chart", { vs_currency: "ngn", days }, { ...opts, config, ttlMs: TTL.chart });
+  return chart.prices;
+}
