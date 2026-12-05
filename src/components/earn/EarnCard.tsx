@@ -8,6 +8,7 @@ import { fromRaw } from "@/lib/trade/amounts";
 import { USDC_DECIMALS } from "@/lib/trade/config";
 import { PENDING_COPY, WITHDRAW_ERROR_COPY } from "@/lib/withdraw/errors";
 import { useEarn, type Earn, type EarnMode, type EarnPosition } from "./useEarn";
+import { Explain } from "@/components/ui/Explain";
 
 const usd = (raw: bigint | string | null) => (raw === null ? "…" : formatUsd(fromRaw(BigInt(raw), USDC_DECIMALS)));
 const RISK = "Lending protocols carry smart-contract risk.";
@@ -32,6 +33,7 @@ export function EarnCard({ address, readOnly, position }: { address: string; rea
         {s && (
           <span className="text-sm font-semibold text-brand tabular-nums">
             {s.aprPercent.toFixed(2)}% a year
+            <Explain topic="apr" />
           </span>
         )}
       </div>
@@ -111,7 +113,7 @@ function EarnSheet({ e, open, onClose, readOnly }: { e: Earn; open: boolean; onC
               {deposit ? "" : "≈ "}
               {formatUsd(amountUsd)} USDC
             </Row>
-            <Row label="Rate now">{e.summary ? `${e.summary.aprPercent.toFixed(2)}% a year, variable` : "…"}</Row>
+            <Row label={<>Rate now (APR)<Explain topic="apr" /></>}>{e.summary ? `${e.summary.aprPercent.toFixed(2)}% a year, variable` : "…"}</Row>
             <Row label="Network fee">
               <span className="flex flex-col items-end">
                 {feeLine(e.built.cost, e.built.solUsd, false)}

@@ -18,6 +18,7 @@ import { FairPriceCard } from "./FairPriceCard";
 import { PriceChart, type ChartPoint } from "./PriceChart";
 import { AssetTradeBar, AssetTradePanel } from "@/components/trade/AssetTrade";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { Explain } from "@/components/ui/Explain";
 
 const REFRESH_MS = 30_000;
 // Literal list (not imported from charts.ts) so the client bundle doesn't pull in server config code.
@@ -128,7 +129,10 @@ export function AssetView({ asset, canBuy = true }: { asset: Asset; canBuy?: boo
             <div className="flex items-center gap-3">
               <AssetTile asset={asset} size="lg" />
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="font-mono text-xs text-muted">{subline(asset, detail)}</span>
+                <span className="font-mono text-xs text-muted">
+                  {subline(asset, detail)}
+                  {asset.kind !== "cash" && <Explain topic="tokenized" />}
+                </span>
                 {claim && (
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium text-brand">
                     <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
