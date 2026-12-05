@@ -8,7 +8,7 @@ import { ConfigError, redisConfig } from "@/lib/config/env";
 const memory = new Map<string, Set<string>>();
 const key = (assetId: string) => `interest:${assetId}`;
 
-async function redis<T>(command: (string | number)[]): Promise<T> {
+export async function redis<T>(command: (string | number)[]): Promise<T> {
   const config = redisConfig();
   if (!config) throw new ConfigError("Redis is not configured (UPSTASH_REDIS_REST_URL / _TOKEN).");
   const res = await fetch(config.url, {
@@ -23,7 +23,8 @@ async function redis<T>(command: (string | number)[]): Promise<T> {
   return body.result as T;
 }
 
-const inMemory = () => !redisConfig() && process.env.NODE_ENV !== "production";
+/** Development without Redis: callers keep data in memory instead. */
+export const inMemory = () => !redisConfig() && process.env.NODE_ENV !== "production";
 
 export async function addInterest(assetId: string, userId: string): Promise<void> {
   if (inMemory()) {

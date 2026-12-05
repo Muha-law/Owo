@@ -64,6 +64,9 @@ async function usdcVault(): Promise<TokenInfo> {
   return vault;
 }
 
+/** The live USDC rate alone (APR, %), from the shared 30s vault cache. */
+export const getEarnApr = async () => Number((await usdcVault()).totalRate) / 100;
+
 export async function getEarnSummary(user: string): Promise<EarnSummary> {
   const [vault, positions, earnings] = await Promise.all([
     usdcVault(),
