@@ -38,12 +38,19 @@ export type UserTx = { ok: true; transaction: string; lastValidBlockHeight: numb
 /**
  * An unsigned transaction paid by `feePayer`, for their wallet to sign: simulates first (most failures are caught
  * before the user is asked to sign), then sizes compute units with 20% headroom and adds a priority fee.
- * `priorityAccounts` are the writable accounts whose recent fees set the price.
+ * `priorityAccounts` are the writable accounts whose recent fees set the price. `tail` adds instructions that depend on
+ * the priority fee (a sponsored transaction's repayment): simulated with 0, then built with the real fee.
  */
-export async function buildUserTx(feePayer: string, instructions: Instruction[], priorityAccounts: string[], tag: string): Promise<UserTx> {
+export async function buildUserTx(
+  feePayer: string,
+  instructions: Instruction[],
+  priorityAccounts: string[],
+  tag: string,
+  tail: (priorityLamports: number) => Instruction[] = () => []
+): Promise<UserTx> {
   const signer = createNoopSigner(address(feePayer));
   const blockhash = await rpc<{ value: { blockhash: string; lastValidBlockHeight: number } }>("getLatestBlockhash", [{ commitment: "confirmed" }]);
-  const compile = (units: number, micro: bigint) =>
+  const compile = (units: number, micro: bigint, extra: Instruction[]) =>
     getBase64EncodedWireTransaction(
       compileTransaction(
         pipe(
@@ -54,14 +61,14 @@ export async function buildUserTx(feePayer: string, instructions: Instruction[],
               { blockhash: toBlockhash(blockhash.value.blockhash), lastValidBlockHeight: BigInt(blockhash.value.lastValidBlockHeight) },
               m
             ),
-          (m) => appendTransactionMessageInstructions([computeLimit(units), computePrice(micro), ...instructions], m)
+          (m) => appendTransactionMessageInstructions([computeLimit(units), computePrice(micro), ...instructions, ...extra], m)
         )
       )
     );
 
   const [simulation, recent] = await Promise.all([
     rpc<{ value: { err: unknown; logs: string[] | null; unitsConsumed?: number } }>("simulateTransaction", [
-      compile(SIMULATION_UNITS, BigInt(PRIORITY_MIN)),
+      compile(SIMULATION_UNITS, BigInt(PRIORITY_MIN), tail(0)),
       { encoding: "base64", sigVerify: false, replaceRecentBlockhash: true, commitment: "confirmed" },
     ]),
     rpc<{ prioritizationFee: number }[]>("getRecentPrioritizationFees", [priorityAccounts]),
@@ -72,10 +79,11 @@ export async function buildUserTx(feePayer: string, instructions: Instruction[],
   }
   const units = Math.ceil((simulation.value.unitsConsumed ?? 30_000) * 1.2) + 1_000;
   const micro = pickPriorityFee(recent);
+  const priorityLamports = Math.ceil((units * micro) / 1_000_000);
   return {
     ok: true,
-    transaction: compile(units, BigInt(micro)),
+    transaction: compile(units, BigInt(micro), tail(priorityLamports)),
     lastValidBlockHeight: blockhash.value.lastValidBlockHeight,
-    priorityLamports: Math.ceil((units * micro) / 1_000_000),
+    priorityLamports,
   };
 }
