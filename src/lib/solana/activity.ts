@@ -38,8 +38,8 @@ const round = (n: number) => Math.round(n * 1e8) / 1e8; // token decimals are â‰
  * A swap between USDC and one registry asset, read from the owner's token balances before and after.
  * Anything else (transfers, swaps that also move other tokens, failed transactions) is null.
  * Balances come from the RPC's uiAmountString. Checked 2026-12-05: in these transaction balances it is raw / 10^decimals,
- * without xStocks' scaled UI multiplier (ratio exactly 1.0 while NVDAx's multiplier was 1.0028), so share counts here
- * are slightly under the displayed balance.
+ * without xStocks' scaled UI multiplier (ratio exactly 1.0 while NVDAx's multiplier was 1.0028); the activity route
+ * applies the current multiplier so share counts match Home.
  */
 export function parseSwap(tx: ChainTx, owner: string, usdcMint: string, idByMint: Map<string, string>): ActivityItem | null {
   if (!tx.meta || tx.meta.err) return null;
