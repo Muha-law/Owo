@@ -6,7 +6,7 @@ import { useId } from "react";
 export const EXPLAINERS = {
   tokenized: {
     title: "Tokenized stock",
-    body: "A token on Solana that tracks one real share. The issuer (for most stocks here, xStocks) holds the actual shares and backs each token 1:1, so you can own a fraction from $1 and trade any time. You own the token, not a share registered in your name, so you rely on the issuer holding the shares.",
+    body: "A token on Solana that tracks one real share. The issuer (for most stocks here, xStocks) holds the actual shares and backs each token 1:1, so you can own a fraction from $0.50 and trade any time. You own the token, not a share registered in your name, so you rely on the issuer holding the shares.",
   },
   slippage: {
     title: "Max slippage",

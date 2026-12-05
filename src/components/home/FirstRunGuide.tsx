@@ -6,7 +6,7 @@ import { Sheet } from "@/components/ui/Sheet";
 const CARDS = [
   {
     title: "Real US stocks, as tokens",
-    body: "Each stock here is a token on Solana backed 1:1 by a real share the issuer holds (xStocks for most). You can own a fraction from $1, and trading never closes.",
+    body: "Each stock here is a token on Solana backed 1:1 by a real share the issuer holds (xStocks for most). You can own a fraction from $0.50, and trading never closes.",
   },
   {
     title: "USDC is your dollars",

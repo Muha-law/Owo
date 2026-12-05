@@ -153,7 +153,7 @@ export function HoldingsList({
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 md:p-[22px]">
           <span className="flex flex-col gap-0.5">
             <span className="text-[15px] font-semibold">You only hold dollars so far</span>
-            <span className="text-[13px] text-muted">Pick a stock, fund or gold and start from $1.</span>
+            <span className="text-[13px] text-muted">Pick a stock, fund or gold and start from $0.50.</span>
           </span>
           <Link href="/explore" className="flex h-[38px] items-center rounded-[10px] bg-ink px-4 text-sm font-semibold text-surface hover:bg-brand">
             Explore assets

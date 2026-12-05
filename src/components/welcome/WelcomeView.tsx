@@ -12,7 +12,7 @@ import { Showcase, Tape, useLivePrices } from "./Showcase";
 // Steps from the design. Step 1 differs: naira bank transfers aren't built yet, so it says how money gets in today.
 const STEPS = [
   { title: "Add dollars", body: "Send USDC on Solana to your wallet. Paying with naira is coming soon." },
-  { title: "Buy from $1", body: "Stocks are tokenized by xStocks and backed 1:1 by real shares." },
+  { title: "Buy from $0.50", body: "Stocks are tokenized by xStocks and backed 1:1 by real shares." },
   { title: "Hold it yourself", body: "Everything sits in your own Solana wallet. Sell any day, or move it to another wallet." },
 ];
 const WORDS = ["Own", "US", "stocks", "and", "dollars.", "Nobody", "can", "freeze", "them."];
@@ -183,7 +183,7 @@ export function WelcomeView() {
             ))}
           </h1>
           <p data-rise="" className="max-w-[440px] text-lg leading-[1.55] text-pretty text-ink-2">
-            Buy a slice of Apple, Nvidia or gold with as little as $1. It lives in your own wallet and trades every day of the
+            Buy a slice of Apple, Nvidia or gold with as little as $0.50. It lives in your own wallet and trades every day of the
             week.
           </p>
           <div data-rise="" className="flex w-full max-w-[380px] flex-col items-stretch gap-2.5 pt-2.5">
