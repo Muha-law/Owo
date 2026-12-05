@@ -12,6 +12,7 @@ import {
   type Instruction,
 } from "@solana/kit";
 import { describe, expect, it } from "vitest";
+import { exceedsWithdrawable } from "@/lib/earn/build";
 import { JL_USDC_MINT, LEND_PROGRAM } from "@/lib/earn/lend";
 import { parseEarn, parseSend, type ChainTx } from "@/lib/solana/activity";
 import { USDC_MINT } from "@/lib/trade/config";
@@ -38,6 +39,14 @@ describe("parseEarn", () => {
     expect(parseEarn(withOther, A, USDC_MINT, JL_USDC_MINT)).toBeNull();
     const deposit = tx([bal(A, "1")], [bal(A, "0.5"), bal(A, "0.466332", JL_USDC_MINT)]);
     expect(parseSend(deposit, A, USDC_MINT)).toBeNull();
+  });
+});
+
+describe("exceedsWithdrawable", () => {
+  it("stops withdrawals above what the vault can pay out now, and never blocks when that's unknown", () => {
+    expect(exceedsWithdrawable(BigInt(101), "100")).toBe(true);
+    expect(exceedsWithdrawable(BigInt(100), "100")).toBe(false);
+    expect(exceedsWithdrawable(BigInt(10) ** BigInt(15), null)).toBe(false);
   });
 });
 

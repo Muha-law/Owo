@@ -45,7 +45,7 @@ export interface EarnSummary {
   /** Interest earned so far on the position, USDC base units, as Jupiter reports it. */
   earningsRaw: string;
   /** USDC the vault can pay out right now (withdrawals above this wait for the limit to grow). */
-  withdrawableRaw: string;
+  withdrawableRaw: string | null;
 }
 
 /** The vault (rate, limits) is the same for everyone: shared for 30 s, so page loads stay inside Jupiter's rate limit. */
@@ -76,7 +76,7 @@ export async function getEarnSummary(user: string): Promise<EarnSummary> {
     sharesRaw: position?.shares ?? "0",
     assetsRaw: position?.underlyingAssets ?? "0",
     earningsRaw: String(earnings.find((e) => e.address === JL_USDC_MINT)?.earnings ?? "0"),
-    withdrawableRaw: vault.liquiditySupplyData?.withdrawable ?? "0",
+    withdrawableRaw: vault.liquiditySupplyData?.withdrawable ?? null, // unknown: don't block on it
   };
 }
 
