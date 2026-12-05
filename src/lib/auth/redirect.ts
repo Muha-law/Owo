@@ -1,9 +1,9 @@
 /** Pages that need a logged-in user. Explore and asset pages stay public. */
-export const PROTECTED_PATHS = ["/", "/profile", "/activity"] as const;
+export const PROTECTED_PATHS = ["/", "/profile", "/activity", "/weekly"] as const;
 /** Every page under these needs a logged-in user too. */
 const PROTECTED_PREFIXES = ["/buy/", "/sell/"];
 /** Where the dev read-only wallet view works (it never reaches Profile: there's nothing to show but the user's own account). */
-const VIEW_ADDRESS_PATHS = ["/", "/activity"];
+const VIEW_ADDRESS_PATHS = ["/", "/activity", "/weekly"];
 
 const matches = (path: string, exact: readonly string[], prefixes: readonly string[]) =>
   exact.includes(path) || prefixes.some((p) => path.startsWith(p));

@@ -99,7 +99,9 @@ const MINT_TTL_MS = 5 * 60_000;
 const mintCache = new Map<string, { at: number; info: MintInfo }>();
 
 /** Decimals and the current UI multiplier of a mint (cached 5 minutes; multipliers change rarely, with notice). */
-export async function getMintUnits(mint: string): Promise<{ decimals: number; multiplier: number; multiplierSince: number | null }> {
+export async function getMintUnits(
+  mint: string,
+): Promise<{ decimals: number; multiplier: number; multiplierSince: number | null; previousMultiplier: number | null }> {
   let hit = mintCache.get(mint);
   if (!hit || Date.now() - hit.at > MINT_TTL_MS) {
     const res = await rpc<{ value: { data: { parsed: { info: MintInfo } } } | null }>("getAccountInfo", [
@@ -111,7 +113,10 @@ export async function getMintUnits(mint: string): Promise<{ decimals: number; mu
     mintCache.set(mint, hit);
   }
   const now = Date.now() / 1000;
-  return { decimals: hit.info.decimals, multiplier: currentMultiplier(hit.info, now), multiplierSince: multiplierSince(hit.info, now) };
+  const since = multiplierSince(hit.info, now);
+  const old = hit.info.extensions?.find((e) => e.extension === "scaledUiAmountConfig")?.state.multiplier;
+  // The multiplier before the latest change: known only once that change has taken effect.
+  return { decimals: hit.info.decimals, multiplier: currentMultiplier(hit.info, now), multiplierSince: since, previousMultiplier: since !== null && old ? Number(old) : null };
 }
 
 /** A wallet can hold several accounts of one mint; their UI amounts add up. */

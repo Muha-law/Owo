@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { firstName, greeting, useSession } from "@/components/auth/session";
@@ -95,6 +96,16 @@ export function HomeView() {
                 range={range}
                 onRange={setRange}
               />
+              <Link
+                href={viewAddress ? `/weekly?viewAddress=${viewAddress}` : "/weekly"}
+                className="flex items-center justify-between rounded-[20px] border border-line bg-surface px-4 py-3.5 hover:bg-hover md:px-5"
+              >
+                <span className="flex flex-col">
+                  <span className="font-semibold">Your week</span>
+                  <span className="text-xs text-muted">owó Weekly: your last 7 days in 5 slides, with a card to share</span>
+                </span>
+                <span aria-hidden="true" className="text-muted">→</span>
+              </Link>
               <NairaShield activity={activity} valueUsd={portfolio.totals?.valueUsd ?? null} />
               <EarnCard address={address} readOnly={!!viewAddress} position={position} />
               {portfolio.holdings === null ? (
