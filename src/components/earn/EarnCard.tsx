@@ -7,14 +7,14 @@ import { formatUsd } from "@/lib/format";
 import { fromRaw } from "@/lib/trade/amounts";
 import { USDC_DECIMALS } from "@/lib/trade/config";
 import { PENDING_COPY, WITHDRAW_ERROR_COPY } from "@/lib/withdraw/errors";
-import { useEarn, type Earn, type EarnMode } from "./useEarn";
+import { useEarn, type Earn, type EarnMode, type EarnPosition } from "./useEarn";
 
 const usd = (raw: bigint | string | null) => (raw === null ? "…" : formatUsd(fromRaw(BigInt(raw), USDC_DECIMALS)));
 const RISK = "Lending protocols carry smart-contract risk.";
 
 /** Home's Earn section: Jupiter Lend's live USDC rate, the user's position and earnings, deposit and withdraw. */
-export function EarnCard({ address, readOnly }: { address: string; readOnly: boolean }) {
-  const e = useEarn(address, readOnly);
+export function EarnCard({ address, readOnly, position }: { address: string; readOnly: boolean; position: EarnPosition }) {
+  const e = useEarn(address, readOnly, position);
   const [open, setOpen] = useState(false);
   const s = e.summary;
   const hasPosition = !!s && BigInt(s.assetsRaw) > BigInt(0);
@@ -71,8 +71,8 @@ export function EarnCard({ address, readOnly }: { address: string; readOnly: boo
             </button>
           </div>
           <p className="mt-3 text-xs text-muted">
-            {RISK} Your position is jlUSDC held in your own wallet. Jupiter&apos;s Earn API is in beta. Not counted in Total
-            value yet.
+            {RISK} Your position is jlUSDC held in your own wallet. Jupiter&apos;s Earn API is in beta. Counted in Total
+            value.
           </p>
         </>
       )}

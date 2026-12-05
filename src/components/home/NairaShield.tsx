@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { WalletActivity } from "@/components/home/useActivity";
 import { Sparkline } from "@/components/home/Sparkline";
 import { formatNgn, formatUsd } from "@/lib/format";
 import { getJson } from "@/lib/getJson";
 import { nairaShield, type RatePoint } from "@/lib/naira/shield";
-import type { ActivityItem } from "@/lib/solana/activity";
 
 const dateFmt = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", year: "numeric" });
 
@@ -13,22 +13,19 @@ const dateFmt = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short
  * Naira Shield: today's dollar value in naira, against the same dollars at the rate on the user's first USDC deposit
  * (the oldest "Received" row in Activity), and how far the naira moved in between. A calculation from CoinGecko data.
  */
-export function NairaShield({ address, valueUsd }: { address: string; valueUsd: number | null }) {
-  const [funded, setFunded] = useState<{ at: number; complete: boolean } | null>(null);
-  const [points, setPoints] = useState<RatePoint[] | null>(null);
+export function NairaShield({ activity, valueUsd }: { activity: WalletActivity | null; valueUsd: number | null }) {
+  const firstTime = activity?.items.filter((i) => i.side === "receive" && i.time !== null).at(-1)?.time ?? null; // newest first
+  const funded = activity && firstTime !== null ? { at: firstTime, complete: activity.complete } : null;
+  const [fx, setFx] = useState<{ since: number; points: RatePoint[] } | null>(null);
   useEffect(() => {
+    if (firstTime === null) return;
     let cancelled = false;
-    void getJson<{ items: ActivityItem[]; complete: boolean }>(`/api/wallet/${address}/activity`).then(async (a) => {
-      const first = a?.items.filter((i) => i.side === "receive" && i.time !== null).at(-1); // newest first
-      if (cancelled || !a || !first?.time) return;
-      setFunded({ at: first.time, complete: a.complete });
-      const fx = await getJson<{ points: RatePoint[] }>(`/api/fx/ngn?since=${first.time}`);
-      if (!cancelled && fx) setPoints(fx.points);
-    });
+    void getJson<{ points: RatePoint[] }>(`/api/fx/ngn?since=${firstTime}`).then((r) => !cancelled && r && setFx({ since: firstTime, points: r.points }));
     return () => {
       cancelled = true;
     };
-  }, [address]);
+  }, [firstTime]);
+  const points = fx?.since === firstTime ? fx.points : null;
 
   const s = funded && points && valueUsd !== null ? nairaShield(points, funded.at, valueUsd) : null;
   if (!s || !funded) return null;

@@ -5,6 +5,9 @@ import type { AssetDetail } from "@/lib/assets/detail";
 import { formatUsd, formatUsdCompact } from "@/lib/format";
 import { shortAddress } from "@/lib/solana/address";
 import { excerpt } from "@/lib/text/description";
+import { DividendsExplained } from "@/components/home/HoldingsList";
+import { InfoTip } from "@/components/ui/InfoTip";
+import { launchDividendPct } from "@/lib/dividends/track";
 import { CopyButton } from "@/components/ui/CopyButton";
 
 const LABEL_STYLE = {
@@ -46,7 +49,8 @@ function About({ text }: { text: string }) {
   );
 }
 
-export function AssetDetails({ detail, mint }: { detail: AssetDetail | null; mint: string }) {
+export function AssetDetails({ detail, mint, multiplier = null }: { detail: AssetDetail | null; mint: string; multiplier?: number | null }) {
+  const launch = multiplier === null ? undefined : launchDividendPct(multiplier);
   const m = detail?.market;
   const liq = detail?.liquidity;
   const showLiquidity = detail?.kind !== "cash";
@@ -79,6 +83,17 @@ export function AssetDetails({ detail, mint }: { detail: AssetDetail | null; min
           )}
           <Stat label="Trading">24/7</Stat>
         </dl>
+        {launch !== undefined && (
+          <div className="mt-2 px-1 text-xs text-subtle">
+            Dividends:{" "}
+            {launch === null
+              ? "the token's multiplier includes a stock split, so dividends since launch can't be shown separately."
+              : `+${launch.toFixed(2)}% reinvested since launch (token multiplier ${multiplier!.toFixed(4)}).`}{" "}
+            <InfoTip label="How dividends are counted">
+              <DividendsExplained />
+            </InfoTip>
+          </div>
+        )}
         {showLiquidity && (
           <p className="mt-2 px-1 text-xs text-subtle">
             {liq?.topDex ? `Most liquidity on ${liq.topDex}, top ${liq.poolsCounted} pools counted. ` : ""}

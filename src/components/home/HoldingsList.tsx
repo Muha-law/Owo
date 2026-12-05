@@ -2,14 +2,37 @@ import Link from "next/link";
 import { AssetTile } from "@/components/asset/AssetTile";
 import { formatHolding, formatMoney, formatPct, formatUsd, type DisplayCurrency } from "@/lib/format";
 import type { Holding } from "@/lib/portfolio/value";
+import { InfoTip } from "@/components/ui/InfoTip";
+
 import type { Dividends } from "./useDividends";
 
 const sinceFmt = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", year: "numeric" });
 
-/** "Dividends $0.12 reinvested" under a holding that has dividend tracking. */
-function DividendLine({ usd }: { usd: number | undefined }) {
+/** "Your dividends $0.12 · +0.38% since launch" under a holding that has dividend tracking. */
+function DividendLine({ id, dividends }: { id: string; dividends: Dividends | null }) {
+  const usd = dividends?.usd[id];
   if (usd === undefined) return null;
-  return <span className="block text-xs text-subtle tabular-nums">Dividends {formatUsd(usd)} reinvested</span>;
+  const launch = dividends?.launchPct[id];
+  return (
+    <span className="block text-xs text-subtle tabular-nums">
+      Your dividends {formatUsd(usd)}
+      {launch != null && launch >= 0.005 && ` · +${launch.toFixed(2)}% reinvested since launch`}
+    </span>
+  );
+}
+
+/** What the two dividend numbers mean, for the info tip on Home and the asset page. */
+export function DividendsExplained() {
+  return (
+    <>
+      xStocks pay dividends by raising a multiplier on the token, so each token counts as more shares (reinvested).
+      <strong> Since launch</strong> is the stock&apos;s figure: tokens start at a multiplier of 1.0, so 1.0038 means
+      +0.38% in extra shares since the token launched. It isn&apos;t shown when the multiplier also includes a stock split.
+      <strong> Your dividends</strong> are the extra shares added while you held it, at today&apos;s price. The chain only
+      keeps the latest multiplier change, so we count from your first buy we can see when the chain shows nothing has
+      changed since; otherwise from when this device first saw the holding.
+    </>
+  );
 }
 
 /** 1-decimal 24h change; anything that rounds to zero is a neutral "0.0%" (as in the design), not "−0.0%" in red. */
@@ -32,7 +55,7 @@ function HoldingsRows({ holdings, currency, dividends }: { holdings: Holding[]; 
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="truncate text-sm font-medium">{h.asset.name}</span>
                 <span className="text-xs text-subtle tabular-nums">{formatHolding(h.amount, h.asset.kind, h.asset.ticker)}</span>
-                <DividendLine usd={dividends?.usd[h.asset.id]} />
+                <DividendLine id={h.asset.id} dividends={dividends} />
               </span>
               <span className="flex flex-col items-end gap-0.5 tabular-nums">
                 <span className="text-sm font-semibold">
@@ -81,7 +104,7 @@ function HoldingsTable({ holdings, dividends }: { holdings: Holding[]; dividends
                 </td>
                 <td className={`${TD} text-muted`}>
                   {formatHolding(h.amount, h.asset.kind, h.asset.ticker)}
-                  <DividendLine usd={dividends?.usd[h.asset.id]} />
+                  <DividendLine id={h.asset.id} dividends={dividends} />
                 </td>
                 <td className={TD}>{formatMoney(h.asset.quote.priceUsd, "USD")}</td>
                 <td className={`${TD} font-semibold`}>{formatMoney(h.valueUsd, "USD")}</td>
@@ -105,11 +128,13 @@ export function HoldingsList({ holdings, currency, dividends = null }: { holding
         Your holdings
       </h2>
       {dividends && (
-        <p className="-mt-1 px-4 pb-3 text-xs text-muted md:px-[22px]">
-          Dividends earned: <strong className="text-ink">{formatUsd(dividends.totalUsd)}</strong> (reinvested as extra shares), tracked
-          on this device since {sinceFmt.format(dividends.since)}. Earlier dividends aren&apos;t included: the chain doesn&apos;t keep
-          that history.
-        </p>
+        <div className="-mt-1 px-4 pb-3 text-xs text-muted md:px-[22px]">
+          Your dividends: <strong className="text-ink">{formatUsd(dividends.totalUsd)}</strong> (reinvested as extra shares) since{" "}
+          {sinceFmt.format(dividends.since)}{" "}
+          <InfoTip label="How dividends are counted">
+            <DividendsExplained />
+          </InfoTip>
+        </div>
       )}
       <HoldingsRows holdings={holdings} currency={currency} dividends={dividends} />
       <HoldingsTable holdings={holdings} dividends={dividends} />
@@ -128,7 +153,8 @@ export function HoldingsList({ holdings, currency, dividends = null }: { holding
   );
 }
 
-// "Where your money is" (Owo App.dc.html), grouped by kind from the priced holdings.
+// "Where your money is" (Owo App.dc.html), grouped by kind from the priced holdings, plus USDC in Earn.
+const EARNING = { kind: "earn", label: "Earning", color: "#6FD3A0" } as const;
 const GROUPS: { kind: Holding["asset"]["kind"]; label: string; color: string }[] = [
   { kind: "stock", label: "Stocks", color: "#0E6B45" },
   { kind: "etf", label: "ETFs", color: "#1F3A8A" },
@@ -136,13 +162,15 @@ const GROUPS: { kind: Holding["asset"]["kind"]; label: string; color: string }[]
   { kind: "cash", label: "Cash", color: "#B9BDB8" },
 ];
 
-export function Allocation({ holdings }: { holdings: Holding[] }) {
-  const total = holdings.reduce((t, h) => t + (h.valueUsd ?? 0), 0);
+export function Allocation({ holdings, earnUsd = 0 }: { holdings: Holding[]; earnUsd?: number }) {
+  const total = holdings.reduce((t, h) => t + (h.valueUsd ?? 0), 0) + earnUsd;
   if (total <= 0) return null;
-  const parts = GROUPS.map((g) => ({
-    ...g,
-    share: holdings.filter((h) => h.asset.kind === g.kind).reduce((t, h) => t + (h.valueUsd ?? 0), 0) / total,
-  })).filter((g) => g.share > 0.00005);
+  const parts = [
+    ...GROUPS.map((g) => ({ ...g, usd: holdings.filter((h) => h.asset.kind === g.kind).reduce((t, h) => t + (h.valueUsd ?? 0), 0) })),
+    { ...EARNING, usd: earnUsd },
+  ]
+    .map((g) => ({ ...g, share: g.usd / total }))
+    .filter((g) => g.share > 0.00005);
   return (
     <section aria-labelledby="alloc-heading" className={`${CARD} flex flex-col gap-3.5 px-4 py-5 md:px-[22px]`}>
       <div className="flex items-baseline justify-between gap-3">

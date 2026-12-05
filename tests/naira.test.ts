@@ -20,3 +20,15 @@ describe("nairaShield", () => {
     expect(nairaShield([[0, 1], [1, 1]], 0, 0)).toBeNull();
   });
 });
+
+describe("addEarn", () => {
+  it("adds Earn dollars to the totals and naira, with no 24h move of its own", async () => {
+    const { addEarn } = await import("@/lib/portfolio/value");
+    const t = addEarn({ valueUsd: 100, valueNgn: 135_000, change24hUsd: 10, change24hPct: 11.11, unpriced: 0 }, 50, 1360);
+    expect(t.valueUsd).toBe(150);
+    expect(t.valueNgn).toBe(135_000 + 68_000);
+    expect(t.change24hUsd).toBe(10);
+    expect(t.change24hPct).toBeCloseTo((10 / 140) * 100, 6);
+    expect(addEarn({ valueUsd: 0, valueNgn: 0, change24hUsd: 0, change24hPct: null, unpriced: 0 }, 5, null).valueNgn).toBe(0);
+  });
+});

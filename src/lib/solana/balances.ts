@@ -88,11 +88,18 @@ export function currentMultiplier(info: MintInfo, nowSeconds: number): number {
   return Number(next ? s.newMultiplier : s.multiplier);
 }
 
+/** When the current multiplier took effect (ms), if the chain shows it: only once a scheduled change has passed. */
+export function multiplierSince(info: MintInfo, nowSeconds: number): number | null {
+  const s = info.extensions?.find((e) => e.extension === "scaledUiAmountConfig")?.state;
+  const t = s?.newMultiplierEffectiveTimestamp;
+  return s?.newMultiplier && t !== undefined && t > 0 && nowSeconds >= t ? t * 1000 : null;
+}
+
 const MINT_TTL_MS = 5 * 60_000;
 const mintCache = new Map<string, { at: number; info: MintInfo }>();
 
 /** Decimals and the current UI multiplier of a mint (cached 5 minutes; multipliers change rarely, with notice). */
-export async function getMintUnits(mint: string): Promise<{ decimals: number; multiplier: number }> {
+export async function getMintUnits(mint: string): Promise<{ decimals: number; multiplier: number; multiplierSince: number | null }> {
   let hit = mintCache.get(mint);
   if (!hit || Date.now() - hit.at > MINT_TTL_MS) {
     const res = await rpc<{ value: { data: { parsed: { info: MintInfo } } } | null }>("getAccountInfo", [
@@ -103,7 +110,8 @@ export async function getMintUnits(mint: string): Promise<{ decimals: number; mu
     hit = { at: Date.now(), info: res.value.data.parsed.info };
     mintCache.set(mint, hit);
   }
-  return { decimals: hit.info.decimals, multiplier: currentMultiplier(hit.info, Date.now() / 1000) };
+  const now = Date.now() / 1000;
+  return { decimals: hit.info.decimals, multiplier: currentMultiplier(hit.info, now), multiplierSince: multiplierSince(hit.info, now) };
 }
 
 /** A wallet can hold several accounts of one mint; their UI amounts add up. */

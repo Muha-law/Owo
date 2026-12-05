@@ -44,6 +44,7 @@ type ChartState = { range: ChartRange; prices: ChartPoint[] } | null;
 
 export function AssetView({ asset, canBuy = true }: { asset: Asset; canBuy?: boolean }) {
   const [detail, setDetail] = useState<AssetDetail | null>(null);
+  const [multiplier, setMultiplier] = useState<number | null>(null);
   const [detailFailed, setDetailFailed] = useState(false);
   const [fairPrice, setFairPrice] = useState<FairPrice | null>(null);
   const [fairFailed, setFairFailed] = useState(false);
@@ -60,11 +61,14 @@ export function AssetView({ asset, canBuy = true }: { asset: Asset; canBuy?: boo
     let cancelled = false;
     const refresh = async () => {
       const [d, f] = await Promise.all([
-        getJson<{ asset: AssetDetail }>(`/api/assets/${asset.id}`),
+        getJson<{ asset: AssetDetail; multiplier: number | null }>(`/api/assets/${asset.id}`),
         getJson<FairPrice>(`/api/assets/${asset.id}/fairprice`),
       ]);
       if (cancelled) return;
-      if (d) setDetail(d.asset);
+      if (d) {
+        setDetail(d.asset);
+        setMultiplier(d.multiplier);
+      }
       setDetailFailed(!d);
       if (f) setFairPrice(f);
       setFairFailed(!f);
@@ -210,7 +214,7 @@ export function AssetView({ asset, canBuy = true }: { asset: Asset; canBuy?: boo
               <FairPriceCard fairPrice={fairPrice} marketOpen={marketOpen} />
             ))}
 
-          <AssetDetails detail={detail} mint={asset.solanaMint} />
+          <AssetDetails detail={detail} mint={asset.solanaMint} multiplier={multiplier} />
         </div>
 
         {asset.kind !== "cash" && (

@@ -28,20 +28,40 @@ const now = () => Date.now();
  * Jupiter Lend Earn for one wallet: the live rate and position, and deposit/withdraw. Nothing is built without the
  * Review tap, and nothing is signed or sent without the Confirm tap.
  */
-export function useEarn(address: string | null, readOnly: boolean) {
+export interface EarnPosition {
+  summary: EarnSummary | null;
+  failed: boolean;
+  /** Reloads the position (and, on Home, the balances it's added to). */
+  refresh: () => void;
+}
+
+/** The wallet's Earn position and rate; Home shares it between Total value and the Earn card. Reloads on focus. */
+export function useEarnSummary(address: string | null) {
+  const [version, setVersion] = useState(0);
+  const [state, setState] = useState<{ address: string; summary: EarnSummary | null } | null>(null);
+  useEffect(() => {
+    if (!address) return;
+    let cancelled = false;
+    const load = () => void getJson<EarnSummary>(`/api/earn?address=${address}`).then((summary) => !cancelled && setState({ address, summary }));
+    load();
+    window.addEventListener("focus", load);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("focus", load);
+    };
+  }, [address, version]);
+  const current = state?.address === address ? state : null; // never another wallet's position
+  return { summary: current?.summary ?? null, failed: !!current && !current.summary, reload: () => setVersion((n) => n + 1) };
+}
+
+export function useEarn(address: string | null, readOnly: boolean, position: EarnPosition) {
   const session = useSession();
   const [version, setVersion] = useState(0);
-  const [summary, setSummary] = useState<EarnSummary | null>(null);
-  const [failed, setFailed] = useState(false);
+  const { summary, failed } = position;
   const [wallet, setWallet] = useState<WalletBalances | null>(null);
   useEffect(() => {
     if (!address) return;
     let cancelled = false;
-    void getJson<EarnSummary>(`/api/earn?address=${address}`).then((s) => {
-      if (cancelled) return;
-      setSummary(s);
-      setFailed(!s);
-    });
     void getJson<WalletBalances>(`/api/wallet/${address}/balances`).then((w) => !cancelled && w && setWallet(w));
     return () => {
       cancelled = true;
@@ -122,6 +142,7 @@ export function useEarn(address: string | null, readOnly: boolean) {
       body: JSON.stringify({ from: address, signedTransaction: toBase64(signed), lastValidBlockHeight: built.b.lastValidBlockHeight }),
     }).catch(() => null);
     setVersion((n) => n + 1);
+    position.refresh();
     // 400/429: refused before sending. No answer or a server error: it may have been sent, so never say it wasn't.
     if (res && (res.status === 400 || res.status === 429)) return fail(res.status === 429 ? "busy" : "unknown");
     if (!res?.ok) {
@@ -152,7 +173,7 @@ export function useEarn(address: string | null, readOnly: boolean) {
   return {
     summary,
     failed,
-    retry: () => setVersion((n) => n + 1),
+    retry: position.refresh,
     mode,
     start,
     amount,
