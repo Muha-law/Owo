@@ -14,7 +14,10 @@ const PRICE_REFRESH_MS = 30_000;
  * page regains focus, and the history (over `range`) of what the current holdings were worth.
  */
 /** Per held token (not USDC): raw amount, decimals and current UI multiplier. */
-export type TokenUnits = Record<string, { raw: string; decimals: number; multiplier: number; multiplierSince: number | null }>;
+export type TokenUnits = Record<
+  string,
+  { raw: string; decimals: number; multiplier: number; multiplierSince: number | null; previousMultiplier: number | null }
+>;
 
 /** `earnUsd`: USDC in Earn, counted in the totals and the chart as a constant (it doesn't move with prices). */
 export function usePortfolio(address: string | null, range: ChartRange = "1W", earnUsd = 0) {
@@ -44,7 +47,7 @@ export function usePortfolio(address: string | null, range: ChartRange = "1W", e
     if (!address) return;
     let cancelled = false;
     const refresh = async () => {
-      const res = await getJson<{ balances: Balances; raw: Record<string, string>; units?: Record<string, { decimals: number; multiplier: number; multiplierSince: number | null }> }>(
+      const res = await getJson<{ balances: Balances; raw: Record<string, string>; units?: Record<string, { decimals: number; multiplier: number; multiplierSince: number | null; previousMultiplier: number | null }> }>(
         `/api/wallet/${address}/balances`,
       );
       if (cancelled) return;
