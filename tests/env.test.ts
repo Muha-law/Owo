@@ -44,3 +44,15 @@ describe("env", () => {
     }
   });
 });
+
+describe("redisConfig", () => {
+  const KV = { KV_REST_API_URL: "https://kv.example", KV_REST_API_TOKEN: "kv-token" };
+  const UP = { UPSTASH_REDIS_REST_URL: "https://up.example", UPSTASH_REDIS_REST_TOKEN: "up-token" };
+  it("reads Vercel's KV_REST_API_* first, then UPSTASH_*, and never mixes a pair", async () => {
+    const { redisConfig } = await import("@/lib/config/env");
+    expect(redisConfig({ ...KV, ...UP })).toEqual({ url: "https://kv.example", token: "kv-token" });
+    expect(redisConfig(UP)).toEqual({ url: "https://up.example", token: "up-token" });
+    expect(redisConfig({ KV_REST_API_URL: "https://kv.example", ...UP })).toEqual({ url: "https://up.example", token: "up-token" });
+    expect(redisConfig({})).toBeNull();
+  });
+});
