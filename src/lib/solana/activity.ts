@@ -19,7 +19,7 @@ export interface ActivityItem {
   /** ms since epoch */
   time: number | null;
   /** earn_in / earn_out: USDC into or out of Jupiter Lend Earn. */
-  side: "buy" | "sell" | "send" | "earn_in" | "earn_out";
+  side: "buy" | "sell" | "send" | "receive" | "earn_in" | "earn_out";
   assetId: string;
   /** For sends: the wallet that received the USDC. */
   to?: string;
@@ -37,7 +37,9 @@ const round = (n: number) => Math.round(n * 1e8) / 1e8; // token decimals are â‰
 /**
  * A swap between USDC and one registry asset, read from the owner's token balances before and after.
  * Anything else (transfers, swaps that also move other tokens, failed transactions) is null.
- * Balances come from the RPC's uiAmountString, which already applies xStocks' scaled UI multiplier.
+ * Balances come from the RPC's uiAmountString. Checked 2026-12-05: in these transaction balances it is raw / 10^decimals,
+ * without xStocks' scaled UI multiplier (ratio exactly 1.0 while NVDAx's multiplier was 1.0028), so share counts here
+ * are slightly under the displayed balance.
  */
 export function parseSwap(tx: ChainTx, owner: string, usdcMint: string, idByMint: Map<string, string>): ActivityItem | null {
   if (!tx.meta || tx.meta.err) return null;
@@ -110,11 +112,37 @@ export function parseEarn(tx: ChainTx, owner: string, usdcMint: string, jlMint: 
   };
 }
 
+/**
+ * USDC coming in: the owner's USDC went up and nothing else of theirs changed (swaps and Earn withdrawals change a
+ * second token, so they never count). This is how money arrives from an exchange, a friend or an on-ramp.
+ */
+export function parseReceive(tx: ChainTx, owner: string, usdcMint: string): ActivityItem | null {
+  if (!tx.meta || tx.meta.err) return null;
+  const { preTokenBalances: pre, postTokenBalances: post } = tx.meta;
+  const mints = new Set([...(pre ?? []), ...(post ?? [])].filter((b) => b.owner === owner).map((b) => b.mint));
+  const changed = [...mints].map((mint) => ({ mint, delta: round(held(post, owner, mint) - held(pre, owner, mint)) })).filter((c) => c.delta !== 0);
+  if (changed.length !== 1 || changed[0].mint !== usdcMint || changed[0].delta <= 0) return null;
+  return {
+    signature: tx.transaction.signatures[0],
+    time: tx.blockTime === null ? null : tx.blockTime * 1000,
+    side: "receive",
+    assetId: "usdc",
+    shares: changed[0].delta,
+    usd: changed[0].delta,
+  };
+}
+
 /** Helius-only RPC method; one call returns full transactions (docs: helius.dev/docs/rpc/gettransactionsforaddress). */
 const HISTORY_LIMIT = 100;
 
 /** The owner's USDC â†” registry swaps and USDC sends, newest first. shortcut: last 100 successful transactions only; add paging (paginationToken) when people trade more. */
-export async function getActivity(owner: string, usdcMint: string, idByMint: Map<string, string>, jlMint: string): Promise<ActivityItem[]> {
+/** `complete`: the whole history was read (under the cap), so the oldest item really is the first. */
+export async function getActivity(
+  owner: string,
+  usdcMint: string,
+  idByMint: Map<string, string>,
+  jlMint: string,
+): Promise<{ items: ActivityItem[]; complete: boolean }> {
   const result = await rpc<{ data: ChainTx[] }>("getTransactionsForAddress", [
     owner,
     {
@@ -128,7 +156,11 @@ export async function getActivity(owner: string, usdcMint: string, idByMint: Map
       filters: { status: "succeeded" },
     },
   ]);
-  return result.data
-    .map((tx) => parseSwap(tx, owner, usdcMint, idByMint) ?? parseEarn(tx, owner, usdcMint, jlMint) ?? parseSend(tx, owner, usdcMint))
+  const items = result.data
+    .map(
+      (tx) =>
+        parseSwap(tx, owner, usdcMint, idByMint) ?? parseEarn(tx, owner, usdcMint, jlMint) ?? parseSend(tx, owner, usdcMint) ?? parseReceive(tx, owner, usdcMint),
+    )
     .filter((a): a is ActivityItem => a !== null);
+  return { items, complete: result.data.length < HISTORY_LIMIT };
 }

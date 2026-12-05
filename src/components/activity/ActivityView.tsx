@@ -120,9 +120,10 @@ export function ActivityView() {
                   const { asset } = item;
                   const bought = item.side === "buy";
                   const sent = item.side === "send";
+                  const received = item.side === "receive";
                   // Earn moves stay your money: no plus or minus sign.
                   const earn = item.side === "earn_in" ? "to" : item.side === "earn_out" ? "from" : null;
-                  const what = earn ? "Earn transfer" : sent ? "withdrawal" : bought ? "purchase" : "sale";
+                  const what = earn ? "Earn transfer" : received ? "deposit" : sent ? "withdrawal" : bought ? "purchase" : "sale";
                   return (
                     <li key={item.signature} className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3.5 border-t border-line-soft px-4 py-3 tabular-nums md:px-[22px]">
                       <AssetTile asset={asset} size="row" />
@@ -130,6 +131,8 @@ export function ActivityView() {
                         <span className="truncate text-sm font-medium">
                           {earn
                             ? `Moved ${formatUsd(item.usd)} ${earn} Earn`
+                            : received
+                              ? `Received ${formatUsd(item.usd)} USDC`
                             : sent
                               ? `Sent ${formatUsd(item.usd)} USDC to ${shortAddress(item.to ?? "")}`
                               : `${bought ? "Bought" : "Sold"} ${asset.name}`}
@@ -137,14 +140,14 @@ export function ActivityView() {
                         <span className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-subtle">
                           <span>
                             {item.time !== null && `${timeFmt.format(item.time)} · `}
-                            {earn ? "Jupiter Lend" : sent ? "Withdrawal" : `${sharesFmt.format(item.shares)} shares`}
+                            {earn ? "Jupiter Lend" : received ? "Deposit" : sent ? "Withdrawal" : `${sharesFmt.format(item.shares)} shares`}
                           </span>
                           <a
                             href={`https://solscan.io/tx/${item.signature}`}
                             target="_blank"
                             rel="noreferrer"
                             className="inline-flex min-h-6 items-center gap-1 font-mono text-[11px] text-brand hover:underline"
-                            aria-label={`View ${what}${sent || earn ? "" : ` of ${asset.name}`} on Solscan`}
+                            aria-label={`View ${what}${sent || earn || received ? "" : ` of ${asset.name}`} on Solscan`}
                           >
                             {item.signature.slice(0, 4)}…{item.signature.slice(-4)}
                             <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
