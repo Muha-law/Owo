@@ -153,8 +153,14 @@ Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 - **Withdraw** sends USDC on Solana to another address (an exchange deposit address, to cash out to naira there).
   Withdrawing straight to a Nigerian bank isn't built. Hand test: [docs/WITHDRAW-HAND-TEST.md](docs/WITHDRAW-HAND-TEST.md).
 - **Earn** deposits USDC into Jupiter Lend Earn (beta API) from Home, with the live rate (Jupiter's APR) and earnings
-  from Jupiter's API. The position is jlUSDC in the user's own wallet; it isn't counted in Total value yet.
+  from Jupiter's API. The position is jlUSDC in the user's own wallet, counted in Total value (an "Earning" share of
+  Where your money is). Withdrawals above what Jupiter can pay out at the moment are stopped with a plain message.
   Hand test: [docs/EARN-HAND-TEST.md](docs/EARN-HAND-TEST.md).
+- **Dividends:** each xStock shows dividends reinvested since its token launched (from the Token-2022 multiplier) and
+  the user's own, counted from their first visible buy where the chain proves it, otherwise from when that device first
+  saw the holding (the chain keeps only the latest multiplier change). The per-user record lives in the browser.
+- **Languages:** an English / Yoruba / Pidgin / Hausa toggle for Welcome, Home, Explore and Buy/Sell, with financial
+  terms reviewed by a native speaker.
 - Beta trade limits are $0.50 to $500. Users need a little SOL for network fees.
   Jupiter documents automatic gasless orders, but in our tests none of our orders came back gasless, so we don't
   promise it.

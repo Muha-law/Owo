@@ -1,5 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { trackDividends } from "@/lib/dividends/track";
+import { launchDividendPct, seedFromFirstBuy, trackDividends } from "@/lib/dividends/track";
+
+describe("launchDividendPct", () => {
+  it("reads reinvested dividends since launch from the multiplier, but not when it includes a split", () => {
+    expect(launchDividendPct(1.0038023030588032)).toBeCloseTo(0.38, 2);
+    expect(launchDividendPct(1)).toBe(0);
+    expect(launchDividendPct(4)).toBeNull(); // CrowdStrike: a 4:1 split
+    expect(launchDividendPct(0.5)).toBeNull();
+  });
+});
+
+describe("seedFromFirstBuy", () => {
+  const rec = { m: 1.0038, raw: "1", shares: 0, since: 1000 };
+  it("starts at the first visible buy when the multiplier hasn't changed since", () => {
+    expect(seedFromFirstBuy(rec, 500, 400).since).toBe(500);
+  });
+  it("keeps the device start when the chain can't prove it", () => {
+    expect(seedFromFirstBuy(rec, 500, 600)).toBe(rec); // changed after the buy: a dividend we can't size
+    expect(seedFromFirstBuy(rec, 500, null)).toBe(rec);
+    expect(seedFromFirstBuy(rec, null, 400)).toBe(rec);
+    expect(seedFromFirstBuy({ ...rec, shares: 0.1 }, 500, 400).shares).toBe(0.1);
+    expect(seedFromFirstBuy(rec, 2000, 400)).toBe(rec);
+  });
+});
 
 describe("trackDividends", () => {
   it("starts at zero, then accrues raw × the multiplier rise as reinvested shares", () => {

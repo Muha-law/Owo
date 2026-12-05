@@ -5,7 +5,7 @@ import type { AssetWithQuote } from "@/lib/assets/quotes";
 import type { ChartRange } from "@/lib/coingecko/charts";
 import { getJson } from "@/lib/getJson";
 import { pollWhileVisible } from "@/lib/poll";
-import { holdingsHistory, portfolioTotals, valueHoldings, type Balances, type PricePoint } from "@/lib/portfolio/value";
+import { holdingsHistory, portfolioTotals, valueHoldings, type Balances, type PricePoint, addEarn } from "@/lib/portfolio/value";
 
 const PRICE_REFRESH_MS = 30_000;
 
@@ -14,9 +14,10 @@ const PRICE_REFRESH_MS = 30_000;
  * page regains focus, and the history (over `range`) of what the current holdings were worth.
  */
 /** Per held token (not USDC): raw amount, decimals and current UI multiplier. */
-export type TokenUnits = Record<string, { raw: string; decimals: number; multiplier: number }>;
+export type TokenUnits = Record<string, { raw: string; decimals: number; multiplier: number; multiplierSince: number | null }>;
 
-export function usePortfolio(address: string | null, range: ChartRange = "1W") {
+/** `earnUsd`: USDC in Earn, counted in the totals and the chart as a constant (it doesn't move with prices). */
+export function usePortfolio(address: string | null, range: ChartRange = "1W", earnUsd = 0) {
   const [assets, setAssets] = useState<AssetWithQuote[] | null>(null);
   const [pricesFailed, setPricesFailed] = useState(false);
   const [balances, setBalances] = useState<{ address: string; balances: Balances; units: TokenUnits } | null>(null);
@@ -43,7 +44,7 @@ export function usePortfolio(address: string | null, range: ChartRange = "1W") {
     if (!address) return;
     let cancelled = false;
     const refresh = async () => {
-      const res = await getJson<{ balances: Balances; raw: Record<string, string>; units?: Record<string, { decimals: number; multiplier: number }> }>(
+      const res = await getJson<{ balances: Balances; raw: Record<string, string>; units?: Record<string, { decimals: number; multiplier: number; multiplierSince: number | null }> }>(
         `/api/wallet/${address}/balances`,
       );
       if (cancelled) return;
@@ -65,7 +66,8 @@ export function usePortfolio(address: string | null, range: ChartRange = "1W") {
   const current = balances && balances.address === address ? balances.balances : null;
   const units = balances && balances.address === address ? balances.units : null;
   const holdings = useMemo(() => (assets && current ? valueHoldings(current, assets) : null), [assets, current]);
-  const totals = useMemo(() => (holdings ? portfolioTotals(holdings) : null), [holdings]);
+  const usdcNgn = assets?.find((a) => a.id === "usdc")?.quote.priceNgn ?? null;
+  const totals = useMemo(() => (holdings ? addEarn(portfolioTotals(holdings), earnUsd, usdcNgn) : null), [holdings, earnUsd, usdcNgn]);
 
   const held = holdings?.map((h) => `${h.asset.id}:${h.amount}`).join(",") ?? "";
   const historyKey = held && `${range}|${held}`;
@@ -92,7 +94,7 @@ export function usePortfolio(address: string | null, range: ChartRange = "1W") {
     holdings,
     totals,
     // The previous range's chart stays (dimmed by the caller) while the next one loads, like the asset page.
-    history: history && history.key.endsWith(`|${held}`) ? history.points : null,
+    history: history && history.key.endsWith(`|${held}`) ? history.points.map(([t, v]): PricePoint => [t, v + earnUsd]) : null,
     historyLoading: !!historyKey && history?.key !== historyKey,
     failed: (pricesFailed && !assets) || (balancesFailed && !current),
     retry: () => setAttempt((n) => n + 1),

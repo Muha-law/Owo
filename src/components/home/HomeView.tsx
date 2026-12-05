@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { firstName, greeting, useSession } from "@/components/auth/session";
 import { AuthHold } from "@/components/auth/AuthHold";
 import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
 import { EarnCard } from "@/components/earn/EarnCard";
+import { useEarnSummary } from "@/components/earn/useEarn";
+import { firstBuys, useActivity } from "@/components/home/useActivity";
 import { NairaShield } from "@/components/home/NairaShield";
 import { useDividends } from "@/components/home/useDividends";
 import { UNAVAILABLE_MESSAGE } from "@/lib/api/messages";
@@ -39,10 +41,15 @@ export function HomeView() {
   const holding = useAuthRedirect(viewAddress);
   const address = viewAddress ?? session.address;
   const [range, setRange] = useState<ChartRange>("1W");
-  const portfolio = usePortfolio(holding ? null : address, range);
+  const earn = useEarnSummary(holding ? null : address);
+  const earnUsd = earn.summary ? Number(earn.summary.assetsRaw) / 1e6 : 0; // USDC, 6 decimals
+  const portfolio = usePortfolio(holding ? null : address, range, earnUsd);
+  const position = { summary: earn.summary, failed: earn.failed, refresh: () => (earn.reload(), portfolio.retry()) };
+  const activity = useActivity(holding ? null : address);
+  const buys = useMemo(() => firstBuys(activity), [activity]);
   const [currency, setCurrency] = useCurrency();
   const [addOpen, setAddOpen] = useState(false);
-  const dividends = useDividends(address, portfolio.units, portfolio.holdings);
+  const dividends = useDividends(address, portfolio.units, portfolio.holdings, buys);
 
   if (holding) return <AuthHold><HomeSkeleton /></AuthHold>;
 
@@ -86,14 +93,14 @@ export function HomeView() {
                 range={range}
                 onRange={setRange}
               />
-              <NairaShield address={address} valueUsd={portfolio.totals?.valueUsd ?? null} />
-              <EarnCard address={address} readOnly={!!viewAddress} />
+              <NairaShield activity={activity} valueUsd={portfolio.totals?.valueUsd ?? null} />
+              <EarnCard address={address} readOnly={!!viewAddress} position={position} />
               {portfolio.holdings === null ? (
                 <span className="block h-40 animate-pulse rounded-card bg-line" aria-hidden="true" />
-              ) : portfolio.holdings.length ? (
+              ) : portfolio.holdings.length || earnUsd > 0 ? (
                 <>
-                  <Allocation holdings={portfolio.holdings} />
-                  <HoldingsList holdings={portfolio.holdings} currency={currency} dividends={dividends} />
+                  <Allocation holdings={portfolio.holdings} earnUsd={earnUsd} />
+                  {portfolio.holdings.length > 0 && <HoldingsList holdings={portfolio.holdings} currency={currency} dividends={dividends} />}
                 </>
               ) : (
                 <EmptyPortfolio onAddMoney={openAdd} />

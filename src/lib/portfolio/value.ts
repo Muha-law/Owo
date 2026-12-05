@@ -68,6 +68,15 @@ export function portfolioTotals(holdings: Holding[]): PortfolioTotals {
   return { valueUsd, valueNgn, change24hUsd, change24hPct: previous > 0 ? (change24hUsd / previous) * 100 : null, unpriced };
 }
 
+/** Adds USDC in Earn (dollars, no 24h move) to the totals; naira at USDC's NGN price, else the portfolio's own rate. */
+export function addEarn(t: PortfolioTotals, earnUsd: number, usdcNgn: number | null): PortfolioTotals {
+  if (earnUsd <= 0) return t;
+  const ngnPerUsd = usdcNgn ?? (t.valueUsd > 0 ? t.valueNgn / t.valueUsd : 0);
+  const valueUsd = t.valueUsd + earnUsd;
+  const previous = valueUsd - t.change24hUsd;
+  return { ...t, valueUsd, valueNgn: t.valueNgn + earnUsd * ngnPerUsd, change24hPct: previous > 0 ? (t.change24hUsd / previous) * 100 : null };
+}
+
 export type PricePoint = [number, number]; // [unix ms, USD]
 
 /**

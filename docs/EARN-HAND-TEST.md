@@ -20,7 +20,8 @@ about 0.0015 SOL once, to set up your jlUSDC account). Note your USDC balance on
 - [ ] Optional: tap **Confirm deposit $0.50**, then **reject** in the wallet → "You cancelled … Nothing was sent".
 - [ ] Review again, confirm and approve. Expected within ~20 s: **Deposited $0.50 to Earn** with **View on Solscan**.
 - [ ] Solscan: a successful transaction calling Jupiter Lend (`jup3YeL8…`), your USDC −0.5, jlUSDC + about 0.466.
-- [ ] Home: In Earn about **$0.50**, your USDC $0.50 lower. (Total value doesn't include Earn yet; that's known.)
+- [ ] Home: In Earn about **$0.50**, your USDC $0.50 lower, **Total value about the same as before** (Earn is counted),
+      and "Where your money is" shows an **Earning** share.
 - [ ] Activity: a row **Moved $0.50 to Earn**, "Jupiter Lend", linking to the same transaction.
 
 ## 3. Earned so far (the next day is fine)
