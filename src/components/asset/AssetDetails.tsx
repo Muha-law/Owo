@@ -49,7 +49,18 @@ function About({ text }: { text: string }) {
   );
 }
 
-export function AssetDetails({ detail, mint, multiplier = null }: { detail: AssetDetail | null; mint: string; multiplier?: number | null }) {
+export function AssetDetails({
+  detail,
+  mint,
+  multiplier = null,
+  issuerUrl = null,
+}: {
+  detail: AssetDetail | null;
+  mint: string;
+  multiplier?: number | null;
+  /** The issuer's own page for this token, to check it's genuine. */
+  issuerUrl?: string | null;
+}) {
   const launch = multiplier === null ? undefined : launchDividendPct(multiplier);
   const m = detail?.market;
   const liq = detail?.liquidity;
@@ -122,6 +133,24 @@ export function AssetDetails({ detail, mint, multiplier = null }: { detail: Asse
             <span aria-hidden="true">&nbsp;↗</span>
           </a>
         </span>
+        {issuerUrl && (
+          <span className="mt-2 flex w-full flex-col gap-1.5 border-t border-line-soft pt-3">
+            <span className="text-[13px] text-muted">Check it&apos;s genuine</span>
+            <a
+              href={issuerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 w-fit items-center rounded-button border border-line px-3 text-sm font-semibold"
+            >
+              Issuer&apos;s page (Backed, maker of xStocks)<span className="sr-only"> (opens in a new tab)</span>
+              <span aria-hidden="true">&nbsp;↗</span>
+            </a>
+            <span className="text-xs text-subtle">
+              Backed&apos;s official page for this token, with its legal documents. It asks you to confirm a few legal points first. On
+              Solscan, the token address above should show the same xStock name.
+            </span>
+          </span>
+        )}
       </section>
       </div>
     </div>

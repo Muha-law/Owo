@@ -20,6 +20,7 @@ import { AssetTradeBar, AssetTradePanel } from "@/components/trade/AssetTrade";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Explain } from "@/components/ui/Explain";
 import { NotifyMeAt } from "@/components/alerts/Alerts";
+import { issuerPage } from "@/lib/assets/issuerPage";
 
 const REFRESH_MS = 30_000;
 // Literal list (not imported from charts.ts) so the client bundle doesn't pull in server config code.
@@ -224,7 +225,7 @@ export function AssetView({ asset, canBuy = true }: { asset: Asset; canBuy?: boo
               <FairPriceCard fairPrice={fairPrice} marketOpen={marketOpen} />
             ))}
 
-          <AssetDetails detail={detail} mint={asset.solanaMint} multiplier={multiplier} />
+          <AssetDetails detail={detail} mint={asset.solanaMint} multiplier={multiplier} issuerUrl={issuerPage(asset)} />
         </div>
 
         {asset.kind !== "cash" && (
