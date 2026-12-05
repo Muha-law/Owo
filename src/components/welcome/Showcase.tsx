@@ -243,7 +243,7 @@ function OrderCard({ o, q }: { o: Order; q: Live[string] | undefined }) {
           Buy ${o.amt} of {a.name}
         </span>
         <span className="text-xs text-muted tabular-nums">
-          {q?.price ? `≈ ${(o.amt / q.price).toFixed(4)} ${a.ticker} at ${formatUsd(q.price)}` : `${a.ticker} · fractions from $1`}
+          {q?.price ? `≈ ${(o.amt / q.price).toFixed(4)} ${a.ticker} at ${formatUsd(q.price)}` : `${a.ticker} · fractions from $0.50`}
         </span>
       </span>
     </div>
