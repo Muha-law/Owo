@@ -1,9 +1,9 @@
 import { inMemory, redis } from "@/lib/interest/store";
 
 /**
- * Feature toggles, in Upstash, read at request time: flipping one needs no redeploy. Preview deployments share the
- * production Upstash, so they keep their own hash (`flags:preview`) and defaults: toggling a preview never changes
- * production, and merging never switches a feature on there.
+ * Feature toggles, in Upstash, read at request time: flipping one needs no redeploy. Previews and local dev share the
+ * production Upstash, so only production uses `flags`; everything else uses `flags:preview`. Toggling a preview (or
+ * local /admin) never changes production, and merging never switches a feature on there. Previews default Payday on.
  */
 export const FLAG_DEFAULTS = { payday_enabled: false } as const;
 const PREVIEW_DEFAULTS: Record<Flag, boolean> = { payday_enabled: true };
@@ -11,7 +11,7 @@ export type Flag = keyof typeof FLAG_DEFAULTS;
 export const isFlag = (v: unknown): v is Flag => typeof v === "string" && Object.hasOwn(FLAG_DEFAULTS, v);
 
 const preview = () => process.env.VERCEL_ENV === "preview";
-const KEY = () => (preview() ? "flags:preview" : "flags");
+const KEY = () => (process.env.VERCEL_ENV === "production" ? "flags" : "flags:preview");
 const mem = new Map<Flag, boolean>();
 
 export async function readFlags(): Promise<Record<Flag, boolean>> {
