@@ -1,6 +1,7 @@
 import { clientIp, createRateLimiter } from "@/lib/api/rateLimit";
 import { errorJson, errorResponse } from "@/lib/api/respond";
 import { parseExecuteRequest } from "@/lib/trade/executeRequest";
+import { count, later } from "@/lib/stats/store";
 import { executeTrade } from "@/lib/trade/service";
 
 const limit = createRateLimiter(10, 60_000);
@@ -22,7 +23,9 @@ export async function POST(request: Request) {
   }
   const { asset, side, signedTransaction, requestId } = parsed.value;
   try {
-    return Response.json(await executeTrade(asset, side, signedTransaction, requestId), { headers: { "cache-control": "no-store" } });
+    const result = await executeTrade(asset, side, signedTransaction, requestId);
+    if (result.status === "success") later(() => count(side === "buy" ? "buys" : "sells", result.usd ?? undefined));
+    return Response.json(result, { headers: { "cache-control": "no-store" } });
   } catch (err) {
     return errorResponse(err);
   }

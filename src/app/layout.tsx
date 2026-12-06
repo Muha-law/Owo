@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { PrivySession } from "@/components/auth/PrivySession";
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full bg-bg font-sans text-ink">
         <PrivySession>{children}</PrivySession>
         <ServiceWorker />
+        <Analytics />
       </body>
     </html>
   );

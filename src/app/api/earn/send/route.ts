@@ -2,6 +2,7 @@ import { isAddress } from "@solana/kit";
 import { clientIp, createRateLimiter } from "@/lib/api/rateLimit";
 import { errorJson, errorResponse } from "@/lib/api/respond";
 import { LEND_PROGRAM } from "@/lib/earn/lend";
+import { count, later } from "@/lib/stats/store";
 import { checkSignedWithdraw, sendWithdraw } from "@/lib/withdraw/send";
 import { ATA_PROGRAM, COMPUTE_BUDGET_PROGRAM } from "@/lib/withdraw/rules";
 
@@ -17,7 +18,7 @@ const EARN_PROGRAMS = new Set([COMPUTE_BUDGET_PROGRAM, ATA_PROGRAM, LEND_PROGRAM
 export async function POST(request: Request) {
   const allowed = limit(clientIp(request));
   if (!allowed.ok) return errorJson(429, "rate_limited", "Too many requests. Try again in a minute.", { "retry-after": String(allowed.retryAfterSeconds) });
-  const body = (await request.json().catch(() => null)) as { from?: unknown; signedTransaction?: unknown; lastValidBlockHeight?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { from?: unknown; signedTransaction?: unknown; lastValidBlockHeight?: unknown; kind?: unknown; usd?: unknown } | null;
   const { from, signedTransaction, lastValidBlockHeight } = body ?? {};
   const problem =
     typeof from !== "string" || !isAddress(from)
@@ -32,7 +33,11 @@ export async function POST(request: Request) {
     return errorJson(400, "invalid_earn", "Invalid earn request");
   }
   try {
-    return Response.json(await sendWithdraw(signedTransaction as string, lastValidBlockHeight as number), { headers: { "cache-control": "no-store" } });
+    const result = await sendWithdraw(signedTransaction as string, lastValidBlockHeight as number);
+    // Stats only: the dollar figure is what the app showed, capped at the beta limit.
+    const usd = typeof body?.usd === "number" && body.usd > 0 && body.usd <= 500 ? body.usd : undefined;
+    if (result.status === "success" && body?.kind === "deposit") later(() => count("earn_deposits", usd));
+    return Response.json(result, { headers: { "cache-control": "no-store" } });
   } catch (err) {
     return errorResponse(err);
   }

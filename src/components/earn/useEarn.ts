@@ -139,7 +139,8 @@ export function useEarn(address: string | null, readOnly: boolean, position: Ear
     const res = await fetch("/api/earn/send", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ from: address, signedTransaction: toBase64(signed), lastValidBlockHeight: built.b.lastValidBlockHeight }),
+      // kind and usd only feed the admin counters (Earn deposits).
+      body: JSON.stringify({ from: address, signedTransaction: toBase64(signed), lastValidBlockHeight: built.b.lastValidBlockHeight, kind: mode, usd: Number(amount) || undefined }),
     }).catch(() => null);
     setVersion((n) => n + 1);
     position.refresh();

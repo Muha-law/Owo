@@ -26,12 +26,14 @@ export async function redis<T>(command: (string | number)[]): Promise<T> {
 /** Development without Redis: callers keep data in memory instead. */
 export const inMemory = () => !redisConfig() && process.env.NODE_ENV !== "production";
 
-export async function addInterest(assetId: string, userId: string): Promise<void> {
+/** True if this user wasn't on the list yet. */
+export async function addInterest(assetId: string, userId: string): Promise<boolean> {
   if (inMemory()) {
+    const had = memory.get(key(assetId))?.has(userId) ?? false;
     memory.set(key(assetId), (memory.get(key(assetId)) ?? new Set()).add(userId));
-    return;
+    return !had;
   }
-  await redis(["SADD", key(assetId), userId]);
+  return (await redis<number>(["SADD", key(assetId), userId])) === 1;
 }
 
 export async function interestOf(userId: string, assetIds: readonly string[]): Promise<string[]> {

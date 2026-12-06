@@ -102,6 +102,12 @@ export function ProfileView() {
         <Row title="Alerts" note="Push notifications for a price, the naira rate or the Earn rate.">
           <AlertsPanel />
         </Row>
+        <Row
+          title="Privacy"
+          note="owó counts page visits with Vercel Web Analytics: no cookies, no personal data. For product numbers we keep totals only, such as how many buys happened; your wallet is never stored in readable form."
+        >
+          <span className="text-sm text-muted">Nothing to set.</span>
+        </Row>
         <Row title="Account" note={[session.displayName, session.email ?? "No email linked"].filter(Boolean).join(" · ")}>
           <button
             type="button"
