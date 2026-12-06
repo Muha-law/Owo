@@ -3,12 +3,14 @@ import {
   appendTransactionMessageInstructions,
   blockhash as toBlockhash,
   compileTransaction,
+  compressTransactionMessageUsingAddressLookupTables,
   createNoopSigner,
   createTransactionMessage,
   getBase64EncodedWireTransaction,
   pipe,
   setTransactionMessageFeePayerSigner,
   setTransactionMessageLifetimeUsingBlockhash,
+  type AddressesByLookupTableAddress,
   type Instruction,
 } from "@solana/kit";
 import { rpc } from "@/lib/solana/balances";
@@ -47,7 +49,9 @@ export async function buildUserTx(
   priorityAccounts: string[],
   tag: string,
   tail: (priorityLamports: number) => Instruction[] = () => [],
-  rpcUrl?: string
+  rpcUrl?: string,
+  /** Lookup tables to compress with (a Jupiter swap needs them to fit). */
+  lookupTables: AddressesByLookupTableAddress = {}
 ): Promise<UserTx> {
   const signer = createNoopSigner(address(feePayer));
   const blockhash = await rpc<{ value: { blockhash: string; lastValidBlockHeight: number } }>("getLatestBlockhash", [{ commitment: "confirmed" }], rpcUrl);
@@ -62,7 +66,8 @@ export async function buildUserTx(
               { blockhash: toBlockhash(blockhash.value.blockhash), lastValidBlockHeight: BigInt(blockhash.value.lastValidBlockHeight) },
               m
             ),
-          (m) => appendTransactionMessageInstructions([computeLimit(units), computePrice(micro), ...instructions, ...extra], m)
+          (m) => appendTransactionMessageInstructions([computeLimit(units), computePrice(micro), ...instructions, ...extra], m),
+          (m) => compressTransactionMessageUsingAddressLookupTables(m, lookupTables)
         )
       )
     );

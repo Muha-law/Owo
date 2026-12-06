@@ -7,6 +7,8 @@ export interface SponsorNetwork {
   /** Circle's USDC on that cluster (developers.circle.com/stablecoins/usdc-contract-addresses). */
   usdcMint: string;
   privyChain: "solana:devnet" | "solana:mainnet";
+  /** SPONSOR_SWAPS=on: sponsored Jupiter swaps (/build). Off by default; /order + /execute stays the trade path. */
+  swaps: boolean;
 }
 
 const DEVNET_USDC_MINT = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU";
@@ -18,8 +20,9 @@ const DEVNET_USDC_MINT = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU";
  */
 export function sponsorNetwork(env: Record<string, string | undefined> = process.env): SponsorNetwork | null {
   if (env.NODE_ENV === "production" || !env.SPONSOR_SECRET_KEY) return null;
+  const swaps = env.SPONSOR_SWAPS === "on";
   if (env.SPONSOR_NETWORK === "devnet")
-    return { name: "devnet", rpcUrl: "https://api.devnet.solana.com", usdcMint: DEVNET_USDC_MINT, privyChain: "solana:devnet" };
-  if (env.SPONSOR_NETWORK === "mainnet") return { name: "mainnet", rpcUrl: solanaRpcUrl(), usdcMint: USDC_MINT, privyChain: "solana:mainnet" };
+    return { name: "devnet", rpcUrl: "https://api.devnet.solana.com", usdcMint: DEVNET_USDC_MINT, privyChain: "solana:devnet", swaps };
+  if (env.SPONSOR_NETWORK === "mainnet") return { name: "mainnet", rpcUrl: solanaRpcUrl(), usdcMint: USDC_MINT, privyChain: "solana:mainnet", swaps };
   return null;
 }

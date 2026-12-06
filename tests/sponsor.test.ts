@@ -4,6 +4,7 @@ import {
   appendTransactionMessageInstructions,
   blockhash,
   compileTransaction,
+  compressTransactionMessageUsingAddressLookupTables,
   createNoopSigner,
   createTransactionMessage,
   generateKeyPairSigner,
@@ -17,15 +18,17 @@ import {
 import { getTransferSolInstruction } from "@solana-program/system";
 import { getCreateAssociatedTokenIdempotentInstruction, getTransferCheckedInstruction } from "@solana-program/token";
 import { LEND_PROGRAM } from "@/lib/earn/lend";
+import { TOKEN_2022_PROGRAM_ID } from "@/lib/solana/balances";
+import { macContext } from "@/lib/sponsor/build";
 import { sponsorNetwork } from "@/lib/sponsor/network";
 import { repaymentRaw } from "@/lib/sponsor/price";
 import { SPONSORED_PER_HOUR, takeSponsorSlot } from "@/lib/sponsor/rateLimit";
-import { checkSponsoredMessage, judgeSimulation } from "@/lib/sponsor/verify";
+import { checkSponsoredMessage, JUPITER_PROGRAM, judgeSimulation } from "@/lib/sponsor/verify";
 import { macMatches, macOf } from "@/lib/sponsor/wallet";
 
 // Fresh random addresses (no funds); the mints are Circle's devnet and mainnet USDC.
 const fresh = async (): Promise<Address> => (await generateKeyPairSigner()).address;
-const [FEE, FEE_ATA, USER, USER_ATA, DEST, DEST_ATA] = await Promise.all([fresh(), fresh(), fresh(), fresh(), fresh(), fresh()]);
+const [FEE, FEE_ATA, USER, USER_ATA, DEST, DEST_ATA, TABLE, POOL] = await Promise.all([fresh(), fresh(), fresh(), fresh(), fresh(), fresh(), fresh(), fresh()]);
 const MINT: Address = address("4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU");
 const OTHER_MINT: Address = address("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
 const opts = { feeWallet: FEE, feeAta: FEE_ATA, usdcMint: MINT, kind: "withdraw" as const };
@@ -36,13 +39,15 @@ const send = (amount = BigInt(100_000)) => getTransferCheckedInstruction({ sourc
 const repay = (amount = BigInt(10_000), mint = MINT) => getTransferCheckedInstruction({ source: USER_ATA, mint, destination: FEE_ATA, authority: user, amount, decimals: 6 });
 const createDest = getCreateAssociatedTokenIdempotentInstruction({ payer: fee, ata: DEST_ATA, owner: DEST, mint: MINT });
 
-function message(instructions: Instruction[], payer = FEE) {
+/** `table`: a lookup table's addresses; the message loads any of them it can from the table. */
+function message(instructions: Instruction[], payer = FEE, table: Address[] = []) {
   const tx = compileTransaction(
     pipe(
       createTransactionMessage({ version: 0 }),
       (m) => setTransactionMessageFeePayerSigner(createNoopSigner(payer), m),
       (m) => setTransactionMessageLifetimeUsingBlockhash({ blockhash: blockhash("11111111111111111111111111111111"), lastValidBlockHeight: BigInt(1) }, m),
-      (m) => appendTransactionMessageInstructions(instructions, m)
+      (m) => appendTransactionMessageInstructions(instructions, m),
+      (m) => compressTransactionMessageUsingAddressLookupTables(m, table.length ? { [TABLE]: table } : {})
     )
   );
   return { bytes: new Uint8Array(tx.messageBytes), compiled: getCompiledTransactionMessageDecoder().decode(tx.messageBytes) };
@@ -67,6 +72,10 @@ describe("sponsorNetwork", () => {
     expect(sponsorNetwork({ SPONSOR_NETWORK: "devnet", NODE_ENV: "development" })).toBeNull();
     expect(sponsorNetwork({ ...secret, NODE_ENV: "development" })).toBeNull();
   });
+  it("keeps sponsored swaps off unless SPONSOR_SWAPS=on", () => {
+    expect(sponsorNetwork({ ...secret, SPONSOR_NETWORK: "devnet", NODE_ENV: "development" })?.swaps).toBe(false);
+    expect(sponsorNetwork({ ...secret, SPONSOR_NETWORK: "devnet", NODE_ENV: "development", SPONSOR_SWAPS: "on" })?.swaps).toBe(true);
+  });
 });
 
 describe("sponsor MAC", () => {
@@ -78,6 +87,13 @@ describe("sponsor MAC", () => {
     expect(macMatches(bytes, "mainnet|withdraw|10806", mac)).toBe(false); // other network
     expect(macMatches(message([send(), repay(BigInt(1))]).bytes, "devnet|withdraw|10806", mac)).toBe(false); // repayment lowered
     expect(macMatches(bytes, "devnet|withdraw|10806", "short")).toBe(false);
+  });
+  it("binds the transaction type, so a withdraw's MAC doesn't pass as a swap", () => {
+    const net = { name: "mainnet" as const, rpcUrl: "", usdcMint: "", privyChain: "solana:mainnet" as const, swaps: true };
+    const { bytes } = message([send(), repay()]);
+    const mac = macOf(bytes, macContext(net, "withdraw", 10_806));
+    expect(macMatches(bytes, macContext(net, "withdraw", 10_806), mac)).toBe(true);
+    expect(macMatches(bytes, macContext(net, "swap", 10_806), mac)).toBe(false);
   });
 });
 
@@ -113,6 +129,50 @@ describe("checkSponsoredMessage", () => {
     const m = message([lend, repay()]).compiled;
     expect(checkSponsoredMessage(m, { ...opts, kind: "earn" })).toEqual({ repaidRaw: BigInt(10_000) });
     expect(checkSponsoredMessage(m, opts)).toBe("calls a program this transaction type doesn't use");
+  });
+});
+
+describe("checkSponsoredMessage on swaps (lookup tables)", () => {
+  const swapOpts = { ...opts, kind: "swap" as const };
+  // A stand-in Jupiter swap: the user signs, a pool account and the user's accounts come from the lookup table.
+  const jupiter = (extra: { address: Address; role: number }[] = []): Instruction => ({
+    programAddress: address(JUPITER_PROGRAM),
+    accounts: [{ address: USER, role: 2 }, { address: USER_ATA, role: 1 }, { address: POOL, role: 1 }, ...extra],
+    data: new Uint8Array([187]),
+  });
+  const createXstock = getCreateAssociatedTokenIdempotentInstruction({ payer: fee, ata: DEST_ATA, owner: USER, mint: MINT, tokenProgram: address(TOKEN_2022_PROGRAM_ID) });
+  /** What the send reads from the chain: the table's addresses at the message's indexes, writable then read-only. */
+  const lookupsOf = (m: ReturnType<typeof message>["compiled"], table: Address[]) =>
+    "addressTableLookups" in m ? (m.addressTableLookups ?? []).flatMap((t) => [...t.writableIndexes, ...t.readonlyIndexes]).map((i) => table[i]) : [];
+
+  it("accepts a Jupiter swap that loads accounts from a table, with the fee wallet only paying rent", () => {
+    const table = [POOL, DEST_ATA];
+    const m = message([createXstock, jupiter(), repay()], FEE, table).compiled;
+    const lookups = lookupsOf(m, table);
+    expect(lookups.length).toBeGreaterThan(0); // really uses the table
+    expect(checkSponsoredMessage(m, { ...swapOpts, lookups })).toEqual({ repaidRaw: BigInt(10_000) });
+  });
+  it("refuses the fee wallet's USDC account hidden in a lookup table and used by the swap", () => {
+    const table = [POOL, FEE_ATA];
+    const m = message([jupiter([{ address: FEE_ATA, role: 1 }]), repay()], FEE, table).compiled;
+    const lookups = lookupsOf(m, table);
+    expect(lookups).toContain(FEE_ATA); // hidden in the table, not a static key
+    expect(checkSponsoredMessage(m, { ...swapOpts, lookups })).toBe("uses the fee wallet's USDC account beyond the repayment");
+  });
+  it("refuses the fee wallet inside the swap instruction (seen on Manifest-routed sells)", () => {
+    expect(checkSponsoredMessage(message([jupiter([{ address: FEE, role: 1 }]), repay()]).compiled, swapOpts)).toBe("uses the fee wallet beyond paying fees and rent");
+  });
+  it("refuses lookup tables on a withdraw, unresolved tables, and short resolutions", () => {
+    const table = [POOL];
+    const m = message([jupiter(), repay()], FEE, table).compiled;
+    expect(checkSponsoredMessage(m, { ...opts, lookups: [POOL] })).toBe("uses address lookup tables");
+    expect(checkSponsoredMessage(m, swapOpts)).toBe("uses address lookup tables");
+    expect(checkSponsoredMessage(m, { ...swapOpts, lookups: [] })).toBe("an account couldn't be resolved");
+  });
+  it("lets a swap call Jupiter but not the System program (a /submit tip or SOL transfer from the fee wallet)", () => {
+    expect(checkSponsoredMessage(message([jupiter(), repay()]).compiled, opts)).toBe("calls a program this transaction type doesn't use");
+    const tip = getTransferSolInstruction({ source: fee, destination: DEST, amount: BigInt(1_000_000) });
+    expect(checkSponsoredMessage(message([jupiter(), tip, repay()]).compiled, swapOpts)).toBe("calls a program this transaction type doesn't use");
   });
 });
 

@@ -75,6 +75,44 @@ export function getOrder(p: OrderParams): Promise<JupiterOrder> {
   return order;
 }
 
+/** An instruction as /build returns it. */
+export interface BuildInstruction {
+  programId: string;
+  accounts: { pubkey: string; isWritable: boolean; isSigner: boolean }[];
+  /** base64 */
+  data: string;
+}
+
+/** Fields we use from GET /build (developers.jup.ag/docs/api-reference/swap/build): raw instructions, Metis routing only. */
+export interface BuildResponse {
+  inAmount: string;
+  outAmount: string;
+  otherAmountThreshold: string;
+  setupInstructions: BuildInstruction[];
+  swapInstruction: BuildInstruction;
+  cleanupInstruction: BuildInstruction | null;
+  otherInstructions: BuildInstruction[];
+  addressesByLookupTableAddress: Record<string, string[]> | null;
+}
+
+/**
+ * GET /build with a separate fee payer. `maxBytes` budgets the bare swap so our repayment, compute limit and the fee
+ * wallet's signature still fit in 1232 bytes. No SOL wrapping: we only swap USDC and xStocks.
+ */
+export function buildSwap(p: OrderParams & { taker: string; payer: string; maxBytes: number }): Promise<BuildResponse> {
+  const query = new URLSearchParams({
+    inputMint: p.inputMint,
+    outputMint: p.outputMint,
+    amount: p.amount,
+    slippageBps: String(p.slippageBps),
+    taker: p.taker,
+    payer: p.payer,
+    maxBytes: String(p.maxBytes),
+    wrapAndUnwrapSol: "false",
+  });
+  return call<BuildResponse>(`/build?${query}`);
+}
+
 /** POST /execute: Jupiter lands and confirms the signed transaction. */
 export interface ExecuteResponse {
   status: "Success" | "Failed";

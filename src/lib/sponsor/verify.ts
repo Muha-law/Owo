@@ -1,6 +1,10 @@
 import type { getCompiledTransactionMessageDecoder } from "@solana/kit";
 import { LEND_PROGRAM } from "@/lib/earn/lend";
+import { TOKEN_2022_PROGRAM_ID } from "@/lib/solana/balances";
 import { ATA_PROGRAM, COMPUTE_BUDGET_PROGRAM, SPL_TOKEN_PROGRAM } from "@/lib/withdraw/rules";
+
+/** Jupiter's swap program (the one /build's swapInstruction calls). */
+export const JUPITER_PROGRAM = "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4";
 
 type CompiledMessage = ReturnType<ReturnType<typeof getCompiledTransactionMessageDecoder>["decode"]>;
 
@@ -11,6 +15,8 @@ export const MAX_SPONSOR_LAMPORTS = 5_000_000;
 export const SPONSOR_PROGRAMS = {
   withdraw: new Set([COMPUTE_BUDGET_PROGRAM, ATA_PROGRAM, SPL_TOKEN_PROGRAM]),
   earn: new Set([COMPUTE_BUDGET_PROGRAM, ATA_PROGRAM, SPL_TOKEN_PROGRAM, LEND_PROGRAM]),
+  // No System program: no SOL wrapping and no /submit tip, which the fee wallet would have to pay.
+  swap: new Set([COMPUTE_BUDGET_PROGRAM, ATA_PROGRAM, SPL_TOKEN_PROGRAM, TOKEN_2022_PROGRAM_ID, JUPITER_PROGRAM]),
 } as const;
 export type SponsorKind = keyof typeof SPONSOR_PROGRAMS;
 
@@ -21,21 +27,26 @@ const u64le = (d: { buffer: ArrayBufferLike; byteOffset: number }, at: number) =
  * Static checks on a sponsored transaction's message, before the fee wallet signs. Once it signs, every instruction
  * that lists it is authorised, so it may appear only as the fee payer (account 0) or as the payer (first account) of
  * an associated-token-account create. Its USDC account may appear only as the destination of exactly one USDC
- * TransferChecked: the user's repayment. Returns the repaid amount, or why the transaction is refused.
+ * TransferChecked: the user's repayment. Swaps use lookup tables: `lookups` are their addresses as read from the chain
+ * (writable then read-only, the runtime's order), so accounts loaded from a table are checked like the rest.
+ * Returns the repaid amount, or why the transaction is refused.
  */
 export function checkSponsoredMessage(
   message: CompiledMessage,
-  o: { feeWallet: string; feeAta: string; usdcMint: string; kind: SponsorKind }
+  o: { feeWallet: string; feeAta: string; usdcMint: string; kind: SponsorKind; lookups?: readonly string[] }
 ): { repaidRaw: bigint } | string {
   if (message.version === 1) return "unexpected transaction version"; // we build version 0
-  const keys = message.staticAccounts as readonly string[];
-  if (keys[0] !== o.feeWallet) return "fee payer isn't the fee wallet";
-  if ("addressTableLookups" in message && message.addressTableLookups?.length) return "uses address lookup tables"; // our own builds never do
+  const statics = message.staticAccounts as readonly string[];
+  if (statics[0] !== o.feeWallet) return "fee payer isn't the fee wallet";
+  const usesTables = "addressTableLookups" in message && !!message.addressTableLookups?.length;
+  if (usesTables && (o.kind !== "swap" || !o.lookups)) return "uses address lookup tables"; // only Jupiter swaps need them
+  const keys = usesTables ? [...statics, ...o.lookups!] : statics;
   const allowed = SPONSOR_PROGRAMS[o.kind];
   let repaid: bigint | null = null;
   for (const ix of message.instructions) {
-    const program = keys[ix.programAddressIndex];
+    const program = statics[ix.programAddressIndex]; // programs can't come from a lookup table
     if (!program || !allowed.has(program)) return "calls a program this transaction type doesn't use";
+    if ((ix.accountIndices ?? []).some((i) => i >= keys.length)) return "an account couldn't be resolved"; // never check blind
     const accounts = (ix.accountIndices ?? []).map((i) => keys[i]);
     const data = ix.data ?? new Uint8Array();
     const isRepayment =

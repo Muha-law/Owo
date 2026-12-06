@@ -6,5 +6,5 @@ import { sponsorNetwork } from "@/lib/sponsor/network";
 export default function SponsorTestPage() {
   const net = sponsorNetwork();
   if (!net) notFound();
-  return <SponsorTest network={net.name} />;
+  return <SponsorTest network={net.name} swaps={net.swaps} />;
 }
