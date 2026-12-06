@@ -16,11 +16,13 @@ import { buildUserTx } from "@/lib/solana/userTx";
 import { USDC_DECIMALS } from "@/lib/trade/config";
 import { sendWithdraw } from "@/lib/withdraw/send";
 import type { SponsorNetwork } from "./network";
+import { buildSponsoredSwap, type SwapRequest } from "./swap";
 import { repaymentRaw, SIGNATURE_LAMPORTS } from "./price";
+import type { SponsorKind } from "./verify";
 import { macOf, sponsorSigner } from "./wallet";
 
 /** A sponsored-fee test action: $0.01 to yourself, or a USDC withdraw to a wallet address. */
-export type SponsorAction = { type: "self" } | { type: "withdraw"; to: string; amountRaw: bigint };
+export type SponsorAction = { type: "self" } | { type: "withdraw"; to: string; amountRaw: bigint } | { type: "swap"; swap: Omit<SwapRequest, "taker"> };
 
 export type SponsorBuild =
   | {
@@ -38,13 +40,16 @@ export type SponsorBuild =
       setupRaw?: string;
       repaymentRaw?: string;
       feeWallet?: string;
+      /** Sponsored swaps only, raw units: what goes in, the quoted output, and the least it can be after slippage. */
+      swap?: { inAmount: string; outAmount: string; minOut: string };
     }
   | { ok: false; error: string };
 
 const SELF_TEST_RAW = BigInt(10_000);
 const TOKEN_ACCOUNT_BYTES = 165;
 
-export const macContext = (net: SponsorNetwork, quotedLamports: number) => `${net.name}|withdraw|${quotedLamports}`;
+/** What the MAC binds besides the message: network, transaction type and the lamports the repayment was priced for. */
+export const macContext = (net: SponsorNetwork, kind: SponsorKind, quotedLamports: number) => `${net.name}|${kind}|${quotedLamports}`;
 
 async function accountOwner(net: SponsorNetwork, a: string): Promise<string | null> {
   const r = await rpc<{ value: { owner: string } | null }>("getAccountInfo", [a, { encoding: "base64", dataSlice: { offset: 0, length: 0 }, commitment: "confirmed" }], net.rpcUrl);
@@ -57,7 +62,7 @@ async function usdcBalance(net: SponsorNetwork, ata: string): Promise<bigint | n
 }
 
 /** The fee wallet's own USDC account (repayments land there). Created once, paid by owó, signed by the fee wallet alone. */
-async function ensureFeeAta(net: SponsorNetwork, sponsor: KeyPairSigner, feeAta: Address): Promise<string | null> {
+export async function ensureFeeAta(net: SponsorNetwork, sponsor: KeyPairSigner, feeAta: Address): Promise<string | null> {
   if (await accountOwner(net, feeAta)) return null;
   const create = getCreateAssociatedTokenIdempotentInstruction({ payer: createNoopSigner(sponsor.address), ata: feeAta, owner: sponsor.address, mint: address(net.usdcMint) });
   const tx = await buildUserTx(sponsor.address, [create], [feeAta], "sponsor-setup", undefined, net.rpcUrl);
@@ -77,6 +82,13 @@ export async function buildSponsorAction(net: SponsorNetwork, from: string, acti
   if (sponsored && !sponsor) return { ok: false, error: "Sponsoring isn't set up on this server." };
   const user = address(from);
   const mint = address(net.usdcMint);
+  if (action.type === "swap") {
+    if (!sponsor) return { ok: false, error: "Unsponsored swaps use the normal trade path (/order + /execute)." };
+    const [feeAta] = await findAssociatedTokenPda({ owner: sponsor.address, mint, tokenProgram: TOKEN_PROGRAM_ADDRESS });
+    const setupProblem = net.name === "mainnet" ? await ensureFeeAta(net, sponsor, feeAta) : null;
+    if (setupProblem) return { ok: false, error: `Sponsoring unavailable: ${setupProblem}.` };
+    return buildSponsoredSwap(net, sponsor.address, { ...action.swap, taker: from });
+  }
   const [userAta] = await findAssociatedTokenPda({ owner: user, mint, tokenProgram: TOKEN_PROGRAM_ADDRESS });
   const balance = await usdcBalance(net, userAta);
   if (balance === null) return { ok: false, error: `This wallet has no USDC account on ${net.name}.` };
@@ -142,7 +154,7 @@ export async function buildSponsorAction(net: SponsorNetwork, from: string, acti
     privyChain: net.privyChain,
     transaction: tx.transaction,
     lastValidBlockHeight: tx.lastValidBlockHeight,
-    mac: macOf(message, macContext(net, quoted)),
+    mac: macOf(message, macContext(net, "withdraw", quoted)),
     quotedLamports: quoted,
     feeRaw: feeRaw.toString(),
     setupRaw: (repaid - feeRaw).toString(),

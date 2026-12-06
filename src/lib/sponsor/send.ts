@@ -1,6 +1,7 @@
 import {
   address,
   getBase64EncodedWireTransaction,
+  getAddressDecoder,
   getBase64Encoder,
   getCompiledTransactionMessageDecoder,
   getTransactionDecoder,
@@ -12,10 +13,39 @@ import { checkSignedWithdraw, sendWithdraw, type SendResult } from "@/lib/withdr
 import { macContext } from "./build";
 import type { SponsorNetwork } from "./network";
 import { takeSponsorSlot } from "./rateLimit";
-import { checkSponsoredMessage, judgeSimulation } from "./verify";
+import { checkSponsoredMessage, judgeSimulation, type SponsorKind } from "./verify";
 import { macMatches, sponsorSigner } from "./wallet";
 
 export type SponsorSendResult = SendResult | { status: "rejected"; reason: string };
+
+const LOOKUP_TABLE_PROGRAM = "AddressLookupTab1e1111111111111111111111111";
+const LOOKUP_TABLE_HEADER = 56;
+
+/**
+ * The addresses a message loads from lookup tables, read from the chain (not from Jupiter): writable then read-only,
+ * as the runtime orders them. Null if a table is missing, isn't a lookup table, or lacks an index.
+ */
+export async function resolveLookups(message: ReturnType<ReturnType<typeof getCompiledTransactionMessageDecoder>["decode"]>, rpcUrl: string): Promise<string[] | null> {
+  const tables = "addressTableLookups" in message ? (message.addressTableLookups ?? []) : [];
+  if (!tables.length) return [];
+  const r = await rpc<{ value: ({ owner: string; data: [string, string] } | null)[] }>(
+    "getMultipleAccounts",
+    [tables.map((t) => t.lookupTableAddress), { encoding: "base64", commitment: "confirmed" }],
+    rpcUrl
+  );
+  const decoder = getAddressDecoder();
+  const lists = r.value.map((a) => {
+    if (!a || a.owner !== LOOKUP_TABLE_PROGRAM) return null;
+    const d = Buffer.from(a.data[0], "base64");
+    const out: string[] = [];
+    for (let at = LOOKUP_TABLE_HEADER; at + 32 <= d.length; at += 32) out.push(decoder.decode(d.subarray(at, at + 32)));
+    return out;
+  });
+  if (lists.some((l) => !l)) return null;
+  const pick = (key: "writableIndexes" | "readonlyIndexes") => tables.flatMap((t, i) => t[key].map((j) => lists[i]![j]));
+  const all = [...pick("writableIndexes"), ...pick("readonlyIndexes")];
+  return all.some((a) => a === undefined) ? null : all;
+}
 
 /**
  * Checks a user-signed sponsored transaction, then co-signs and sends it. In order: it's the exact message this server
@@ -27,7 +57,7 @@ export type SponsorSendResult = SendResult | { status: "rejected"; reason: strin
 export async function sendSponsored(
   net: SponsorNetwork,
   signed: string,
-  p: { from: string; mac: string; quotedLamports: number; lastValidBlockHeight: number }
+  p: { from: string; mac: string; quotedLamports: number; lastValidBlockHeight: number; kind: Extract<SponsorKind, "withdraw" | "swap"> }
 ): Promise<SponsorSendResult> {
   const sponsor = await sponsorSigner();
   if (!sponsor) return { status: "rejected", reason: "not set up" };
@@ -38,14 +68,16 @@ export async function sendSponsored(
     return { status: "rejected", reason: "doesn't decode" };
   }
   const messageBytes = new Uint8Array(tx.messageBytes);
-  if (!macMatches(messageBytes, macContext(net, p.quotedLamports), p.mac)) return { status: "rejected", reason: "not a transaction this server built" };
+  if (!macMatches(messageBytes, macContext(net, p.kind, p.quotedLamports), p.mac)) return { status: "rejected", reason: "not a transaction this server built" };
   const sigs = tx.signatures as Record<string, Uint8Array | null>;
   if (!sigs[p.from]) return { status: "rejected", reason: "not signed by the user" };
   if (sigs[sponsor.address]) return { status: "rejected", reason: "already signed by the fee wallet" };
 
   const [feeAta] = await findAssociatedTokenPda({ owner: sponsor.address, mint: address(net.usdcMint), tokenProgram: TOKEN_PROGRAM_ADDRESS });
   const message = getCompiledTransactionMessageDecoder().decode(messageBytes);
-  const checked = checkSponsoredMessage(message, { feeWallet: sponsor.address, feeAta, usdcMint: net.usdcMint, kind: "withdraw" });
+  const lookups = await resolveLookups(message, net.rpcUrl);
+  if (!lookups) return { status: "rejected", reason: "a lookup table couldn't be read" };
+  const checked = checkSponsoredMessage(message, { feeWallet: sponsor.address, feeAta, usdcMint: net.usdcMint, kind: p.kind, lookups });
   if (typeof checked === "string") return { status: "rejected", reason: checked };
   if (!(await takeSponsorSlot(p.from))) return { status: "rejected", reason: "rate limited (30 sponsored sends an hour)" };
 
@@ -70,7 +102,7 @@ export async function sendSponsored(
   return sendWithdraw(getBase64EncodedWireTransaction(cosigned), p.lastValidBlockHeight, net.rpcUrl);
 }
 
-/** The fallback: a transaction the user pays SOL for, from `from`, calling only a withdraw's programs. */
+/** The withdraw fallback (swaps fall back to /order + /execute): a transaction the user pays SOL for, from `from`, calling only a withdraw's programs. */
 export async function sendUserPays(net: SponsorNetwork, signed: string, from: string, lastValidBlockHeight: number): Promise<SponsorSendResult> {
   const reason = checkSignedWithdraw(signed, from);
   if (reason) return { status: "rejected", reason };

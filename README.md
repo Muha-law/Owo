@@ -196,7 +196,23 @@ Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md).
     This tested a $0.01 transfer to the user's own address. The path that opens a new account, with the fee wallet
     paying rent, hasn't been tested on-chain.
   - **Earn:** the checks (Jupiter Lend allowed) are unit-tested only. Jupiter Lend isn't deployed on devnet.
-  - **Swaps:** not sponsored yet.
+  - **Swaps (buy/sell): built, not hand-tested.** Behind `SPONSOR_SWAPS=on` (off by default) on `/sponsor-test`,
+    mainnet only: Jupiter and xStocks don't exist on devnet. It uses Jupiter's `/build` with the fee wallet as payer,
+    adds the USDC repayment last, and sends through our own RPC. Jupiter's `/submit` needs a 0.001 SOL tip in every
+    transaction, which the fee wallet would pay, so it isn't used.
+
+    The checks add Jupiter's program to the allowlist and read lookup tables from the chain, so accounts loaded from a
+    table are checked too. They are unit-tested.
+
+    Mainnet simulations with a funded stand-in payer, on 6 Dec 2026, built and simulated without sending:
+    - AAPLx, NVDAx, and TSLAx with a new xStock account: every check passed.
+    - The payer lost exactly the quoted amount (TSLAx: 1,578,727 lamports, repaid $0.11).
+    - The buyer's SOL didn't change.
+
+    Sells are refused before signing for now. Every sell route we tried (Manifest) puts the fee wallet inside the swap
+    instruction, which the checks don't allow, and those sells fall back to the normal Sell.
+
+    The app's Buy and Sell still use `/order` + `/execute`. Swaps need a hand test on mainnet with a funded fee wallet.
   - **Mainnet:** stays on the user-pays-SOL flow until the fee wallet's reserve is funded. Production builds turn
     sponsoring off.
 - Beta trade limits are $0.50 to $500. Until sponsoring reaches mainnet, users need a little SOL for network fees.
