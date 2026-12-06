@@ -209,8 +209,11 @@ Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md).
     - The payer lost exactly the quoted amount (TSLAx: 1,578,727 lamports, repaid $0.11).
     - The buyer's SOL didn't change.
 
-    Sells are refused before signing for now. Every sell route we tried (Manifest) puts the fee wallet inside the swap
-    instruction, which the checks don't allow, and those sells fall back to the normal Sell.
+    Sponsored sells are refused before signing. We tried four xStock sells:
+    - two had a route, through Manifest, which puts the fee wallet inside the swap instruction (the checks don't allow that);
+    - two had no `/build` route at all, since `/build` uses Metis routing only.
+
+    In both cases the user falls back to the normal Sell.
 
     The app's Buy and Sell still use `/order` + `/execute`. Swaps need a hand test on mainnet with a funded fee wallet.
   - **Mainnet:** stays on the user-pays-SOL flow until the fee wallet's reserve is funded. Production builds turn
