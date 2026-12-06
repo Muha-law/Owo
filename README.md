@@ -171,7 +171,7 @@ Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md).
   alerts aren't set up. On iPhone, push works only from the installed Home Screen app (iOS 16.4+).
 - **Languages:** an English / Yoruba / Pidgin / Hausa toggle for Welcome, Home, Explore and Buy/Sell, with financial
   terms reviewed by a native speaker.
-- **Fees in USDC (sponsored network fees), devnet only for now.** owó's fee wallet can pay the SOL network fee and any
+- **Fees in USDC (sponsored network fees), tested on devnet; mainnet pending.** owó's fee wallet can pay the SOL network fee and any
   new account's rent, and the user repays it in USDC inside the same transaction (fee and rent at the SOL price
   + 10%, at least $0.01; shown as "Network fee $0.01, paid in USDC" and "+$0.09 one-time account setup"). Before the
   fee wallet signs, the server checks:
@@ -184,9 +184,17 @@ Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
   If sponsoring can't be built, the user can pay in SOL as before. Once a transaction is signed, there's never an
   automatic resend. A push alert fires when the fee wallet drops under 0.02 SOL. Status:
-  - **Withdraw (USDC transfers):** built for Solana devnet with Circle's devnet USDC, through the dev-only
-    `/sponsor-test` page (`SPONSOR_NETWORK=devnet`). The checks are unit-tested; the devnet hand test with a Privy
-    wallet is pending.
+  - **Withdraw (USDC transfers): tested on devnet.** The checks are unit-tested. A hand test through the dev-only
+    `/sponsor-test` page (`SPONSOR_NETWORK=devnet`, Circle's devnet USDC) went through the full path: build, the
+    user's Privy embedded wallet signs, every server check above passes, the fee wallet co-signs, and the transaction
+    is sent. In
+    [the devnet transaction](https://explorer.solana.com/tx/5GJH54S8hw4WuE845VCVAoYgkJJ5y4v2YojvirxJCz9wMBMWrdQnBDGQm7eAgh25TKwxzpZSMbzuhKnqgJurB5W4?cluster=devnet):
+    - the fee wallet was the fee payer and paid 10,171 lamports;
+    - the user's wallet held 0 SOL before and after;
+    - $0.01 USDC was sent and $0.01 USDC was repaid to the fee wallet.
+
+    This tested a $0.01 transfer to the user's own address. The path that opens a new account, with the fee wallet
+    paying rent, hasn't been tested on-chain.
   - **Earn:** the checks (Jupiter Lend allowed) are unit-tested only. Jupiter Lend isn't deployed on devnet.
   - **Swaps:** not sponsored yet.
   - **Mainnet:** stays on the user-pays-SOL flow until the fee wallet's reserve is funded. Production builds turn
