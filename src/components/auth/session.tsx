@@ -27,7 +27,7 @@ export interface Session {
    * Signs (never sends) a transaction with the user's wallet: embedded wallets sign once the user confirms in our
    * sheet, external wallets (Phantom, Solflare) show their own approval popup. Returns the signed bytes.
    */
-  signTransaction: (transaction: Uint8Array) => Promise<Uint8Array>;
+  signTransaction: (transaction: Uint8Array, chain?: "solana:mainnet" | "solana:devnet") => Promise<Uint8Array>;
   /** The wallet is connected and can sign. Privy lists it a moment after login; confirming before then would fail. */
   canSign: boolean;
   /** Privy access token for our own API (proves who the user is); null when logged out. */

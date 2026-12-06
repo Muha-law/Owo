@@ -23,8 +23,9 @@ export class SolanaRpcError extends Error {
   readonly name = "SolanaRpcError";
 }
 
-export async function rpc<T>(method: string, params: unknown[]): Promise<T> {
-  const res = await fetch(solanaRpcUrl(), {
+/** `url` defaults to our mainnet RPC; sponsored-fee tests pass devnet's. */
+export async function rpc<T>(method: string, params: unknown[], url = solanaRpcUrl()): Promise<T> {
+  const res = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),

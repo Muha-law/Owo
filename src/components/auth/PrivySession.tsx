@@ -58,12 +58,12 @@ function Bridge({ children }: { children: React.ReactNode }) {
     exportWallet: () => exportWallet(wallet ? { address: wallet.address } : undefined),
     canSign: !!connected,
     getAccessToken,
-    signTransaction: async (transaction) => {
+    signTransaction: async (transaction, chain = "solana:mainnet") => {
       if (!connected) throw new Error("Wallet not connected");
       const { signedTransaction } = await signTransaction({
         transaction,
         wallet: connected,
-        chain: "solana:mainnet",
+        chain,
         // Our confirm sheet is the confirmation; Privy's own screen would ask a second time. External wallets
         // always show their popup. Signing only: Jupiter's /execute sends it.
         options: { uiOptions: { showWalletUIs: false } },

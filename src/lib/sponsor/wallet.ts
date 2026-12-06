@@ -13,14 +13,15 @@ export function sponsorSigner(): Promise<KeyPairSigner> | null {
   return signer;
 }
 
-// The server only co-signs a message it built itself: build returns this tag, send checks it.
-const tagOf = (message: Uint8Array) =>
-  createHmac("sha256", `owo-sponsor-mac:${process.env.SPONSOR_SECRET_KEY ?? ""}`).update(message).digest();
+// The server only co-signs a message it built itself: build returns this tag over the message and its context
+// (network, kind, the lamports the repayment was priced for); send checks it, so none of them can be changed.
+const tagOf = (message: Uint8Array, context: string) =>
+  createHmac("sha256", `owo-sponsor-mac:${process.env.SPONSOR_SECRET_KEY ?? ""}`).update(message).update(`|${context}`).digest();
 
-export const macOf = (message: Uint8Array) => tagOf(message).toString("base64url");
+export const macOf = (message: Uint8Array, context: string) => tagOf(message, context).toString("base64url");
 
-export function macMatches(message: Uint8Array, mac: string): boolean {
-  const want = tagOf(message);
+export function macMatches(message: Uint8Array, context: string, mac: string): boolean {
+  const want = tagOf(message, context);
   const given = Buffer.from(mac, "base64url");
   return given.length === want.length && timingSafeEqual(given, want);
 }

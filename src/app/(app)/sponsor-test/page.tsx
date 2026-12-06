@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
 import { SponsorTest } from "@/components/sponsor/SponsorTest";
+import { sponsorNetwork } from "@/lib/sponsor/network";
 
-/** Development-only hand test of sponsored network fees (Phase 1). */
+/** Hand test of sponsored network fees. Only when the server sets SPONSOR_NETWORK; never in production builds. */
 export default function SponsorTestPage() {
-  if (process.env.NODE_ENV === "production") notFound();
-  return <SponsorTest />;
+  const net = sponsorNetwork();
+  if (!net) notFound();
+  return <SponsorTest network={net.name} />;
 }
