@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   address,
   appendTransactionMessageInstructions,
@@ -8,6 +8,7 @@ import {
   createNoopSigner,
   createTransactionMessage,
   generateKeyPairSigner,
+  getAddressEncoder,
   getCompiledTransactionMessageDecoder,
   pipe,
   setTransactionMessageFeePayerSigner,
@@ -23,6 +24,7 @@ import { macContext } from "@/lib/sponsor/build";
 import { sponsorNetwork } from "@/lib/sponsor/network";
 import { repaymentRaw } from "@/lib/sponsor/price";
 import { SPONSORED_PER_HOUR, takeSponsorSlot } from "@/lib/sponsor/rateLimit";
+import { resolveLookups } from "@/lib/sponsor/send";
 import { checkSponsoredMessage, JUPITER_PROGRAM, judgeSimulation } from "@/lib/sponsor/verify";
 import { macMatches, macOf } from "@/lib/sponsor/wallet";
 
@@ -173,6 +175,39 @@ describe("checkSponsoredMessage on swaps (lookup tables)", () => {
     expect(checkSponsoredMessage(message([jupiter(), repay()]).compiled, opts)).toBe("calls a program this transaction type doesn't use");
     const tip = getTransferSolInstruction({ source: fee, destination: DEST, amount: BigInt(1_000_000) });
     expect(checkSponsoredMessage(message([jupiter(), tip, repay()]).compiled, swapOpts)).toBe("calls a program this transaction type doesn't use");
+  });
+});
+
+describe("resolveLookups", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  // An on-chain lookup table account: 56-byte header, then 32-byte addresses.
+  const tableAccount = (addresses: Address[], owner = "AddressLookupTab1e1111111111111111111111111") => ({
+    owner,
+    data: [Buffer.concat([Buffer.alloc(56), ...addresses.map((a) => Buffer.from(getAddressEncoder().encode(a)))]).toString("base64"), "base64"],
+  });
+  const chainReturns = (value: unknown[]) =>
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: { value } })));
+  const table = [POOL, DEST_ATA, USER_ATA];
+  const jup: Instruction = {
+    programAddress: address(JUPITER_PROGRAM),
+    accounts: [{ address: USER, role: 2 }, { address: POOL, role: 1 }, { address: USER_ATA, role: 0 }],
+    data: new Uint8Array([1]),
+  };
+  const m = message([jup, repay()], FEE, table).compiled;
+  const expected = ("addressTableLookups" in m ? (m.addressTableLookups ?? []) : []).flatMap((t) => [...t.writableIndexes, ...t.readonlyIndexes]).map((i) => table[i]);
+
+  it("reads the table from the chain: writable then read-only, at the message's indexes", async () => {
+    chainReturns([tableAccount(table)]);
+    expect(expected.length).toBeGreaterThan(0);
+    expect(await resolveLookups(m, "http://rpc.test")).toEqual(expected);
+  });
+  it("refuses a table that isn't a lookup table, is missing, or is too short", async () => {
+    chainReturns([tableAccount(table, USER)]);
+    expect(await resolveLookups(m, "http://rpc.test")).toBeNull();
+    chainReturns([null]);
+    expect(await resolveLookups(m, "http://rpc.test")).toBeNull();
+    chainReturns([tableAccount([POOL])]);
+    expect(await resolveLookups(m, "http://rpc.test")).toBeNull();
   });
 });
 

@@ -67,7 +67,8 @@ export async function buildUserTx(
               m
             ),
           (m) => appendTransactionMessageInstructions([computeLimit(units), computePrice(micro), ...instructions, ...extra], m),
-          (m) => compressTransactionMessageUsingAddressLookupTables(m, lookupTables)
+          // Only with tables: every other transaction stays byte-identical to before.
+          (m) => (Object.keys(lookupTables).length ? compressTransactionMessageUsingAddressLookupTables(m, lookupTables) : m)
         )
       )
     );
