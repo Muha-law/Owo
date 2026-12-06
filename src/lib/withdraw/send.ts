@@ -40,11 +40,11 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * Sends the user-signed transfer through our RPC and waits for confirmation. The same signed bytes are re-sent while
  * waiting (same signature, so it can't land twice). Ends as success, failed (it can't land) or pending.
  */
-export async function sendWithdraw(signed: string, lastValidBlockHeight: number): Promise<SendResult> {
+export async function sendWithdraw(signed: string, lastValidBlockHeight: number, rpcUrl?: string): Promise<SendResult> {
   let signature: string;
   try {
     // Preflight on: a transfer that would fail is refused here, before anything is sent.
-    signature = await rpc<string>("sendTransaction", [signed, { encoding: "base64", preflightCommitment: "confirmed", maxRetries: 0 }]);
+    signature = await rpc<string>("sendTransaction", [signed, { encoding: "base64", preflightCommitment: "confirmed", maxRetries: 0 }], rpcUrl);
   } catch (err) {
     const text = err instanceof SolanaRpcError ? err.message : "send failed";
     console.error(`[withdraw] send refused: ${text.slice(0, 300)}`);
@@ -54,7 +54,7 @@ export async function sendWithdraw(signed: string, lastValidBlockHeight: number)
   const start = Date.now();
   while (Date.now() - start < WAIT_MS) {
     await sleep(POLL_MS);
-    const status = await rpc<{ value: ({ err: unknown; confirmationStatus: string | null } | null)[] }>("getSignatureStatuses", [[signature]]).catch(() => null);
+    const status = await rpc<{ value: ({ err: unknown; confirmationStatus: string | null } | null)[] }>("getSignatureStatuses", [[signature]], rpcUrl).catch(() => null);
     const s = status?.value[0];
     if (s?.err) {
       console.error(`[withdraw] failed on chain: ${signature} ${JSON.stringify(s.err)}`);
@@ -63,9 +63,9 @@ export async function sendWithdraw(signed: string, lastValidBlockHeight: number)
     if (s && (s.confirmationStatus === "confirmed" || s.confirmationStatus === "finalized")) return { status: "success", signature };
     if (!s) {
       // Past its last valid block and still unseen: it can no longer land.
-      const height = await rpc<number>("getBlockHeight", [{ commitment: "confirmed" }]).catch(() => 0);
+      const height = await rpc<number>("getBlockHeight", [{ commitment: "confirmed" }], rpcUrl).catch(() => 0);
       if (height > lastValidBlockHeight) return { status: "failed", error: "expired", signature: null };
-      await rpc<string>("sendTransaction", [signed, { encoding: "base64", skipPreflight: true, maxRetries: 0 }]).catch(() => null);
+      await rpc<string>("sendTransaction", [signed, { encoding: "base64", skipPreflight: true, maxRetries: 0 }], rpcUrl).catch(() => null);
     }
   }
   return { status: "pending", signature };

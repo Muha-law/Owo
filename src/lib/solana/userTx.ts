@@ -46,10 +46,11 @@ export async function buildUserTx(
   instructions: Instruction[],
   priorityAccounts: string[],
   tag: string,
-  tail: (priorityLamports: number) => Instruction[] = () => []
+  tail: (priorityLamports: number) => Instruction[] = () => [],
+  rpcUrl?: string
 ): Promise<UserTx> {
   const signer = createNoopSigner(address(feePayer));
-  const blockhash = await rpc<{ value: { blockhash: string; lastValidBlockHeight: number } }>("getLatestBlockhash", [{ commitment: "confirmed" }]);
+  const blockhash = await rpc<{ value: { blockhash: string; lastValidBlockHeight: number } }>("getLatestBlockhash", [{ commitment: "confirmed" }], rpcUrl);
   const compile = (units: number, micro: bigint, extra: Instruction[]) =>
     getBase64EncodedWireTransaction(
       compileTransaction(
@@ -70,8 +71,8 @@ export async function buildUserTx(
     rpc<{ value: { err: unknown; logs: string[] | null; unitsConsumed?: number } }>("simulateTransaction", [
       compile(SIMULATION_UNITS, BigInt(PRIORITY_MIN), tail(0)),
       { encoding: "base64", sigVerify: false, replaceRecentBlockhash: true, commitment: "confirmed" },
-    ]),
-    rpc<{ prioritizationFee: number }[]>("getRecentPrioritizationFees", [priorityAccounts]),
+    ], rpcUrl),
+    rpc<{ prioritizationFee: number }[]>("getRecentPrioritizationFees", [priorityAccounts], rpcUrl),
   ]);
   if (simulation.value.err) {
     console.error(`[${tag}] simulation failed: ${JSON.stringify(simulation.value.err)}`);

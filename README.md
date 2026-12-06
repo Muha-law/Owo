@@ -171,7 +171,27 @@ Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md).
   alerts aren't set up. On iPhone, push works only from the installed Home Screen app (iOS 16.4+).
 - **Languages:** an English / Yoruba / Pidgin / Hausa toggle for Welcome, Home, Explore and Buy/Sell, with financial
   terms reviewed by a native speaker.
-- Beta trade limits are $0.50 to $500. Users need a little SOL for network fees.
+- **Fees in USDC (sponsored network fees), devnet only for now.** owó's fee wallet can pay the SOL network fee and any
+  new account's rent, and the user repays it in USDC inside the same transaction (fee and rent at the SOL price
+  + 10%, at least $0.01; shown as "Network fee $0.01, paid in USDC" and "+$0.09 one-time account setup"). Before the
+  fee wallet signs, the server checks:
+  - the transaction is exactly the one it built, for that quote (HMAC);
+  - the fee wallet appears only as fee payer or rent payer;
+  - there is exactly one USDC repayment to the fee wallet;
+  - the wallet has made at most 30 sponsored sends this hour (Upstash);
+  - a fresh simulation shows the fee wallet losing no more than quoted and at most 0.005 SOL, and the user's SOL not
+    going up, which blocks the rent-refund drain we measured in Jupiter-built transactions.
+
+  If sponsoring can't be built, the user can pay in SOL as before. Once a transaction is signed, there's never an
+  automatic resend. A push alert fires when the fee wallet drops under 0.02 SOL. Status:
+  - **Withdraw (USDC transfers):** built for Solana devnet with Circle's devnet USDC, through the dev-only
+    `/sponsor-test` page (`SPONSOR_NETWORK=devnet`). The checks are unit-tested; the devnet hand test with a Privy
+    wallet is pending.
+  - **Earn:** the checks (Jupiter Lend allowed) are unit-tested only. Jupiter Lend isn't deployed on devnet.
+  - **Swaps:** not sponsored yet.
+  - **Mainnet:** stays on the user-pays-SOL flow until the fee wallet's reserve is funded. Production builds turn
+    sponsoring off.
+- Beta trade limits are $0.50 to $500. Until sponsoring reaches mainnet, users need a little SOL for network fees.
   Jupiter documents automatic gasless orders, but in our tests none of our orders came back gasless, so we don't
   promise it.
 - Rate limits are in memory per server instance; they'd move to a shared store at scale.
