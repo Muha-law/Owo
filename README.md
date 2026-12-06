@@ -171,53 +171,53 @@ Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md).
   alerts aren't set up. On iPhone, push works only from the installed Home Screen app (iOS 16.4+).
 - **Languages:** an English / Yoruba / Pidgin / Hausa toggle for Welcome, Home, Explore and Buy/Sell, with financial
   terms reviewed by a native speaker.
-- **Fees in USDC (sponsored network fees), tested on devnet; mainnet pending.** owó's fee wallet can pay the SOL network fee and any
-  new account's rent, and the user repays it in USDC inside the same transaction (fee and rent at the SOL price
-  + 10%, at least $0.01; shown as "Network fee $0.01, paid in USDC" and "+$0.09 one-time account setup"). Before the
-  fee wallet signs, the server checks:
-  - the transaction is exactly the one it built, for that quote (HMAC);
-  - the fee wallet appears only as fee payer or rent payer;
+- **Gas paid in USDC: proven on devnet and in mainnet simulations; not live on mainnet.** owó's fee wallet pays the
+  SOL network fee and any new account's rent. The user repays it in USDC inside the same transaction: fee and rent at
+  the SOL price + 10%, at least $0.01, shown as "Network fee $0.01, paid in USDC" and "+$0.09 one-time account setup".
+
+  Before the fee wallet signs, the server checks:
+  - the transaction is exactly the one it built, for that type and quote (HMAC);
+  - the fee wallet appears only as fee payer or rent payer, including in addresses loaded from lookup tables, which
+    are read from the chain;
   - there is exactly one USDC repayment to the fee wallet;
+  - only that transaction type's programs are called;
   - the wallet has made at most 30 sponsored sends this hour (Upstash);
   - a fresh simulation shows the fee wallet losing no more than quoted and at most 0.005 SOL, and the user's SOL not
-    going up, which blocks the rent-refund drain we measured in Jupiter-built transactions.
+    going up, which blocks the rent-refund drain we measured.
 
-  If sponsoring can't be built, the user can pay in SOL as before. Once a transaction is signed, there's never an
-  automatic resend. A push alert fires when the fee wallet drops under 0.02 SOL. Status:
-  - **Withdraw (USDC transfers): tested on devnet.** The checks are unit-tested. A hand test through the dev-only
-    `/sponsor-test` page (`SPONSOR_NETWORK=devnet`, Circle's devnet USDC) went through the full path: build, the
-    user's Privy embedded wallet signs, every server check above passes, the fee wallet co-signs, and the transaction
-    is sent. In
-    [the devnet transaction](https://explorer.solana.com/tx/5GJH54S8hw4WuE845VCVAoYgkJJ5y4v2YojvirxJCz9wMBMWrdQnBDGQm7eAgh25TKwxzpZSMbzuhKnqgJurB5W4?cluster=devnet):
-    - the fee wallet was the fee payer and paid 10,171 lamports;
-    - the user's wallet held 0 SOL before and after;
-    - $0.01 USDC was sent and $0.01 USDC was repaid to the fee wallet.
+  Every check is unit-tested. Once a transaction is signed, it's never resent automatically. A push alert fires when the
+  fee wallet drops under 0.02 SOL.
 
-    This tested a $0.01 transfer to the user's own address. The path that opens a new account, with the fee wallet
-    paying rent, hasn't been tested on-chain.
-  - **Earn:** the checks (Jupiter Lend allowed) are unit-tested only. Jupiter Lend isn't deployed on devnet.
-  - **Swaps (buy/sell): built, not hand-tested.** Behind `SPONSOR_SWAPS=on` (off by default) on `/sponsor-test`,
-    mainnet only: Jupiter and xStocks don't exist on devnet. It uses Jupiter's `/build` with the fee wallet as payer,
-    adds the USDC repayment last, and sends through our own RPC. Jupiter's `/submit` needs a 0.001 SOL tip in every
-    transaction, which the fee wallet would pay, so it isn't used.
+  What's proven:
+  - **USDC transfer, on devnet (Privy wallet, real send):**
+    [devnet transaction](https://explorer.solana.com/tx/5GJH54S8hw4WuE845VCVAoYgkJJ5y4v2YojvirxJCz9wMBMWrdQnBDGQm7eAgh25TKwxzpZSMbzuhKnqgJurB5W4?cluster=devnet).
+    The fee wallet was the fee payer and paid 10,171 lamports. The user held 0 SOL before and after. $0.01 USDC was
+    sent and $0.01 was repaid. A transfer that opens a new account hasn't been sent on-chain.
+  - **xStock buys, mainnet simulations only:** on 6 Dec 2026, built through Jupiter's `/build` and simulated with a
+    funded stand-in payer, never sent. All checks passed, the payer lost exactly the quoted lamports, and the buyer's SOL
+    didn't change:
 
-    The checks add Jupiter's program to the allowlist and read lookup tables from the chain, so accounts loaded from a
-    table are checked too. They are unit-tested.
+    | Buy | Size | Fee wallet paid | Repaid |
+    |---|---|---|---|
+    | AAPLx $1 | 785 bytes | 19,273 lamports | $0.01 |
+    | NVDAx $1 | 776 bytes | 17,456 lamports | $0.01 |
+    | TSLAx $1, new account | 776 bytes | 1,578,727 lamports | $0.11 |
 
-    Mainnet simulations with a funded stand-in payer, on 6 Dec 2026, built and simulated without sending:
-    - AAPLx, NVDAx, and TSLAx with a new xStock account: every check passed.
-    - The payer lost exactly the quoted amount (TSLAx: 1,578,727 lamports, repaid $0.11).
-    - The buyer's SOL didn't change.
+    Sent through our own RPC, not Jupiter's `/submit`, which needs a 0.001 SOL tip from the payer in every
+    transaction.
 
-    Sponsored sells are refused before signing. We tried four xStock sells:
-    - two had a route, through Manifest, which puts the fee wallet inside the swap instruction (the checks don't allow that);
-    - two had no `/build` route at all, since `/build` uses Metis routing only.
+  Not sponsored, on purpose:
+  - **Sells.** In our tests, sells routed through Manifest put the fee wallet inside Jupiter's swap instruction. Once
+    the fee wallet signs, that instruction could spend its SOL, so the check refuses them before the user signs. Other
+    sells had no `/build` route at all. Sells keep the normal user-pays-SOL Sell.
+  - **Earn:** the checks are unit-tested only, because Jupiter Lend isn't on devnet.
 
-    In both cases the user falls back to the normal Sell.
-
-    The app's Buy and Sell still use `/order` + `/execute`. Swaps need a hand test on mainnet with a funded fee wallet.
-  - **Mainnet:** stays on the user-pays-SOL flow until the fee wallet's reserve is funded. Production builds turn
-    sponsoring off.
+  Not live:
+  - **Mainnet:** pending a reserve of about 0.05 SOL in the fee wallet and a mainnet hand test.
+  - **Where it can run:** only the dev-only `/sponsor-test` page runs it (`SPONSOR_NETWORK`, plus `SPONSOR_SWAPS=on`
+    for swaps; both are off by default). Production builds always turn sponsoring off.
+  - **The app itself:** Withdraw, Earn, Buy and Sell still have users pay SOL, and Buy and Sell use `/order` +
+    `/execute`.
 - Beta trade limits are $0.50 to $500. Until sponsoring reaches mainnet, users need a little SOL for network fees.
   Jupiter documents automatic gasless orders, but in our tests none of our orders came back gasless, so we don't
   promise it.
