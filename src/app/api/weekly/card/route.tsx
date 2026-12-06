@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { clientIp, createRateLimiter } from "@/lib/api/rateLimit";
 import { errorJson } from "@/lib/api/respond";
 import { findKnownAsset } from "@/lib/assets/catalog";
+import { count, later } from "@/lib/stats/store";
 
 const limit = createRateLimiter(30, 60_000);
 
@@ -28,6 +29,7 @@ export async function GET(request: Request) {
   const driver = id && /^[a-z0-9-]{1,60}$/.test(id) && dp !== null ? await findKnownAsset(id) : undefined;
   const t = /^\d{1,3}$/.test(q.get("t") ?? "") ? Number(q.get("t")) : null;
   const period = q.get("s") === "1" ? "Since I joined" : "My week";
+  later(() => count("share_cards"));
 
   const lines: { label: string; value: string; up?: boolean }[] = [];
   if (driver && dp !== null) lines.push({ label: `Top mover: ${driver.name}`, value: signed(dp), up: dp >= 0 });

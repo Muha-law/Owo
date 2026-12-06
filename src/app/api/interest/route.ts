@@ -3,6 +3,7 @@ import { errorJson, errorResponse } from "@/lib/api/respond";
 import { UPCOMING_IDS } from "@/lib/assets/upcoming";
 import { userOf } from "@/lib/auth/requestUser";
 import { addInterest, interestOf } from "@/lib/interest/store";
+import { count, later } from "@/lib/stats/store";
 
 const limit = createRateLimiter(30, 60_000);
 
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
   const asset = typeof body?.asset === "string" && UPCOMING_IDS.includes(body.asset) ? body.asset : null;
   if (!asset) return errorJson(400, "invalid_asset", "Unknown asset");
   try {
-    await addInterest(asset, user);
+    if (await addInterest(asset, user)) later(() => count(`notify:${asset}`));
     return new Response(null, { status: 204 });
   } catch (err) {
     return errorResponse(err);

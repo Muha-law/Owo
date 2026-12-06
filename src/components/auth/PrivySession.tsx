@@ -42,6 +42,20 @@ function Bridge({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(timer);
   }, [ready]);
 
+  // Once a day per browser: counts the sign-up and the active wallet for /admin (hashes and counts only).
+  const address = wallet?.address;
+  useEffect(() => {
+    if (!authenticated || !address) return;
+    const today = new Date().toISOString().slice(0, 10);
+    if (localStorage.getItem("owo:seen") === today) return;
+    localStorage.setItem("owo:seen", today);
+    void getAccessToken()
+      .then((token) =>
+        fetch("/api/events", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` }, body: JSON.stringify({ wallet: address }) })
+      )
+      .catch(() => {});
+  }, [authenticated, address, getAccessToken]);
+
   const session: Session = {
     configured: true,
     ready,
