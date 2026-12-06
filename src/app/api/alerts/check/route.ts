@@ -6,16 +6,22 @@ import { findKnownAsset } from "@/lib/assets/catalog";
 import { getSimplePrices } from "@/lib/coingecko/prices";
 import { cronSecret, pushConfig } from "@/lib/config/env";
 import { getEarnApr } from "@/lib/earn/lend";
+import { flagOn } from "@/lib/flags";
+import { settlePending } from "@/lib/payday/settle";
 import { checkFeeWallet } from "@/lib/sponsor/lowBalance";
 
 /**
  * GET /api/alerts/check: run by the Vercel schedule in vercel.json (about every 30 minutes). Reads every alert in one
  * Redis call, prices in one CoinGecko call, the Earn rate from Jupiter, then sends and removes the alerts that fired.
- * Also warns the owner when the sponsored-fee wallet runs low (never blocks the alerts).
+ * Also warns the owner when the sponsored-fee wallet runs low, and checks unpaid Payday links (neither blocks the alerts).
  */
 export async function GET(request: Request) {
   const secret = cronSecret();
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) return new Response("Unauthorized", { status: 401 });
+  const payday = (await flagOn("payday_enabled"))
+    ? await settlePending().then((s) => s.length, (err) => (console.error(`[payday] check failed: ${err instanceof Error ? err.message : "error"}`), null))
+    : null;
+  if (payday) console.log(`[payday] ${payday} request(s) paid`);
   if (!pushConfig()) return errorJson(503, "alerts_unavailable", "Alerts aren't set up on this server yet.");
   const feeWallet = await checkFeeWallet().catch((err) => {
     console.error(`[alerts] fee wallet check failed: ${err instanceof Error ? err.message : "error"}`);

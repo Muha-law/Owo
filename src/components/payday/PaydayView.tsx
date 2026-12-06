@@ -1,0 +1,148 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { AuthHold } from "@/components/auth/AuthHold";
+import { useSession } from "@/components/auth/session";
+import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { CopyButton } from "@/components/ui/CopyButton";
+import { dollars, type OwnerRequest as Mine } from "@/lib/payday/request";
+
+const ngn = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 });
+const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const FIELD = "min-h-11 w-full rounded-[10px] border border-line bg-surface px-3";
+const NAME_KEY = "owo:payday-name";
+const linkOf = (id: string) => `${window.location.origin}/pay/${id}`;
+
+/** Payday: make a payment link, see who paid (and the naira value when it landed). */
+export function PaydayView() {
+  const holding = useAuthRedirect();
+  const { address, getAccessToken } = useSession();
+  const [list, setList] = useState<Mine[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  const call = useCallback(
+    async (init?: RequestInit) => {
+      const token = await getAccessToken();
+      return fetch("/api/payday", { ...init, headers: { "content-type": "application/json", authorization: `Bearer ${token}` } });
+    },
+    [getAccessToken]
+  );
+  const refresh = useCallback(
+    () =>
+      call()
+        .then(async (res) => (res.ok ? setList(((await res.json()) as { requests: Mine[] }).requests) : setFailed(true)))
+        .catch(() => setFailed(true)),
+    [call]
+  );
+  useEffect(() => {
+    if (holding) return;
+    void refresh();
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [holding, refresh]);
+
+  if (holding)
+    return (
+      <AuthHold>
+        <span className="block h-64 animate-pulse rounded-card bg-line" aria-hidden="true" />
+      </AuthHold>
+    );
+
+  return (
+    <div className="flex max-w-[640px] flex-col gap-6">
+      <PageHeader eyebrow="Get paid in dollars" title="Payday" />
+      {address && <CreateForm wallet={address} call={call} onCreated={(r) => setList((l) => [r, ...(l ?? [])])} />}
+      <section aria-label="Your payment links" className="flex flex-col gap-3">
+        <h2 className="text-sm font-semibold">Your links</h2>
+        {failed && !list && <p className="text-sm text-muted">Couldn&apos;t load your links. Try again.</p>}
+        {list?.length === 0 && <p className="text-sm text-muted">No links yet.</p>}
+        {list?.map((r) => (
+          <article key={r.id} className="rounded-card border border-line bg-surface p-4 text-sm">
+            <div className="flex items-start justify-between gap-3">
+              <p className="font-semibold">
+                ${dollars(r.cents)} for {r.description}
+                {r.payer && <span className="block font-normal text-muted">from {r.payer}</span>}
+              </p>
+              <span className={`rounded-chip px-2 py-0.5 text-xs ${r.paid ? "bg-brand-soft text-brand-deep" : "bg-bg text-muted"}`}>{r.paid ? "Paid" : "Pending"}</span>
+            </div>
+            {r.paid ? (
+              <p className="mt-2 text-ink-2">
+                Received ${dollars(Math.round(r.paid.usd * 100))}
+                {r.paid.ngnPerUsd && <> · ≈ {ngn.format(r.paid.usd * r.paid.ngnPerUsd)} when it landed</>} · {date.format(r.paid.at)} ·{" "}
+                <a href={`https://solscan.io/tx/${r.paid.signature}`} target="_blank" rel="noopener noreferrer" className="underline">
+                  Solscan
+                </a>
+              </p>
+            ) : (
+              <div className="mt-2 flex items-center gap-2">
+                <code className="min-w-0 flex-1 truncate font-mono text-xs text-muted">{linkOf(r.id)}</code>
+                <CopyButton text={linkOf(r.id)} what="payment link" />
+              </div>
+            )}
+          </article>
+        ))}
+      </section>
+    </div>
+  );
+}
+
+function CreateForm({ wallet, call, onCreated }: { wallet: string; call: (init?: RequestInit) => Promise<Response>; onCreated: (r: Mine) => void }) {
+  // Mounted only after sign-in loads (never on the server), so localStorage is there.
+  const [form, setForm] = useState(() => ({ amount: "", description: "", name: localStorage.getItem(NAME_KEY) ?? "", payer: "" }));
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [made, setMade] = useState<Mine | null>(null);
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const res = await call({ method: "POST", body: JSON.stringify({ ...form, payer: form.payer.trim() || undefined, wallet }) }).catch(() => null);
+    const body = res ? await res.json().catch(() => null) : null;
+    setBusy(false);
+    if (!res?.ok || !body?.request) return setError(body?.error?.message ?? "Couldn't make the link. Try again.");
+    localStorage.setItem(NAME_KEY, form.name.trim());
+    setMade(body.request);
+    onCreated(body.request);
+    setForm((f) => ({ ...f, amount: "", description: "", payer: "" }));
+  };
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4">
+      <h2 className="text-sm font-semibold">Request a payment</h2>
+      <label className="flex flex-col gap-1 text-sm">
+        Amount (USD)
+        <input required inputMode="decimal" placeholder="25.00" value={form.amount} onChange={set("amount")} className={FIELD} />
+      </label>
+      <label className="flex flex-col gap-1 text-sm">
+        What it&apos;s for
+        <input required maxLength={80} placeholder="Logo design" value={form.description} onChange={set("description")} className={FIELD} />
+      </label>
+      <label className="flex flex-col gap-1 text-sm">
+        Your first name (shown on the link)
+        <input required maxLength={30} autoComplete="given-name" value={form.name} onChange={set("name")} className={FIELD} />
+      </label>
+      <label className="flex flex-col gap-1 text-sm">
+        Who&apos;s paying (optional, only you see it)
+        <input maxLength={40} value={form.payer} onChange={set("payer")} className={FIELD} />
+      </label>
+      <p className="text-xs text-muted">The link shows only your first name, the amount and what it&apos;s for. They pay in USDC on Solana, straight to your wallet.</p>
+      {error && (
+        <p role="alert" className="text-sm text-ink-2">
+          {error}
+        </p>
+      )}
+      <button type="submit" disabled={busy} className="min-h-11 rounded-button bg-brand font-semibold text-white disabled:opacity-60">
+        {busy ? "Making link…" : "Make payment link"}
+      </button>
+      {made && (
+        <div role="status" className="flex items-center gap-2 rounded-xl bg-bg p-3">
+          <code className="min-w-0 flex-1 truncate font-mono text-xs">{linkOf(made.id)}</code>
+          <CopyButton text={linkOf(made.id)} what="payment link" />
+        </div>
+      )}
+    </form>
+  );
+}
