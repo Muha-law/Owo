@@ -20,7 +20,7 @@ export function BottomNav() {
     >
       <ul className="flex items-stretch">
         {nav.map(({ short, href, icon }) => {
-          const active = href !== null && isActive(pathname, href);
+          const active = isActive(pathname, href);
           const body = (
             <>
               <span aria-hidden="true" className={`absolute top-0 h-[3px] w-6 rounded-b-sm ${active ? "bg-brand" : ""}`} />
@@ -30,20 +30,13 @@ export function BottomNav() {
           );
           return (
             <li key={short} className="flex flex-1">
-              {href ? (
-                <Link
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  className={`${ITEM} text-muted aria-[current=page]:font-semibold aria-[current=page]:text-brand`}
-                >
-                  {body}
-                </Link>
-              ) : (
-                <span aria-disabled="true" className={`${ITEM} text-subtle opacity-70`}>
-                  {body}
-                  <span className="sr-only"> (coming soon)</span>
-                </span>
-              )}
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={`${ITEM} text-muted aria-[current=page]:font-semibold aria-[current=page]:text-brand`}
+              >
+                {body}
+              </Link>
             </li>
           );
         })}

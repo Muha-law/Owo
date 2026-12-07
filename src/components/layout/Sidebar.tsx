@@ -81,7 +81,7 @@ export function Sidebar() {
         <span className="px-2.5 pb-1.5 font-mono text-[10px] tracking-[0.08em] text-subtle uppercase">Menu</span>
         <ul className="flex flex-col gap-0.5">
           {nav.map(({ label, href, icon }) => {
-            const active = href !== null && isActive(pathname, href);
+            const active = isActive(pathname, href);
             const body = (
               <>
                 <span aria-hidden="true" className={`absolute top-2 bottom-2 -left-3.5 w-[3px] rounded-r-[3px] ${active ? "bg-brand" : ""}`} />
@@ -91,20 +91,13 @@ export function Sidebar() {
             );
             return (
               <li key={label}>
-                {href ? (
-                  <Link
-                    href={href}
-                    aria-current={active ? "page" : undefined}
-                    className={`${ITEM} font-medium text-ink-2 hover:bg-bg hover:text-ink aria-[current=page]:bg-brand-soft aria-[current=page]:font-semibold aria-[current=page]:text-brand-deep`}
-                  >
-                    {body}
-                  </Link>
-                ) : (
-                  <span aria-disabled="true" className={`${ITEM} font-medium text-subtle`}>
-                    {body}
-                    <span className="rounded-chip bg-bg px-2 py-0.5 text-[11px] text-muted">Soon</span>
-                  </span>
-                )}
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={`${ITEM} font-medium text-ink-2 hover:bg-bg hover:text-ink aria-[current=page]:bg-brand-soft aria-[current=page]:font-semibold aria-[current=page]:text-brand-deep`}
+                >
+                  {body}
+                </Link>
               </li>
             );
           })}

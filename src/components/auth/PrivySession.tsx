@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PrivyProvider, useLoginWithOAuth, usePrivy, type User } from "@privy-io/react-auth";
+import { getIdentityToken, PrivyProvider, useLoginWithOAuth, usePrivy, useUser, type User } from "@privy-io/react-auth";
 import { toSolanaWalletConnectors, useCreateWallet, useExportWallet, useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
 import { reloadAfterLogin } from "@/lib/auth/redirect";
 import { WalletSetupFailed } from "./WalletSetupFailed";
@@ -32,6 +32,7 @@ function Bridge({ children }: { children: React.ReactNode }) {
     onComplete: (event) => reloadAfterLogin(event) && window.location.replace("/"),
     onError: (error) => console.error("[auth] Google sign-in failed:", error),
   });
+  const { refreshUser } = useUser();
   const { exportWallet } = useExportWallet();
   const { wallets } = useWallets();
   const { signTransaction } = useSignTransaction();
@@ -97,6 +98,8 @@ function Bridge({ children }: { children: React.ReactNode }) {
     exportWallet: () => exportWallet(wallet ? { address: wallet.address } : undefined),
     canSign: !!connected,
     getAccessToken,
+    // Refreshed first: a token from before the wallet was created wouldn't list it.
+    getIdentityToken: () => refreshUser().catch(() => null).then(() => getIdentityToken()),
     signTransaction: async (transaction, chain = "solana:mainnet") => {
       if (!connected) throw new Error("Wallet not connected");
       const { signedTransaction } = await signTransaction({
