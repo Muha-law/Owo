@@ -9,7 +9,10 @@ import { allRequests, claimPaid, getRequest, saveRequest } from "./store";
 
 const PENDING_DAYS = 30;
 const PAGE = 100;
-/** Per request, the last transaction read when none had paid it (spam carrying a public reference): the next check resumes there. */
+/**
+ * Per request, the last transaction read when none had paid it (spam carrying a public reference): the next check resumes there.
+ * shortcut: in memory, so a new server instance reads from the link's creation again; store it in Redis if a link gets thousands of spam transactions.
+ */
 const scanned = new Map<string, { signature: string; blockTime: number }>();
 
 /**
