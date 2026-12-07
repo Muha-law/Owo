@@ -1,7 +1,7 @@
 import { createRateLimiter } from "@/lib/api/rateLimit";
 import { errorJson, errorResponse } from "@/lib/api/respond";
 import { findKnownAsset, isListed } from "@/lib/assets/catalog";
-import { walletOf } from "@/lib/auth/requestUser";
+import { identityTokens, walletOf } from "@/lib/auth/requestUser";
 import { paydayUser } from "@/lib/payday/guard";
 import { CreateRequest, MAX_CENTS, MIN_CENTS, toCents, toOwner, type PayRequest } from "@/lib/payday/request";
 import { settlePending } from "@/lib/payday/settle";
@@ -28,7 +28,7 @@ export async function GET(request: Request) {
 
 /**
  * POST /api/payday { amount, description, name, payer? } → { request }. The money goes to the user's own wallet, read
- * from their signed Privy identity token (`privy-id-token` header); an address in the body is ignored.
+ * from their signed Privy identity token (`privy-id-token` header or cookie); an address in the body is ignored.
  */
 export async function POST(request: Request) {
   const user = await paydayUser(request);
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   try {
     const wallet = await walletOf(request, user);
     if (!wallet) {
-      console.error(`[payday] no verified wallet: identity token ${request.headers.has("privy-id-token") ? "invalid or without a Solana wallet" : "missing (is it on in the Privy dashboard?)"}`);
+      console.error(`[payday] no verified wallet: identity token ${identityTokens(request).length ? "invalid or without a Solana wallet" : "missing (is it on in the Privy dashboard?)"}`);
       return errorJson(403, "wallet_unverified", "We couldn't confirm your wallet. Log out, log back in and try again.");
     }
     const r: PayRequest = { id: newId(), user, wallet, cents, reference: newReference(), createdAt: Date.now(), ...rest };
