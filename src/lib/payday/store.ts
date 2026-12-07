@@ -80,7 +80,10 @@ export async function appliedRule(id: string): Promise<SplitRule | null> {
   return v ? (JSON.parse(v) as SplitRule) : null;
 }
 
-/** Claims one leg just before it's signed, fixing `rule` for this payment. False if the leg ran before or another rule was fixed first. */
+/**
+ * Claims one leg just before it's signed, fixing `rule` for this payment. False if the leg ran before or another rule was fixed first.
+ * shortcut: a leg whose tab closed after the claim stays "started" (locked, so never bought twice); reading the chain for it would settle it.
+ */
 export async function claimLeg(id: string, rule: SplitRule, to: string): Promise<boolean> {
   const wanted = JSON.stringify(rule);
   if (!(await hsetnx("pay:legs", `${id}|`, wanted)) && (await hget("pay:legs", `${id}|`)) !== wanted) return false;
