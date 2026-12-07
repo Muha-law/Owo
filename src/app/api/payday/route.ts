@@ -1,54 +1,73 @@
-import { clientIp, createRateLimiter } from "@/lib/api/rateLimit";
+import { createRateLimiter } from "@/lib/api/rateLimit";
 import { errorJson, errorResponse } from "@/lib/api/respond";
-import { userOf } from "@/lib/auth/requestUser";
-import { flagOn } from "@/lib/flags";
+import { findKnownAsset, isListed } from "@/lib/assets/catalog";
+import { walletOf } from "@/lib/auth/requestUser";
+import { paydayUser } from "@/lib/payday/guard";
 import { CreateRequest, MAX_CENTS, MIN_CENTS, toCents, toOwner, type PayRequest } from "@/lib/payday/request";
 import { settlePending } from "@/lib/payday/settle";
-import { newId, newReference, requestsOf, saveRequest } from "@/lib/payday/store";
+import { CASH, EARN, SplitRule } from "@/lib/payday/split";
+import { allSplits, getRule, newId, newReference, requestsOf, saveRequest, saveRule } from "@/lib/payday/store";
 import { count, later } from "@/lib/stats/store";
 
-const ipLimit = createRateLimiter(30, 60_000);
 /** Creating links: 10 an hour per user. */
 const createLimit = createRateLimiter(10, 3_600_000);
 const checkLimit = createRateLimiter(1, 15_000);
 
-/** Payday off: 404, as if it didn't exist. Then rate limit and the logged-in user. */
-async function guard(request: Request): Promise<string | Response> {
-  if (!(await flagOn("payday_enabled"))) return new Response(null, { status: 404 });
-  if (!ipLimit(clientIp(request)).ok) return errorJson(429, "rate_limited", "Too many requests. Try again in a minute.");
-  return (await userOf(request)) ?? errorJson(401, "unauthorized", "Log in first");
-}
-
-/** GET /api/payday → { requests }: this user's links, newest first. Checks the unpaid ones first (at most every 15 s). */
+/** GET /api/payday → { requests, rule }: this user's links, newest first, and split rule. Checks the unpaid ones first (at most every 15 s). */
 export async function GET(request: Request) {
-  const user = await guard(request);
+  const user = await paydayUser(request);
   if (typeof user !== "string") return user;
   try {
     if (checkLimit(user).ok) await settlePending(user).catch((err) => console.error(`[payday] check failed: ${err instanceof Error ? err.message : "error"}`));
-    const requests = (await requestsOf(user)).map(toOwner);
-    return Response.json({ requests }, { headers: { "cache-control": "no-store" } });
+    const [mine, splits, rule] = await Promise.all([requestsOf(user), allSplits(), getRule(user)]);
+    return Response.json({ requests: mine.map((r) => toOwner(r, splits.get(r.id))), rule }, { headers: { "cache-control": "no-store" } });
   } catch (err) {
     return errorResponse(err);
   }
 }
 
-/** POST /api/payday { amount, description, name, payer?, wallet } → { request }. */
+/**
+ * POST /api/payday { amount, description, name, payer? } → { request }. The money goes to the user's own wallet, read
+ * from their signed Privy identity token (`privy-id-token` header); an address in the body is ignored.
+ */
 export async function POST(request: Request) {
-  const user = await guard(request);
+  const user = await paydayUser(request);
   if (typeof user !== "string") return user;
   if (!createLimit(user).ok) return errorJson(429, "rate_limited", "You've made a lot of links this hour. Try again later.");
   const parsed = CreateRequest.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return errorJson(400, "invalid_request", parsed.error.issues[0]?.message ?? "Check the details");
-  const { amount, wallet, ...rest } = parsed.data;
+  const { amount, ...rest } = parsed.data;
   const cents = toCents(amount);
   if (cents < MIN_CENTS || cents > MAX_CENTS) return errorJson(400, "invalid_amount", "Ask for between $1 and $5,000");
-  // shortcut: the wallet is the one the logged-in app sends, not checked against the Privy account (that needs Privy's
-  // server API or identity tokens); a user can only point their own links at another address, which a plain QR allows anyway.
-  const r: PayRequest = { id: newId(), user, wallet, cents, reference: newReference(), createdAt: Date.now(), ...rest };
   try {
+    const wallet = await walletOf(request, user);
+    if (!wallet) {
+      console.error(`[payday] no verified wallet: identity token ${request.headers.has("privy-id-token") ? "invalid or without a Solana wallet" : "missing (is it on in the Privy dashboard?)"}`);
+      return errorJson(403, "wallet_unverified", "We couldn't confirm your wallet. Log out, log back in and try again.");
+    }
+    const r: PayRequest = { id: newId(), user, wallet, cents, reference: newReference(), createdAt: Date.now(), ...rest };
     await saveRequest(r);
     later(() => count("payday_created"));
     return Response.json({ request: toOwner(r) });
+  } catch (err) {
+    return errorResponse(err);
+  }
+}
+
+/** PUT /api/payday { rule } → { rule }: saves the user's split (whole percents totalling 100; dollars, Earn or listed assets). */
+export async function PUT(request: Request) {
+  const user = await paydayUser(request);
+  if (typeof user !== "string") return user;
+  const parsed = SplitRule.safeParse(((await request.json().catch(() => null)) as { rule?: unknown } | null)?.rule);
+  if (!parsed.success) return errorJson(400, "invalid_rule", parsed.error.issues[0]?.message ?? "Check your split");
+  try {
+    for (const { to } of parsed.data) {
+      if (to === CASH || to === EARN) continue;
+      const asset = await findKnownAsset(to);
+      if (!asset || asset.kind === "cash" || !(await isListed(to))) return errorJson(400, "invalid_asset", "One of these assets isn't available to buy");
+    }
+    await saveRule(user, parsed.data);
+    return Response.json({ rule: parsed.data });
   } catch (err) {
     return errorResponse(err);
   }

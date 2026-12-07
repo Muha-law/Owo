@@ -7,26 +7,51 @@ import { count, later } from "@/lib/stats/store";
 import { checkPayment, dollars, type PayRequest, type PayTx } from "./request";
 import { allRequests, claimPaid, getRequest, saveRequest } from "./store";
 
-const SIGNATURES = 20;
 const PENDING_DAYS = 30;
-/** Transactions already read that didn't pay their request (spam carrying a public reference), so polls skip them. */
-const rejected = new Set<string>();
+const PAGE = 100;
+/** Per request, the last transaction read when none had paid it (spam carrying a public reference): the next check resumes there. */
+const scanned = new Map<string, { signature: string; blockTime: number }>();
 
 /**
- * Transactions carrying the request's reference that pay it, oldest first. Reads every recent signature, not only
- * the oldest: anyone can send a junk transaction with the (public) reference, and it must not hide the real payment.
+ * Transactions carrying the request's reference that pay it, oldest first. Reads every one back to the link's creation:
+ * anyone can send junk transactions with the (public) reference, and they must not hide the real payment.
  */
 export async function findPayments(r: PayRequest): Promise<{ signature: string; raw: bigint; blockTime: number | null }[]> {
-  const sigs = await rpc<{ signature: string; err: unknown }[]>("getSignaturesForAddress", [r.reference, { limit: SIGNATURES, commitment: "confirmed" }]);
+  // Cheap check first: an unpaid link normally has no transactions, and pages poll this.
+  const [newest] = await rpc<{ signature: string }[]>("getSignaturesForAddress", [r.reference, { limit: 1, commitment: "confirmed" }]);
+  const last = scanned.get(r.id);
+  if (!newest || newest.signature === last?.signature) return [];
+
+  const since = Math.floor(last ? last.blockTime - 60 : r.createdAt / 1000 - 600); // slack for clock and block time drift
   const out = [];
-  for (const s of sigs.filter((s) => !s.err && !rejected.has(s.signature)).reverse()) {
-    const tx = await rpc<PayTx | null>("getTransaction", [s.signature, { encoding: "json", commitment: "confirmed", maxSupportedTransactionVersion: 0 }]);
-    if (!tx) continue; // not visible yet at this commitment; next check
-    const check = checkPayment(tx, r);
-    if (check.ok) out.push({ signature: s.signature, raw: check.raw, blockTime: tx.blockTime });
-    else rejected.add(s.signature);
+  let paginationToken: string | null | undefined;
+  for (;;) {
+    const page = await rpc<{ data: PayTx[]; paginationToken?: string | null }>("getTransactionsForAddress", [
+      r.reference,
+      {
+        transactionDetails: "full",
+        encoding: "json",
+        maxSupportedTransactionVersion: 1, // a lower cap makes the whole call fail on one newer transaction
+        sortOrder: "asc",
+        limit: PAGE,
+        commitment: "confirmed",
+        filters: { blockTime: { gte: since } },
+        ...(paginationToken && { paginationToken }),
+      },
+    ]);
+    for (const tx of page.data) {
+      const check = checkPayment(tx, r);
+      if (check.ok) out.push({ signature: tx.transaction.signatures[0], raw: check.raw, blockTime: tx.blockTime });
+    }
+    // Kept per page, so an interrupted long scan resumes. Only while nothing paid it: a payment must be found again if marking it paid fails.
+    const end = page.data.at(-1);
+    if (!out.length && end?.blockTime) {
+      if (scanned.size > 10_000) scanned.clear(); // bound memory
+      scanned.set(r.id, { signature: end.transaction.signatures[0], blockTime: end.blockTime });
+    }
+    paginationToken = page.paginationToken;
+    if (!end || !paginationToken) return out;
   }
-  return out;
 }
 
 /** Naira per dollar nearest to `ms`, from CoinGecko's USDC/NGN history. */
@@ -42,7 +67,7 @@ const ngn = new Intl.NumberFormat("en-NG", { maximumFractionDigits: 0 });
 async function notify(r: PayRequest & { paid: NonNullable<PayRequest["paid"]> }) {
   if (!pushConfig()) return;
   const naira = r.paid.ngnPerUsd ? ` (≈ ₦${ngn.format(r.paid.usd * r.paid.ngnPerUsd)})` : "";
-  const message = { title: "You got paid", body: `You got paid $${dollars(Math.round(r.paid.usd * 100))} for ${r.description}${naira}`, url: "/payday" };
+  const message = { title: "You got paid", body: `You got paid $${dollars(Math.round(r.paid.usd * 100))} for ${r.description}${naira}`, url: `/payday/${r.id}` };
   for (const s of (await allSubs()).filter((s) => s.user === r.user)) {
     if ((await sendPush(s, message)) === "gone") await removeSub(null, s.sub.endpoint);
   }

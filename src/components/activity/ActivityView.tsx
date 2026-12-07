@@ -7,11 +7,14 @@ import { AssetTile } from "@/components/asset/AssetTile";
 import { AuthHold } from "@/components/auth/AuthHold";
 import { useSession } from "@/components/auth/session";
 import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
+import { useFlags } from "@/components/layout/useFlags";
+import { usePayday } from "@/components/payday/usePayday";
 import { UNAVAILABLE_MESSAGE } from "@/lib/api/messages";
 import { devViewAddress } from "@/lib/dev/viewAddress";
 import { formatUsd } from "@/lib/format";
 import { getJson } from "@/lib/getJson";
 import type { Asset } from "@/lib/assets/registry";
+import { groupSplits } from "@/lib/payday/split";
 import type { ActivityItem } from "@/lib/solana/activity";
 
 type Item = ActivityItem & { asset: Pick<Asset, "id" | "name" | "tile"> };
@@ -54,6 +57,54 @@ export function ActivitySkeleton() {
   );
 }
 
+function ActivityRow({ item }: { item: Item }) {
+  const { asset } = item;
+  const bought = item.side === "buy";
+  const sent = item.side === "send";
+  const received = item.side === "receive";
+  // Earn moves stay your money: no plus or minus sign.
+  const earn = item.side === "earn_in" ? "to" : item.side === "earn_out" ? "from" : null;
+  const what = earn ? "Earn transfer" : received ? "deposit" : sent ? "withdrawal" : bought ? "purchase" : "sale";
+  return (
+    <li className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3.5 border-t border-line-soft px-4 py-3 tabular-nums md:px-[22px]">
+      <AssetTile asset={asset} size="row" />
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate text-sm font-medium">
+          {earn
+            ? `Moved ${formatUsd(item.usd)} ${earn} Earn`
+            : received
+              ? `Received ${formatUsd(item.usd)} USDC`
+            : sent
+              ? `Sent ${formatUsd(item.usd)} USDC to ${shortAddress(item.to ?? "")}`
+              : `${bought ? "Bought" : "Sold"} ${asset.name}`}
+        </span>
+        <span className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-subtle">
+          <span>
+            {item.time !== null && `${timeFmt.format(item.time)} · `}
+            {earn ? "Jupiter Lend" : received ? "Deposit" : sent ? "Withdrawal" : `${sharesFmt.format(item.shares)} shares`}
+          </span>
+          <a
+            href={`https://solscan.io/tx/${item.signature}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-6 items-center gap-1 font-mono text-[11px] text-brand hover:underline"
+            aria-label={`View ${what}${sent || earn || received ? "" : ` of ${asset.name}`} on Solscan`}
+          >
+            {item.signature.slice(0, 4)}…{item.signature.slice(-4)}
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7M8 7h9v9" />
+            </svg>
+          </a>
+        </span>
+      </span>
+      <span className={`text-sm font-semibold ${bought || sent || earn ? "" : "text-brand"}`}>
+        {earn ? "" : bought || sent ? "−" : "+"}
+        {formatUsd(item.usd)}
+      </span>
+    </li>
+  );
+}
+
 /** Buys and sells read from the chain, newest first. */
 export function ActivityView() {
   const session = useSession();
@@ -62,6 +113,8 @@ export function ActivityView() {
   const address = holding ? null : (viewAddress ?? session.address);
   const [data, setData] = useState<{ address: string; items: Item[] | null } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const flags = useFlags();
+  const payday = usePayday(!holding && !viewAddress && !!flags?.payday_enabled); // which transactions were a Payday split
 
   useEffect(() => {
     if (!address) return;
@@ -112,57 +165,24 @@ export function ActivityView() {
         </section>
       ) : (
         <div className="flex flex-col gap-5">
-          {byDay(current.items).map((group) => (
+          {byDay(groupSplits(current.items, payday.data?.requests ?? [])).map((group) => (
             <section key={group.label} aria-label={group.label} className="overflow-hidden rounded-card border border-line bg-surface">
               <h2 className="px-4 pt-4 pb-2.5 font-mono text-[11px] font-normal tracking-[0.04em] text-subtle uppercase md:px-[22px]">{group.label}</h2>
               <ul>
-                {group.items.map((item) => {
-                  const { asset } = item;
-                  const bought = item.side === "buy";
-                  const sent = item.side === "send";
-                  const received = item.side === "receive";
-                  // Earn moves stay your money: no plus or minus sign.
-                  const earn = item.side === "earn_in" ? "to" : item.side === "earn_out" ? "from" : null;
-                  const what = earn ? "Earn transfer" : received ? "deposit" : sent ? "withdrawal" : bought ? "purchase" : "sale";
-                  return (
-                    <li key={item.signature} className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3.5 border-t border-line-soft px-4 py-3 tabular-nums md:px-[22px]">
-                      <AssetTile asset={asset} size="row" />
-                      <span className="flex min-w-0 flex-col">
-                        <span className="truncate text-sm font-medium">
-                          {earn
-                            ? `Moved ${formatUsd(item.usd)} ${earn} Earn`
-                            : received
-                              ? `Received ${formatUsd(item.usd)} USDC`
-                            : sent
-                              ? `Sent ${formatUsd(item.usd)} USDC to ${shortAddress(item.to ?? "")}`
-                              : `${bought ? "Bought" : "Sold"} ${asset.name}`}
-                        </span>
-                        <span className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-subtle">
-                          <span>
-                            {item.time !== null && `${timeFmt.format(item.time)} · `}
-                            {earn ? "Jupiter Lend" : received ? "Deposit" : sent ? "Withdrawal" : `${sharesFmt.format(item.shares)} shares`}
-                          </span>
-                          <a
-                            href={`https://solscan.io/tx/${item.signature}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex min-h-6 items-center gap-1 font-mono text-[11px] text-brand hover:underline"
-                            aria-label={`View ${what}${sent || earn || received ? "" : ` of ${asset.name}`} on Solscan`}
-                          >
-                            {item.signature.slice(0, 4)}…{item.signature.slice(-4)}
-                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                              <path d="M7 17 17 7M8 7h9v9" />
-                            </svg>
-                          </a>
-                        </span>
-                      </span>
-                      <span className={`text-sm font-semibold ${bought || sent || earn ? "" : "text-brand"}`}>
-                        {earn ? "" : bought || sent ? "−" : "+"}
-                        {formatUsd(item.usd)}
-                      </span>
+                {group.items.map(({ item, split }) =>
+                  split ? (
+                    <li key={split.id} className="border-t border-line-soft">
+                      <p className="px-4 pt-3 pb-2 text-sm font-semibold md:px-[22px]">Payday split: {formatUsd(split.usd)}</p>
+                      <ul className="ml-4 border-l border-line md:ml-[22px]">
+                        {split.items.map((leg) => (
+                          <ActivityRow key={leg.signature} item={leg} />
+                        ))}
+                      </ul>
                     </li>
-                  );
-                })}
+                  ) : (
+                    <ActivityRow key={item.signature} item={item} />
+                  )
+                )}
               </ul>
             </section>
           ))}

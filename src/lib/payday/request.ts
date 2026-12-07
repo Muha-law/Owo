@@ -1,6 +1,6 @@
-import { isAddress } from "@solana/kit";
 import { z } from "zod";
 import { USDC_MINT } from "@/lib/trade/config";
+import type { SplitRecord } from "./split";
 
 /**
  * Payday payment links: a request for USDC to the creator's wallet, paid through a Solana Pay transfer request
@@ -10,6 +10,7 @@ export interface PayRequest {
   id: string;
   /** Privy user id of the creator: only for their list and push; never sent to the public page. */
   user: string;
+  /** The creator's own wallet, from their Privy identity token. */
   wallet: string;
   /** First name shown on the public page, typed by the creator. */
   name: string;
@@ -43,7 +44,6 @@ export const CreateRequest = z.object({
   description: text(80),
   name: text(30),
   payer: text(40).optional(),
-  wallet: z.string().refine((w) => isAddress(w), "Invalid wallet"),
 });
 
 export function toCents(amount: string): number {
@@ -71,10 +71,10 @@ export function payUrl(r: Pick<PayRequest, "id" | "wallet" | "cents" | "referenc
 }
 
 /** The creator's view: everything but their Privy id. */
-export function toOwner(r: PayRequest) {
+export function toOwner(r: PayRequest, split?: SplitRecord) {
   const { user, ...rest } = r;
   void user;
-  return { ...rest, url: payUrl(r) };
+  return { ...rest, url: payUrl(r), split };
 }
 export type OwnerRequest = ReturnType<typeof toOwner>;
 

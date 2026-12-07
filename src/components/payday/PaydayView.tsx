@@ -1,12 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useState } from "react";
 import { AuthHold } from "@/components/auth/AuthHold";
 import { useSession } from "@/components/auth/session";
 import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { dollars, type OwnerRequest as Mine } from "@/lib/payday/request";
+import { planSplit, type SplitRule } from "@/lib/payday/split";
+import { SplitRuleForm } from "./SplitRuleForm";
+import { usePayday } from "./usePayday";
 
 const ngn = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 });
 const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -17,30 +21,17 @@ const linkOf = (id: string) => `${window.location.origin}/pay/${id}`;
 /** Payday: make a payment link, see who paid (and the naira value when it landed). */
 export function PaydayView() {
   const holding = useAuthRedirect();
-  const { address, getAccessToken } = useSession();
-  const [list, setList] = useState<Mine[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const { address } = useSession();
+  const { data, setData, failed, reload, call } = usePayday(!holding);
+  const list = data?.requests;
 
-  const call = useCallback(
-    async (init?: RequestInit) => {
-      const token = await getAccessToken();
-      return fetch("/api/payday", { ...init, headers: { "content-type": "application/json", authorization: `Bearer ${token}` } });
-    },
-    [getAccessToken]
-  );
-  const refresh = useCallback(
-    () =>
-      call()
-        .then(async (res) => (res.ok ? setList(((await res.json()) as { requests: Mine[] }).requests) : setFailed(true)))
-        .catch(() => setFailed(true)),
-    [call]
-  );
-  useEffect(() => {
-    if (holding) return;
-    void refresh();
-    window.addEventListener("focus", refresh);
-    return () => window.removeEventListener("focus", refresh);
-  }, [holding, refresh]);
+  /** Saves the split; returns the problem to show, or null. */
+  const saveRule = async (rule: SplitRule): Promise<string | null> => {
+    const res = await call("", { method: "PUT", body: JSON.stringify({ rule }) }).catch(() => null);
+    if (!res?.ok) return (await res?.json().catch(() => null))?.error?.message ?? "Couldn't save your split. Try again.";
+    setData((d) => d && { ...d, rule });
+    return null;
+  };
 
   if (holding)
     return (
@@ -52,7 +43,8 @@ export function PaydayView() {
   return (
     <div className="flex max-w-[640px] flex-col gap-6">
       <PageHeader eyebrow="Get paid in dollars" title="Payday" />
-      {address && <CreateForm wallet={address} call={call} onCreated={(r) => setList((l) => [r, ...(l ?? [])])} />}
+      {address && <CreateForm call={call} onCreated={(r) => (data ? setData({ ...data, requests: [r, ...data.requests] }) : void reload())} />}
+      {data && <SplitRuleForm rule={data.rule} save={saveRule} />}
       <section aria-label="Your payment links" className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold">Your links</h2>
         {failed && !list && <p className="text-sm text-muted">Couldn&apos;t load your links. Try again.</p>}
@@ -66,6 +58,7 @@ export function PaydayView() {
               </p>
               <span className={`rounded-chip px-2 py-0.5 text-xs ${r.paid ? "bg-brand-soft text-brand-deep" : "bg-bg text-muted"}`}>{r.paid ? "Paid" : "Pending"}</span>
             </div>
+            {r.paid && <SplitLink r={r} rule={data!.rule} />}
             {r.paid ? (
               <p className="mt-2 text-ink-2">
                 Received ${dollars(Math.round(r.paid.usd * 100))}
@@ -87,7 +80,19 @@ export function PaydayView() {
   );
 }
 
-function CreateForm({ wallet, call, onCreated }: { wallet: string; call: (init?: RequestInit) => Promise<Response>; onCreated: (r: Mine) => void }) {
+/** "Apply your split" until every part of this payment has run. */
+function SplitLink({ r, rule }: { r: Mine; rule: SplitRule | null }) {
+  const applied = r.split?.rule ?? rule;
+  const left = !applied || planSplit(r.paid!.usd, applied).some((l) => !l.skipped && !r.split?.legs[l.to]);
+  return (
+    <Link href={`/payday/${r.id}`} className={`mt-2 flex min-h-11 items-center justify-center rounded-button font-semibold ${left ? "bg-ink text-surface" : "border border-line"}`}>
+      {left ? "Apply your split" : "View split"}
+    </Link>
+  );
+}
+
+function CreateForm({ call, onCreated }: { call: (path?: string, init?: RequestInit) => Promise<Response>; onCreated: (r: Mine) => void }) {
+  const { getIdentityToken } = useSession();
   // Mounted only after sign-in loads (never on the server), so localStorage is there.
   const [form, setForm] = useState(() => ({ amount: "", description: "", name: localStorage.getItem(NAME_KEY) ?? "", payer: "" }));
   const [error, setError] = useState<string | null>(null);
@@ -99,7 +104,13 @@ function CreateForm({ wallet, call, onCreated }: { wallet: string; call: (init?:
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const res = await call({ method: "POST", body: JSON.stringify({ ...form, payer: form.payer.trim() || undefined, wallet }) }).catch(() => null);
+    // The server reads the receiving wallet from this token (signed by Privy), never from the form.
+    const idToken = await getIdentityToken().catch(() => null);
+    const res = await call("", {
+      method: "POST",
+      headers: idToken ? { "privy-id-token": idToken } : {},
+      body: JSON.stringify({ ...form, payer: form.payer.trim() || undefined }),
+    }).catch(() => null);
     const body = res ? await res.json().catch(() => null) : null;
     setBusy(false);
     if (!res?.ok || !body?.request) return setError(body?.error?.message ?? "Couldn't make the link. Try again.");

@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { resetPrivyKeys, verifyPrivyToken } from "@/lib/auth/privyToken";
+import { resetPrivyKeys, verifyPrivyToken, verifyPrivyWallet } from "@/lib/auth/privyToken";
 
 const APP = "test-app-id";
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -49,6 +49,28 @@ describe("verifyPrivyToken", () => {
     const [h, , s] = valid.split(".");
     expect(await verifyPrivyToken(`${h}.${enc({ iss: "privy.io", aud: APP, sub: "did:privy:mallory", exp: 9e9 })}.${s}`, APP)).toBeNull();
     expect(await verifyPrivyToken("not-a-jwt", APP)).toBeNull();
+  });
+});
+
+describe("verifyPrivyWallet", () => {
+  const sol = (address: string, client: string) => ({ type: "wallet", chain_type: "solana", wallet_client_type: client, address });
+  const linked = (...accounts: object[]) => ({ linked_accounts: JSON.stringify([{ type: "email", address: "a@example.com" }, { ...sol("0xeth", "privy"), chain_type: "ethereum" }, ...accounts]) });
+
+  it("picks the user's embedded Solana wallet, else their first Solana wallet", async () => {
+    serveJwks();
+    const alice = "did:privy:alice";
+    expect(await verifyPrivyWallet(await token(linked(sol("External", "phantom"), sol("Embedded", "privy"))), APP, alice)).toBe("Embedded");
+    expect(await verifyPrivyWallet(await token(linked(sol("External", "phantom"))), APP, alice)).toBe("External");
+  });
+
+  it("refuses another user's token, a forged one, an access token and one without a Solana wallet", async () => {
+    serveJwks();
+    const good = linked(sol("Embedded", "privy"));
+    const other = (await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"])) as CryptoKeyPair;
+    expect(await verifyPrivyWallet(await token(good), APP, "did:privy:bob")).toBeNull();
+    expect(await verifyPrivyWallet(await token(good, other.privateKey), APP, "did:privy:alice")).toBeNull();
+    expect(await verifyPrivyWallet(await token({}), APP, "did:privy:alice")).toBeNull();
+    expect(await verifyPrivyWallet(await token(linked()), APP, "did:privy:alice")).toBeNull();
   });
 });
 
