@@ -22,6 +22,6 @@ export async function walletOf(request: Request, user: string): Promise<string |
 }
 
 export function identityTokens(request: Request): string[] {
-  const cookie = request.headers.get("cookie")?.match(/(?:^|;s*)privy-id-token=([^;]+)/)?.[1];
+  const cookie = request.headers.get("cookie")?.match(/(?:^|;\s*)privy-id-token=([^;]+)/)?.[1];
   return [request.headers.get("privy-id-token"), cookie].filter((t) => !!t) as string[];
 }
