@@ -4,7 +4,7 @@ import { USDC_MINT } from "@/lib/trade/config";
 const rpc = vi.fn();
 vi.mock("@/lib/solana/balances", async (original) => ({ ...(await original<object>()), rpc: (...a: unknown[]) => rpc(...a) }));
 vi.mock("@/lib/coingecko/charts", () => ({ getNairaHistory: async () => [[Date.UTC(2026, 11, 6, 12), 1500]] }));
-vi.mock("@/lib/auth/requestUser", () => ({ userOf: async (r: Request) => r.headers.get("authorization")?.slice(7) || null, walletOf: async (r: Request) => r.headers.get("privy-id-token") }));
+vi.mock("@/lib/auth/requestUser", () => ({ userOf: async (r: Request) => r.headers.get("authorization")?.slice(7) || null, walletOf: async (r: Request) => r.headers.get("privy-id-token"), identityTokens: () => [] }));
 const sendPush = vi.fn(async () => "sent");
 vi.mock("@/lib/alerts/push", () => ({ sendPush: (...a: unknown[]) => sendPush(...(a as [])) }));
 

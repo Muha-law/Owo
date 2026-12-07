@@ -105,13 +105,18 @@ function CreateForm({ call, onCreated }: { call: (path?: string, init?: RequestI
     setBusy(true);
     setError(null);
     // The server reads the receiving wallet from this token (signed by Privy), never from the form.
-    const idToken = await getIdentityToken().catch(() => null);
-    const res = await call("", {
-      method: "POST",
-      headers: idToken ? { "privy-id-token": idToken } : {},
-      body: JSON.stringify({ ...form, payer: form.payer.trim() || undefined }),
-    }).catch(() => null);
-    const body = res ? await res.json().catch(() => null) : null;
+    const create = async (newToken: boolean) => {
+      const idToken = await getIdentityToken(newToken);
+      const res = await call("", {
+        method: "POST",
+        headers: idToken ? { "privy-id-token": idToken } : {},
+        body: JSON.stringify({ ...form, payer: form.payer.trim() || undefined }),
+      }).catch(() => null);
+      return { res, body: res ? await res.json().catch(() => null) : null };
+    };
+    let { res, body } = await create(false);
+    // The held token can be expired, or older than the wallet: once more with a new one (a refused call made no link).
+    if (body?.error?.code === "wallet_unverified") ({ res, body } = await create(true));
     setBusy(false);
     if (!res?.ok || !body?.request) return setError(body?.error?.message ?? "Couldn't make the link. Try again.");
     localStorage.setItem(NAME_KEY, form.name.trim());
