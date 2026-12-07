@@ -2,13 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { PrivyProvider, useLoginWithOAuth, usePrivy, type User } from "@privy-io/react-auth";
-import { toSolanaWalletConnectors, useExportWallet, useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
+import { toSolanaWalletConnectors, useCreateWallet, useExportWallet, useSignTransaction, useWallets } from "@privy-io/react-auth/solana";
 import { reloadAfterLogin } from "@/lib/auth/redirect";
+import { WalletSetupFailed } from "./WalletSetupFailed";
 import { SessionContext, SIGNED_OUT, type Session } from "./session";
 
 // Read at build time; the app id is public by design (it identifies the app, it isn't a secret).
 const APP_ID = process.env.NEXT_PUBLIC_PRIVY_APP_ID;
 const LOAD_TIMEOUT_MS = 8_000;
+/** Logged in but still no wallet after this long: Privy's automatic wallet creation failed (often Safari or an in-app browser). */
+const WALLET_TIMEOUT_MS = 15_000;
 
 /** The user's Solana wallet: the embedded one if they have it, else the first external one. */
 function solanaWallet(user: User | null) {
@@ -41,6 +44,28 @@ function Bridge({ children }: { children: React.ReactNode }) {
     const timer = setTimeout(() => setTimedOut(true), LOAD_TIMEOUT_MS);
     return () => clearTimeout(timer);
   }, [ready]);
+
+  // No wallet a while after login: offer our own retry instead of Privy's dead-end error.
+  const { createWallet } = useCreateWallet();
+  const [walletMissing, setWalletMissing] = useState(false);
+  const noWallet = ready && authenticated && !wallet;
+  useEffect(() => {
+    if (!noWallet) return;
+    const timer = setTimeout(() => setWalletMissing(true), WALLET_TIMEOUT_MS);
+    return () => {
+      clearTimeout(timer);
+      setWalletMissing(false);
+    };
+  }, [noWallet]);
+  const retryWallet = () =>
+    createWallet().then(
+      () => setWalletMissing(false),
+      (err: unknown) => {
+        // It may have been made after all (the error then says the user already has one): reload to pick it up.
+        if (err instanceof Error && /already/i.test(err.message)) window.location.reload();
+        else throw err;
+      }
+    );
 
   // Once a day per browser: counts the sign-up and the active wallet for /admin (hashes and counts only).
   const address = wallet?.address;
@@ -85,7 +110,12 @@ function Bridge({ children }: { children: React.ReactNode }) {
       return signedTransaction;
     },
   };
-  return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>;
+  return (
+    <SessionContext.Provider value={session}>
+      {walletMissing && <WalletSetupFailed onRetry={retryWallet} onLogout={() => void logout()} />}
+      {children}
+    </SessionContext.Provider>
+  );
 }
 
 /** Wraps the app in Privy when an app id is set; otherwise everyone is signed out and login is disabled. */
