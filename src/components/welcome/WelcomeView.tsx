@@ -16,7 +16,7 @@ const STEPS = [
 ];
 const WHY = [
   { title: "Priced in naira, live.", body: "See every holding in naira and dollars, with real prices from CoinGecko." },
-  { title: "A fair price, every time.", body: "Before you buy, owó compares your price with other issuers, so you never overpay quietly." },
+  { title: "A fair price, every time.", body: "Before you buy, owó compares your price with other issuers, so you can spot a bad price." },
   { title: "Your dollars can earn.", body: "Put idle dollars to work through Jupiter Lend, still in your own wallet." },
   { title: "Fees you can actually see.", body: "After your first buy, a trade costs less than a cent in network fees." },
 ];
