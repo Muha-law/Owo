@@ -32,6 +32,8 @@ export interface Session {
   canSign: boolean;
   /** Privy access token for our own API (proves who the user is); null when logged out. */
   getAccessToken: () => Promise<string | null>;
+  /** Privy identity token: proves to our API which wallets are the user's. `force` asks Privy for a new one. Null if it's off in the Privy dashboard. */
+  getIdentityToken: (force?: boolean) => Promise<string | null>;
 }
 
 const noop = () => {};
@@ -57,6 +59,7 @@ export const SIGNED_OUT: Session = {
   signTransaction: noSigner,
   canSign: false,
   getAccessToken: async () => null,
+  getIdentityToken: async () => null,
 };
 
 export const SessionContext = createContext<Session>(SIGNED_OUT);

@@ -118,6 +118,13 @@ export function HomeView() {
               ) : (
                 <EmptyPortfolio onAddMoney={openAdd} />
               )}
+              <div className="flex items-center justify-between rounded-[20px] border border-line bg-surface px-4 py-3.5 md:px-5">
+                <span className="flex flex-col">
+                  <span className="font-semibold">Auto-invest</span>
+                  <span className="text-xs text-muted">Buy a little every week, automatically</span>
+                </span>
+                <span className="rounded-chip bg-bg px-2 py-0.5 text-[11px] text-muted">Soon</span>
+              </div>
               <AddMoneySheet address={address} open={addOpen} onClose={() => setAddOpen(false)} />
               {/* signed-in users only; the dev read-only view shows it only with &guide (for screenshots) */}
               <FirstRunGuide address={viewAddress ? (params.has("guide") ? "preview" : null) : session.address} />
