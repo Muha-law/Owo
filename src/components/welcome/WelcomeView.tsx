@@ -12,18 +12,18 @@ import { Showcase, Tape, useLivePrices } from "./Showcase";
 // splash is hidden by CSS and nothing animates.
 
 const STEPS = [
-  { title: "Add dollars", body: "Send USDC on Solana to your owó wallet. We show you exactly how, and what it's worth in naira." },
-  { title: "Buy from $1", body: "Before you buy, owó checks your price against other issuers, and tells you when it can't." },
-  { title: "Hold it yourself", body: "Your tokens live in your own wallet, not ours. Sell back to dollars, earn, or send dollars to an exchange to cash out." },
+  { title: "Add dollars", body: "Send USDC on Solana to your owó wallet. We show you how, and what it's worth in naira." },
+  { title: "Pick what to own", body: "Tokens that track US stocks, ETFs and gold. Before you buy, owó compares your price with other issuers, and tells you when it can't." },
+  { title: "Hold it yourself", body: "Everything stays in your own wallet. Sell or withdraw whenever you want." },
 ];
 const WHY = [
-  { title: "Priced in naira, live.", body: "See every holding in naira and dollars, with real prices from CoinGecko." },
-  { title: "Check the price first.", body: "Before you buy, owó compares your price with other issuers when it can, so you can spot a bad price." },
-  { title: "Your dollars can earn.", body: "Lend idle dollars through Jupiter Lend. The rate changes, and lending has risks." },
-  { title: "Fees you can actually see.", body: "After your first buy of an asset, trading it usually costs less than a cent in network fees. Jupiter's fee is in the price." },
+  { title: "Priced in naira.", body: "Every holding in naira and dollars, with live prices from CoinGecko." },
+  { title: "Check the price first.", body: "See how your price compares with other issuers before you buy, so you can spot a bad one." },
+  { title: "Your wallet, not ours.", body: "A wallet only you can sign for. We can't freeze or move your money." },
 ];
-const WHY_PAYDAY = { title: "Get paid in dollars.", body: "Send a payment link, get paid in USDC, and split it into dollars, Earn and stock tokens." };
-const HEADLINE = ["Your naira keeps shrinking.", "Your savings don't have to."];
+const PAY_LINK = "Get paid by link"; // shown only while Payday is on
+const ALSO = ["Earn on idle dollars", "Price alerts", "Weekly recap", PAY_LINK, "Withdraw anytime"];
+const HEADLINE = ["Save in dollars.", "Invest in US stocks."];
 const LINE = "M26 82 L50 60 L64 72 L100 34 M84 32 L102 32 L102 50"; // the logo's arrow (Logo.tsx)
 const EASE = "cubic-bezier(.2,.8,.2,1)";
 
@@ -193,15 +193,15 @@ export function WelcomeView() {
                       <span data-word="" className="inline-block">
                         {w}
                       </span>
-                      {w === "don't" && <span data-underline="" className="absolute inset-x-0 bottom-[0.06em] h-[0.07em] origin-left rounded-[1px] bg-brand" />}
+                      {w === "stocks." && <span data-underline="" className="absolute inset-x-0 bottom-[0.06em] h-[0.07em] origin-left rounded-[1px] bg-brand" />}
                     </span>
                   ))}
                 </span>
               ))}
             </h1>
             <p data-rise="" className="max-w-[440px] text-lg leading-[1.55] text-pretty text-ink-2">
-              Hold dollars and tokens that track US stocks like Apple and Nvidia, from $1. No dom account needed. It all sits in your own wallet, and
-              we can&apos;t touch it.
+              owó lets you hold USDC and buy tokens that track Apple, Nvidia, the S&amp;P 500 and gold, starting from about $1, with every price shown in naira. It all
+              sits in your own Solana wallet, and we can&apos;t touch it.
             </p>
             <div data-rise="" className="flex w-full max-w-[380px] flex-col items-stretch gap-2.5 pt-2.5">
               <button
@@ -237,7 +237,7 @@ export function WelcomeView() {
                   Login isn&apos;t set up yet.
                 </p>
               )}
-              <p className="text-[13px] text-muted">No seed phrase needed. Not available to US persons. You can lose money, and token issuers can freeze their tokens.</p>
+              <p className="text-[13px] text-muted">No seed phrase needed. Not available to US persons. Investing involves risk. Network fees apply.</p>
             </div>
           </div>
 
@@ -262,7 +262,7 @@ export function WelcomeView() {
             Why owó
           </h2>
           <ul className="grid grid-cols-2 gap-x-5 gap-y-8">
-            {(flags?.payday_enabled ? [...WHY, WHY_PAYDAY] : WHY).map((card) => (
+            {WHY.map((card) => (
               <li key={card.title} className="flex flex-col gap-1.5 last:odd:col-span-2">
                 <span aria-hidden="true" className="mb-3 block h-0.5 rounded-[2px] bg-line-strong" />
                 <span className="text-[15px] font-semibold tracking-[-0.015em]">{card.title}</span>
@@ -270,14 +270,17 @@ export function WelcomeView() {
               </li>
             ))}
           </ul>
+          <p className="text-[13px] leading-normal text-pretty text-muted">
+            <span className="font-semibold text-ink-2">Also in owó:</span> {ALSO.filter((x) => x !== PAY_LINK || flags?.payday_enabled).join(" · ")}
+          </p>
         </section>
 
         <section className="flex flex-col items-center gap-5 py-8 text-center">
-          <h2 className="text-[32px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance">Start small. Keep what you earn.</h2>
+          <h2 className="text-[32px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance">Start small. Own what you buy.</h2>
           <button type="button" onClick={goToLogin} className={`${BUTTON} max-w-[380px] bg-ink text-surface hover:bg-brand`}>
             Get started
           </button>
-          <p className="text-[13px] text-muted">Built on Solana · Swaps by Jupiter</p>
+          <p className="text-[13px] text-muted">Built on Solana · Powered by CoinGecko · Swaps by Jupiter</p>
         </section>
         <PriceAttribution />
       </div>
