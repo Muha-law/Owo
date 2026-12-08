@@ -9,13 +9,18 @@ import { Showcase, Tape, useLivePrices } from "./Showcase";
 // design_handoff_welcome/Owo Welcome.dc.html. Motion is Web Animations started on mount; with reduced motion the
 // splash is hidden by CSS and nothing animates.
 
-// Steps from the design. Step 1 differs: naira bank transfers aren't built yet, so it says how money gets in today.
 const STEPS = [
-  { title: "Add dollars", body: "Send USDC on Solana to your wallet. Paying with naira is coming soon." },
-  { title: "Buy from $0.50", body: "Stocks are tokenized by xStocks and backed 1:1 by real shares." },
-  { title: "Hold it yourself", body: "Everything sits in your own Solana wallet. Sell any day, or move it to another wallet." },
+  { title: "Add dollars", body: "Send USDC on Solana to your owó wallet. We show you exactly how, and what it's worth in naira." },
+  { title: "Buy from $1", body: "Apple, Nvidia, the S&P 500, gold. Every price is checked against the market before you buy." },
+  { title: "Hold it yourself", body: "Your shares live in your own wallet, not ours. Sell, earn or cash out anytime." },
 ];
-const WORDS = ["Own", "US", "stocks", "and", "dollars.", "Nobody", "can", "freeze", "them."];
+const WHY = [
+  { title: "Priced in naira, live.", body: "See every holding in naira and dollars, with real prices from CoinGecko." },
+  { title: "A fair price, every time.", body: "Before you buy, owó compares your price with other issuers, so you never overpay quietly." },
+  { title: "Your dollars can earn.", body: "Put idle dollars to work through Jupiter Lend, still in your own wallet." },
+  { title: "Fees you can actually see.", body: "After your first buy, a trade costs less than a cent in network fees." },
+];
+const HEADLINE = ["Your naira keeps shrinking.", "Your savings don't have to."];
 const LINE = "M26 82 L50 60 L64 72 L100 34 M84 32 L102 32 L102 50"; // the logo's arrow (Logo.tsx)
 const EASE = "cubic-bezier(.2,.8,.2,1)";
 
@@ -126,6 +131,12 @@ export function WelcomeView() {
   const disabled = !session.configured || !session.ready;
   const root = useRef<HTMLElement>(null);
   useIntro(root);
+  const login = useRef<HTMLButtonElement>(null);
+  const goToLogin = () => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    login.current?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
+    login.current?.focus({ preventScroll: true });
+  };
   const { live, flash } = useLivePrices();
 
   return (
@@ -146,7 +157,7 @@ export function WelcomeView() {
         </div>
       </div>
 
-      <div className="relative isolate flex min-h-dvh flex-col gap-10 overflow-hidden px-[clamp(24px,5vw,72px)] pt-8 pb-[calc(1.75rem+env(safe-area-inset-bottom))]">
+      <div className="relative isolate flex flex-col gap-16 overflow-hidden px-[clamp(24px,5vw,72px)] pt-8 pb-[calc(1.75rem+env(safe-area-inset-bottom))]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10"
@@ -158,73 +169,75 @@ export function WelcomeView() {
           }}
         />
         <LeftGlow />
-        <div data-rise="" className="flex items-center justify-between gap-6">
-          <Logo size={26} knockout="#F4F4EF" />
-          <Tape live={live} />
-        </div>
-
-        <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col items-center justify-center gap-[22px] text-center">
-          <span data-rise="" className="font-mono text-xs tracking-[0.08em] text-brand uppercase">
-            Your keys, your shares
-          </span>
-          <h1
-            aria-label={WORDS.join(" ")}
-            className="flex flex-wrap justify-center gap-x-[0.24em] text-[clamp(42px,5vw,68px)] leading-[1.02] font-semibold tracking-[-0.045em]"
-          >
-            {WORDS.map((w) => (
-              <span key={w} aria-hidden="true" className="relative inline-block overflow-hidden pb-[0.08em]">
-                <span data-word="" className={`inline-block ${w === "freeze" ? "text-brand" : ""}`}>
-                  {w}
-                </span>
-                {w === "freeze" && (
-                  <span data-underline="" className="absolute inset-x-0 bottom-[0.06em] h-[0.07em] origin-left rounded-[1px] bg-brand" />
-                )}
-              </span>
-            ))}
-          </h1>
-          <p data-rise="" className="max-w-[440px] text-lg leading-[1.55] text-pretty text-ink-2">
-            Buy a slice of Apple, Nvidia or gold with as little as $0.50. It lives in your own wallet and trades every day of the
-            week.
-          </p>
-          <div data-rise="" className="flex w-full max-w-[380px] flex-col items-stretch gap-2.5 pt-2.5">
-            <button
-              type="button"
-              onClick={session.loginWithEmail}
-              disabled={disabled}
-              className={`${BUTTON} relative overflow-hidden bg-ink text-surface hover:bg-brand`}
-            >
-              <span className="relative">Continue with email</span>
-              <span data-shimmer="" aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-2/5 [transform:translateX(-120%)] bg-[linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent)]" />
-            </button>
-            <button
-              type="button"
-              onClick={session.loginWithGoogle}
-              disabled={disabled}
-              // Google's light theme: white fill, 1px #747775 border, #1F1F1F text, G then 10px then text.
-              className={`${BUTTON} border border-[#747775] bg-white px-3 text-[#1F1F1F] hover:border-ink`}
-            >
-              <GoogleG />
-              Continue with Google
-            </button>
-            <button
-              type="button"
-              onClick={session.connectWallet}
-              disabled={disabled}
-              className="min-h-11 pt-1 text-sm font-semibold text-brand underline-offset-[3px] hover:underline disabled:opacity-60"
-            >
-              I already have a Solana wallet
-            </button>
-            {!session.configured && (
-              <p role="status" className="text-sm text-down">
-                Login isn&apos;t set up yet.
-              </p>
-            )}
-            <p className="text-[13px] text-muted">No seed phrase needed. Not available to US persons.</p>
+        {/* Hero and steps fill the first screen (its height minus this column's padding). */}
+        <div className="flex min-h-[calc(100dvh-3.75rem-env(safe-area-inset-bottom))] flex-col gap-10">
+          <div data-rise="" className="flex items-center justify-between gap-6">
+            <Logo size={26} knockout="#F4F4EF" />
+            <Tape live={live} />
           </div>
-        </div>
 
-        <div data-rise="" className="flex flex-col gap-[18px]">
-          <ol className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-5">
+          <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col items-center justify-center gap-[22px] text-center">
+            <span data-rise="" className="font-mono text-xs tracking-[0.08em] text-brand uppercase">
+              Your keys, your shares
+            </span>
+            {/* 42px: the largest size that keeps each sentence on one line in the 560px column. */}
+            <h1 aria-label={HEADLINE.join(" ")} className="text-[42px] leading-[1.08] font-semibold tracking-[-0.045em]">
+              {HEADLINE.map((line, i) => (
+                <span key={line} aria-hidden="true" className={`flex flex-wrap justify-center gap-x-[0.24em] ${i ? "font-bold text-brand" : ""}`}>
+                  {line.split(" ").map((w) => (
+                    <span key={w} className="relative inline-block overflow-hidden pb-[0.08em]">
+                      <span data-word="" className="inline-block">
+                        {w}
+                      </span>
+                      {w === "don't" && <span data-underline="" className="absolute inset-x-0 bottom-[0.06em] h-[0.07em] origin-left rounded-[1px] bg-brand" />}
+                    </span>
+                  ))}
+                </span>
+              ))}
+            </h1>
+            <p data-rise="" className="max-w-[440px] text-lg leading-[1.55] text-pretty text-ink-2">
+              Hold dollars and own real US stocks like Apple and Nvidia from $1. No dom account, no card limits, no P2P wahala. It all sits in your own wallet, and
+              nobody can freeze it.
+            </p>
+            <div data-rise="" className="flex w-full max-w-[380px] flex-col items-stretch gap-2.5 pt-2.5">
+              <button
+                ref={login}
+                type="button"
+                onClick={session.loginWithEmail}
+                disabled={disabled}
+                className={`${BUTTON} relative overflow-hidden bg-ink text-surface hover:bg-brand`}
+              >
+                <span className="relative">Continue with email</span>
+                <span data-shimmer="" aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-2/5 [transform:translateX(-120%)] bg-[linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent)]" />
+              </button>
+              <button
+                type="button"
+                onClick={session.loginWithGoogle}
+                disabled={disabled}
+                // Google's light theme: white fill, 1px #747775 border, #1F1F1F text, G then 10px then text.
+                className={`${BUTTON} border border-[#747775] bg-white px-3 text-[#1F1F1F] hover:border-ink`}
+              >
+                <GoogleG />
+                Continue with Google
+              </button>
+              <button
+                type="button"
+                onClick={session.connectWallet}
+                disabled={disabled}
+                className="min-h-11 pt-1 text-sm font-semibold text-brand underline-offset-[3px] hover:underline disabled:opacity-60"
+              >
+                I already have a Solana wallet
+              </button>
+              {!session.configured && (
+                <p role="status" className="text-sm text-down">
+                  Login isn&apos;t set up yet.
+                </p>
+              )}
+              <p className="text-[13px] text-muted">No seed phrase needed. Not available to US persons. Investing involves risk.</p>
+            </div>
+          </div>
+
+          <ol data-rise="" className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-5">
             {STEPS.map((step, i) => (
               <li key={step.title} className="flex flex-col gap-1.5">
                 <span aria-hidden="true" className="relative mb-3 block h-0.5 overflow-hidden rounded-[2px] bg-line-strong">
@@ -238,8 +251,30 @@ export function WelcomeView() {
               </li>
             ))}
           </ol>
-          <p className="text-xs text-subtle">Investing involves risk, including loss of value.</p>
         </div>
+
+        <section aria-labelledby="why" className="flex flex-col gap-6">
+          <h2 id="why" className="font-mono text-xs tracking-[0.08em] text-brand">
+            Why owó
+          </h2>
+          <ul className="grid grid-cols-2 gap-x-5 gap-y-8">
+            {WHY.map((card) => (
+              <li key={card.title} className="flex flex-col gap-1.5">
+                <span aria-hidden="true" className="mb-3 block h-0.5 rounded-[2px] bg-line-strong" />
+                <span className="text-[15px] font-semibold tracking-[-0.015em]">{card.title}</span>
+                <span className="text-[13px] leading-normal text-pretty text-muted">{card.body}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="flex flex-col items-center gap-5 py-8 text-center">
+          <h2 className="text-[32px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance">Start with $1. Keep what you earn.</h2>
+          <button type="button" onClick={goToLogin} className={`${BUTTON} max-w-[380px] bg-ink text-surface hover:bg-brand`}>
+            Get started
+          </button>
+          <p className="text-[13px] text-muted">Built on Solana · Prices by CoinGecko · Swaps by Jupiter</p>
+        </section>
       </div>
 
       <div data-panel="" aria-hidden="true" className="sticky top-0 flex h-dvh min-h-[584px] self-start p-3">
