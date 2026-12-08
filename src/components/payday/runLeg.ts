@@ -22,7 +22,7 @@ export type LegOutcome = { signed: false; rejected: boolean; message: string } |
 
 const unsigned = (message: string, rejected = false): LegOutcome => ({ signed: false, rejected, message });
 const json = (body: object): RequestInit => ({ method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-const NOT_BUILT = "We couldn't prepare this part. Nothing was sent.";
+const NOT_BUILT = "We couldn't prepare this part, so nothing was sent and the money is still in your dollars. Wait a moment, then confirm again.";
 /** Jupiter errors that prove nothing was swapped. After any other, the trade might still land. */
 const DEFINITE: TradeErrorKind[] = ["slippage", "insufficient_funds", "insufficient_sol"];
 
@@ -56,7 +56,7 @@ export async function runLeg(leg: { to: string; raw: string }, shown: TradeQuote
       const q = res.ok ? ((await res.json()) as TradeQuote) : null;
       if (!q || q.problem || !q.built) return unsigned(q?.problem ? TRADE_ERROR_COPY[q.problem].body : NOT_BUILT);
       if (Math.round(q.usd * 1e6) !== Number(leg.raw)) return unsigned(NOT_BUILT); // must spend exactly this leg
-      if (!shown || q.shares < shown.minReceived) return unsigned("The price got worse than the one you confirmed, so this part wasn't bought. Check the new price and confirm again.");
+      if (!shown || q.shares < shown.minReceived) return unsigned("Price protection: the price got more than 0.5% worse than the one you confirmed, so this part wasn't bought and the money is still in your dollars. Check the new price, then confirm again.");
       transaction = q.built.transaction;
       send = (signedTransaction) => fetch("/api/trade/execute", json({ asset: leg.to, side: "buy", requestId: q.requestId, signedTransaction }));
     }

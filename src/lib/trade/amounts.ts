@@ -66,11 +66,11 @@ export function estimateSolCost(needsTokenAccount: boolean, rentLamports: number
   };
 }
 
-/** The fee plus the balance a wallet must keep, or null when the wallet has enough SOL. */
-export function solProblem(cost: SolCost, walletLamports: number): string | null {
+/** The fee plus the balance a wallet must keep, or null when the wallet has enough SOL. `advise`: the least to tell them to have. */
+export function solProblem(cost: SolCost, walletLamports: number, advise = 0): string | null {
   const needed = networkFeeLamports(cost) + (cost.transientLamports ?? 0) + LAMPORTS.walletReserve;
   if (walletLamports >= needed) return null;
-  return `You need a little SOL for network fees (about ${formatSol(needed)} SOL). Add some on Add money.`;
+  return `You need a little SOL for network fees (about ${formatSol(Math.max(needed, advise))} SOL). Add some on Add money.`;
 }
 
 /** Rounded up to 4 decimals so "about X SOL" is never too little. */
