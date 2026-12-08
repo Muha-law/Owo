@@ -39,7 +39,7 @@ export function PayView({ id }: { id: string }) {
   }, [id, paid]);
 
   if (req === "missing") return <p className="py-20 text-center text-muted">This payment link doesn&apos;t exist.</p>;
-  if (!req) return <span className="mx-auto block h-96 max-w-md animate-pulse rounded-card bg-line" aria-busy="true" aria-label="Loading" />;
+  if (!req) return <span className="mx-auto block h-96 max-w-md animate-pulse rounded-card bg-line" aria-busy="true" role="status" aria-label="Loading" />;
 
   const amount = `$${dollars(req.cents)}`;
   return (

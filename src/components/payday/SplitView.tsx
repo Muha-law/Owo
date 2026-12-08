@@ -101,7 +101,7 @@ export function SplitView({ id }: { id: string }) {
   if (holding || (!data && !failed))
     return (
       <AuthHold>
-        <span className="block h-64 animate-pulse rounded-card bg-line" aria-busy="true" aria-label="Loading" />
+        <span className="block h-64 animate-pulse rounded-card bg-line" aria-busy="true" role="status" aria-label="Loading" />
       </AuthHold>
     );
   if (!request?.paid) return <p className="py-20 text-center text-muted">{data ? "This payment doesn't exist or isn't paid yet." : "Couldn't load this payment. Try again."}</p>;

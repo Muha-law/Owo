@@ -16,16 +16,14 @@ export function LegalLinks() {
       <Link href="/risks" className={FOOTER_LINK}>
         Risks
       </Link>
-      {CONTACT_EMAIL && (
-        <a href={`mailto:${CONTACT_EMAIL}`} className={FOOTER_LINK}>
-          {CONTACT_EMAIL}
-        </a>
-      )}
+      <a href={`mailto:${CONTACT_EMAIL}`} className={FOOTER_LINK}>
+        {CONTACT_EMAIL}
+      </a>
     </>
   );
 }
 
 /** The contact address inside a sentence. */
 export function Contact() {
-  return CONTACT_EMAIL ? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> : <strong>[contact email to be added]</strong>;
+  return <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
 }

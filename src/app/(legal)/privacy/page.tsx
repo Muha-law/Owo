@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Contact } from "@/components/legal/LegalLinks";
+import { OPERATOR } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Privacy", description: "What data owó keeps, why, who handles it and your rights." };
 
@@ -36,9 +37,10 @@ export default function PrivacyPage() {
     <>
       <h1>Privacy</h1>
       <p>
-        This page says what owó knows about you and why, as the Nigeria Data Protection Act 2023 (NDPA) asks. The data controller is <strong>[legal name and address to be added]</strong>.
+        This page says what owó knows about you and why, as the Nigeria Data Protection Act 2023 (NDPA) asks. The data controller is {OPERATOR}.
         Contact: <Contact />
       </p>
+      <p>owó isn&apos;t a registered company yet. Registration will happen before any public launch.</p>
       <p>
         owó doesn&apos;t sell your data, show ads, or make automated decisions about you. It never has your private key. It&apos;s for people aged 18 and over.
       </p>

@@ -12,7 +12,7 @@ import { TradeForm } from "./TradeForm";
 
 export function TradeScreenSkeleton() {
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-[18px]" aria-busy="true" aria-label="Loading">
+    <div className="mx-auto flex max-w-md flex-col gap-[18px]" aria-busy="true" role="status" aria-label="Loading">
       <span className="block h-10 w-40 animate-pulse rounded-button bg-line" />
       <span className="block h-28 animate-pulse rounded-card bg-line" />
       <span className="block h-48 animate-pulse rounded-[20px] bg-line" />

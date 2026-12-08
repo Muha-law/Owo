@@ -29,7 +29,7 @@ const QUICK_BUY_ID = "apple"; // as in Owo App.dc.html
 
 export function HomeSkeleton() {
   return (
-    <div className="space-y-5" aria-busy="true" aria-label="Loading your portfolio">
+    <div className="space-y-5" aria-busy="true" role="status" aria-label="Loading your portfolio">
       <span className="block h-10 w-48 animate-pulse rounded-button bg-line" />
       <span className="block h-64 animate-pulse rounded-card bg-line" />
       <span className="block h-[72px] animate-pulse rounded-2xl bg-line" />
