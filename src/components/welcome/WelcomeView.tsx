@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useSession } from "@/components/auth/session";
 import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
 import { Logo } from "@/components/brand/Logo";
+import { useFlags } from "@/components/layout/useFlags";
 import { Showcase, Tape, useLivePrices } from "./Showcase";
 
 // design_handoff_welcome/Owo Welcome.dc.html. Motion is Web Animations started on mount; with reduced motion the
@@ -20,6 +21,7 @@ const WHY = [
   { title: "Your dollars can earn.", body: "Put idle dollars to work through Jupiter Lend, still in your own wallet." },
   { title: "Fees you can actually see.", body: "After your first buy, a trade costs less than a cent in network fees." },
 ];
+const WHY_PAYDAY = { title: "Get paid in dollars.", body: "Send a payment link, get paid in USDC, and split it into savings and stocks in one tap." };
 const HEADLINE = ["Your naira keeps shrinking.", "Your savings don't have to."];
 const LINE = "M26 82 L50 60 L64 72 L100 34 M84 32 L102 32 L102 50"; // the logo's arrow (Logo.tsx)
 const EASE = "cubic-bezier(.2,.8,.2,1)";
@@ -138,6 +140,7 @@ export function WelcomeView() {
     login.current?.focus({ preventScroll: true });
   };
   const { live, flash } = useLivePrices();
+  const flags = useFlags();
 
   return (
     <main ref={root} className="grid min-h-dvh grid-cols-[repeat(auto-fit,minmax(min(100%,480px),1fr))] bg-bg">
@@ -258,8 +261,8 @@ export function WelcomeView() {
             Why owó
           </h2>
           <ul className="grid grid-cols-2 gap-x-5 gap-y-8">
-            {WHY.map((card) => (
-              <li key={card.title} className="flex flex-col gap-1.5">
+            {(flags?.payday_enabled ? [...WHY, WHY_PAYDAY] : WHY).map((card) => (
+              <li key={card.title} className="flex flex-col gap-1.5 last:odd:col-span-2">
                 <span aria-hidden="true" className="mb-3 block h-0.5 rounded-[2px] bg-line-strong" />
                 <span className="text-[15px] font-semibold tracking-[-0.015em]">{card.title}</span>
                 <span className="text-[13px] leading-normal text-pretty text-muted">{card.body}</span>
