@@ -59,7 +59,7 @@ export function Sidebar() {
           <span className="flex flex-col gap-0.5">
             <span className="text-xs text-muted">Cash to invest</span>
             <span className="text-[22px] font-semibold tracking-[-0.035em] tabular-nums">
-              {cash === null ? <span className="block h-7 w-24 animate-pulse rounded-md bg-line" aria-label="Loading" /> : usd.format(cash)}
+              {cash === null ? <span className="block h-7 w-24 animate-pulse rounded-md bg-line" role="status" aria-label="Loading" /> : usd.format(cash)}
             </span>
           </span>
           <button

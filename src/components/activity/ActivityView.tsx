@@ -48,7 +48,7 @@ export function byDay<T extends { time: number | null }>(items: T[], now = new D
 
 export function ActivitySkeleton() {
   return (
-    <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading activity">
+    <div className="flex flex-col gap-3" aria-busy="true" role="status" aria-label="Loading activity">
       <span className="block h-9 w-36 animate-pulse rounded-button bg-line" />
       {[0, 1, 2].map((i) => (
         <span key={i} className="block h-[61px] animate-pulse rounded-2xl bg-line" />

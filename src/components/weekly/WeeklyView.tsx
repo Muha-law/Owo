@@ -19,7 +19,7 @@ const WEEK_MS = 7 * 86_400_000;
 const dateFmt = new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short" });
 
 export function WeeklySkeleton() {
-  return <span className="block h-[70vh] animate-pulse rounded-card bg-line" aria-busy="true" aria-label="Loading your week" />;
+  return <span className="block h-[70vh] animate-pulse rounded-card bg-line" aria-busy="true" role="status" aria-label="Loading your week" />;
 }
 
 /** The card URL: percentages and a trade count only, never amounts or the wallet. */

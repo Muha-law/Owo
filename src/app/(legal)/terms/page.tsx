@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Contact } from "@/components/legal/LegalLinks";
+import { OPERATOR } from "@/lib/legal";
 import { TRADE_LIMITS } from "@/lib/trade/config";
 
 export const metadata: Metadata = { title: "Terms", description: "The terms for using owó." };
@@ -10,7 +11,7 @@ export default function TermsPage() {
     <>
       <h1>Terms</h1>
       <p>
-        By using owó you accept these terms and the <Link href="/risks">Risks</Link>. If you don&apos;t, please don&apos;t use it. owó is run by <strong>[legal name to be added]</strong>.
+        By using owó you accept these terms and the <Link href="/risks">Risks</Link>. If you don&apos;t, please don&apos;t use it. The operator is {OPERATOR}.
       </p>
 
       <h2>What owó is</h2>

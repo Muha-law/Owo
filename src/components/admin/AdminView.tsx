@@ -56,7 +56,7 @@ export function AdminView() {
 
   if (state === "denied" || (session.ready && !session.authenticated)) return <p className="py-20 text-center text-muted">Not found.</p>;
   if (state === "error") return <p className="py-20 text-center text-muted">Couldn&apos;t load stats. Try again.</p>;
-  if (!data) return <span className="block h-64 animate-pulse rounded-card bg-line" aria-busy="true" aria-label="Loading" />;
+  if (!data) return <span className="block h-64 animate-pulse rounded-card bg-line" aria-busy="true" role="status" aria-label="Loading" />;
   const { stats } = data;
 
   return (

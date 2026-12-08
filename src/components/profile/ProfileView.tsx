@@ -36,7 +36,7 @@ export function ProfileView() {
   if (holding) {
     return (
       <AuthHold>
-        <span className="block h-64 animate-pulse rounded-card bg-line" aria-busy="true" aria-label="Loading" />
+        <span className="block h-64 animate-pulse rounded-card bg-line" aria-busy="true" role="status" aria-label="Loading" />
       </AuthHold>
     );
   }
