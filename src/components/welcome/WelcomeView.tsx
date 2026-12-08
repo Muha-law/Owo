@@ -11,7 +11,7 @@ import { Showcase, Tape, useLivePrices } from "./Showcase";
 
 const STEPS = [
   { title: "Add dollars", body: "Send USDC on Solana to your owó wallet. We show you exactly how, and what it's worth in naira." },
-  { title: "Buy from $1", body: "Apple, Nvidia, the S&P 500, gold. Every price is checked against the market before you buy." },
+  { title: "Buy from $1", body: "Before you buy, owó checks your price against other issuers, and tells you when it can't." },
   { title: "Hold it yourself", body: "Your shares live in your own wallet, not ours. Sell, earn or cash out anytime." },
 ];
 const WHY = [
@@ -197,7 +197,7 @@ export function WelcomeView() {
             </h1>
             <p data-rise="" className="max-w-[440px] text-lg leading-[1.55] text-pretty text-ink-2">
               Hold dollars and own real US stocks like Apple and Nvidia from $1. No dom account, no card limits, no P2P wahala. It all sits in your own wallet, and
-              nobody can freeze it.
+              we can't touch it.
             </p>
             <div data-rise="" className="flex w-full max-w-[380px] flex-col items-stretch gap-2.5 pt-2.5">
               <button
@@ -269,7 +269,7 @@ export function WelcomeView() {
         </section>
 
         <section className="flex flex-col items-center gap-5 py-8 text-center">
-          <h2 className="text-[32px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance">Start with $1. Keep what you earn.</h2>
+          <h2 className="text-[32px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance">Start small. Keep what you earn.</h2>
           <button type="button" onClick={goToLogin} className={`${BUTTON} max-w-[380px] bg-ink text-surface hover:bg-brand`}>
             Get started
           </button>
