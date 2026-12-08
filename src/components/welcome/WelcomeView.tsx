@@ -14,7 +14,7 @@ import { Showcase, Tape, useLivePrices } from "./Showcase";
 const STEPS = [
   { title: "Add dollars", body: "Send USDC on Solana to your owó wallet. We show you how, and what it's worth in naira." },
   { title: "Pick what to own", body: "Tokens that track US stocks, ETFs and gold. Before you buy, owó compares your price with other issuers, and tells you when it can't." },
-  { title: "Hold it yourself", body: "Everything stays in your own wallet. Sell or withdraw whenever you want." },
+  { title: "Hold it yourself", body: "Your tokens stay in your own wallet. Sell or withdraw without asking us." },
 ];
 const WHY = [
   { title: "Priced in naira.", body: "Every holding in naira and dollars, with live prices from CoinGecko." },
@@ -22,7 +22,7 @@ const WHY = [
   { title: "Your wallet, not ours.", body: "A wallet only you can sign for. We can't freeze or move your money." },
 ];
 const PAY_LINK = "Get paid by link"; // shown only while Payday is on
-const ALSO = ["Earn on idle dollars", "Price alerts", "Weekly recap", PAY_LINK, "Withdraw anytime"];
+const ALSO = ["Earn on idle dollars", "Price alerts", "Weekly recap", PAY_LINK, "Withdraw"];
 const HEADLINE = ["Save in dollars.", "Invest in US stocks."];
 const LINE = "M26 82 L50 60 L64 72 L100 34 M84 32 L102 32 L102 50"; // the logo's arrow (Logo.tsx)
 const EASE = "cubic-bezier(.2,.8,.2,1)";
@@ -200,7 +200,7 @@ export function WelcomeView() {
               ))}
             </h1>
             <p data-rise="" className="max-w-[440px] text-lg leading-[1.55] text-pretty text-ink-2">
-              owó lets you hold USDC and buy tokens that track Apple, Nvidia, the S&amp;P 500 and gold, starting from about $1, with every price shown in naira. It all
+              owó lets you hold USDC and buy tokens that track Apple, Nvidia, the S&amp;P 500 and gold, starting from about $1, with your holdings shown in naira. It all
               sits in your own Solana wallet, and we can&apos;t touch it.
             </p>
             <div data-rise="" className="flex w-full max-w-[380px] flex-col items-stretch gap-2.5 pt-2.5">
@@ -237,7 +237,7 @@ export function WelcomeView() {
                   Login isn&apos;t set up yet.
                 </p>
               )}
-              <p className="text-[13px] text-muted">No seed phrase needed. Not available to US persons. Investing involves risk. Network fees apply.</p>
+              <p className="text-[13px] text-muted">No seed phrase needed. Not available to US persons. Investing involves risk. Network fees apply. Token issuers (like Circle and xStocks) can freeze their own tokens; owó can&apos;t.</p>
             </div>
           </div>
 
@@ -276,11 +276,11 @@ export function WelcomeView() {
         </section>
 
         <section className="flex flex-col items-center gap-5 py-8 text-center">
-          <h2 className="text-[32px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance">Start small. Own what you buy.</h2>
+          <h2 className="text-[32px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance">Start small. Hold it yourself.</h2>
           <button type="button" onClick={goToLogin} className={`${BUTTON} max-w-[380px] bg-ink text-surface hover:bg-brand`}>
             Get started
           </button>
-          <p className="text-[13px] text-muted">Built on Solana · Powered by CoinGecko · Swaps by Jupiter</p>
+          <p className="text-[13px] text-muted">Built on Solana · Swaps by Jupiter</p>
         </section>
         <PriceAttribution />
       </div>
