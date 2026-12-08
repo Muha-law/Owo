@@ -17,7 +17,7 @@ export const TRADE_ERROR_COPY: Record<TradeErrorKind, { title: string; body: str
   expired: { title: "The quote expired", body: "It took too long to send. Get a fresh quote and try again." },
   rejected: { title: "You cancelled", body: "The request was declined in your wallet. Nothing was sent." },
   insufficient_funds: { title: "Not enough funds", body: "Your balance is too low for this trade now. Check it and try a smaller amount." },
-  insufficient_sol: { title: "Not enough SOL for fees", body: "You need a little SOL for network fees. Add some on Add money." },
+  insufficient_sol: { title: "Not enough SOL for fees", body: "Your wallet has too little SOL for this trade's network costs, so nothing was swapped. The first buy of a new asset needs the most. Top up to at least 0.01 SOL on Add money, then try again." },
   congestion: { title: "Solana is busy", body: "The trade didn't go through in time and nothing was swapped. Try again in a moment." },
   busy: { title: "Too many requests", body: "We're getting a lot of requests right now. Try again in a few seconds." },
   unknown: { title: "The trade didn't go through", body: "Something went wrong on the way. Nothing was swapped. Try again." },

@@ -11,7 +11,7 @@ import { getJson } from "@/lib/getJson";
 import type { Balances } from "@/lib/portfolio/value";
 import { shortAddress } from "@/lib/solana/address";
 import { isActive } from "./isActive";
-import { NAV, NavIcon } from "./nav";
+import { NavIcon, useNav } from "./nav";
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
@@ -39,6 +39,7 @@ const ITEM = "relative flex min-h-10 items-center gap-[11px] rounded-[10px] px-2
 
 export function Sidebar() {
   const pathname = usePathname();
+  const nav = useNav();
   const { address, displayName, email } = useSession();
   const cash = useCash(address);
   const [addOpen, setAddOpen] = useState(false);
@@ -79,8 +80,8 @@ export function Sidebar() {
       <nav aria-label="Main" className="flex flex-col gap-0.5">
         <span className="px-2.5 pb-1.5 font-mono text-[10px] tracking-[0.08em] text-subtle uppercase">Menu</span>
         <ul className="flex flex-col gap-0.5">
-          {NAV.map(({ label, href, icon }) => {
-            const active = href !== null && isActive(pathname, href);
+          {nav.map(({ label, href, icon }) => {
+            const active = isActive(pathname, href);
             const body = (
               <>
                 <span aria-hidden="true" className={`absolute top-2 bottom-2 -left-3.5 w-[3px] rounded-r-[3px] ${active ? "bg-brand" : ""}`} />
@@ -90,20 +91,13 @@ export function Sidebar() {
             );
             return (
               <li key={label}>
-                {href ? (
-                  <Link
-                    href={href}
-                    aria-current={active ? "page" : undefined}
-                    className={`${ITEM} font-medium text-ink-2 hover:bg-bg hover:text-ink aria-[current=page]:bg-brand-soft aria-[current=page]:font-semibold aria-[current=page]:text-brand-deep`}
-                  >
-                    {body}
-                  </Link>
-                ) : (
-                  <span aria-disabled="true" className={`${ITEM} font-medium text-subtle`}>
-                    {body}
-                    <span className="rounded-chip bg-bg px-2 py-0.5 text-[11px] text-muted">Soon</span>
-                  </span>
-                )}
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={`${ITEM} font-medium text-ink-2 hover:bg-bg hover:text-ink aria-[current=page]:bg-brand-soft aria-[current=page]:font-semibold aria-[current=page]:text-brand-deep`}
+                >
+                  {body}
+                </Link>
               </li>
             );
           })}

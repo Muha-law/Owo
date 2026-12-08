@@ -11,6 +11,9 @@ const COPY: Record<FairPriceStatus, { title: string; card: string; titleInk: str
   unverified: { title: "Can't verify price right now", card: "border-line bg-surface", titleInk: "text-ink" },
 };
 
+/** The verdict in a few words, for lists. */
+export const fairPriceTitle = (f: FairPrice) => (f.noReference ? "No independent price reference" : COPY[f.result.status].title);
+
 const REFERENCE_LABEL: Record<ReferenceMethod, string> = {
   other_issuers: "Other issuers' average",
   all_issuers: "Market average across issuers",

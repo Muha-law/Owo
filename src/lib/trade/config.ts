@@ -19,6 +19,12 @@ export const ORDER_MAX_AGE_MS = 25_000;
 export const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 export const USDC_DECIMALS = 6;
 export const LAMPORTS_PER_SOL = 1_000_000_000;
+/**
+ * Under 0.01 SOL Jupiter may switch a trade to its "gasless" mode (developers.jup.ag/docs/swap/advanced/gasless), which it
+ * can't build with our fixed slippage (and which cost 9.3% on a $1 buy). Seen 8 Dec 2026 on first buys of an asset: 0.0042
+ * SOL refused, 0.0088 fine. So 0.01 is what we tell people to have; whether a trade is blocked is Jupiter's answer.
+ */
+export const SAFE_SOL_LAMPORTS = 10_000_000;
 
 /**
  * Lamport costs, measured on mainnet on 3 Dec 2026 with getMinimumBalanceForRentExemption

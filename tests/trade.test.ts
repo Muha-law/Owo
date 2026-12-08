@@ -79,6 +79,7 @@ describe("SOL fee and rent estimate", () => {
     expect(solProblem(cost, needed - 1)).toBe(
       "You need a little SOL for network fees (about 0.0024 SOL). Add some on Add money."
     );
+    expect(solProblem(cost, needed - 1, 10_000_000)).toContain("about 0.0100 SOL");
     expect(formatSol(2_342_585)).toBe("0.0024"); // rounded up, never too little
     expect(formatSol(1_000_000)).toBe("0.0010");
   });
@@ -235,6 +236,30 @@ describe("price vs market line", () => {
 
   it("treats 'below the gasless minimum' as needing SOL", () => {
     expect(orderErrorKind(3)).toBe("insufficient_sol");
+  });
+});
+
+describe("a wallet too low on SOL for Jupiter to build the order", () => {
+  it("says so (with the quote) under 0.01 SOL, and stays a plain failure above it", async () => {
+    const { vi } = await import("vitest");
+    const { quoteTrade } = await import("@/lib/trade/service");
+    vi.stubEnv("SOLANA_RPC_URL", "https://rpc.example");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    let lamports = 4_183_309; // the real case, 8 Dec 2026: first S&P 500 buy
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (url, init) => {
+      if (String(url).includes("/order?")) return String(url).includes("taker=") ? Response.json({ error: "Failed to get quotes" }, { status: 400 }) : Response.json(quoteOnly);
+      const { method } = JSON.parse(String(init?.body ?? "{}")) as { method?: string };
+      if (method === "getBalance") return Response.json({ result: { value: lamports } });
+      if (method === "getAccountInfo") return Response.json({ result: { value: { data: { parsed: { info: { decimals: 8, extensions: [] } } } } } });
+      return Response.json({}, { status: 500 });
+    });
+    const buy = { asset: findAsset("nvidia")!, side: "buy" as const, amount: "1000000", slippageBps: 50, taker: "wallet" };
+    expect(await quoteTrade(buy)).toMatchObject({ problem: "insufficient_sol", built: null });
+    expect(TRADE_ERROR_COPY.insufficient_sol.body).toContain("at least 0.01 SOL");
+    lamports = 10_000_000;
+    await expect(quoteTrade(buy)).rejects.toThrow("Failed to get quotes");
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 });
 
