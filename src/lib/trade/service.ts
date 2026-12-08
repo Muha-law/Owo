@@ -1,11 +1,11 @@
 import type { Asset } from "@/lib/assets/registry";
 import { getSimplePrices } from "@/lib/coingecko/prices";
-import { executeOrder, getOrder } from "@/lib/jupiter/client";
-import { getMintUnits } from "@/lib/solana/balances";
-import { SLIPPAGE_OPTIONS_BPS, TRADE_LIMITS, USDC_DECIMALS, USDC_MINT } from "./config";
+import { executeOrder, getOrder, JupiterError, type OrderParams } from "@/lib/jupiter/client";
+import { getMintUnits, rpc } from "@/lib/solana/balances";
+import { SAFE_SOL_LAMPORTS, SLIPPAGE_OPTIONS_BPS, TRADE_LIMITS, USDC_DECIMALS, USDC_MINT } from "./config";
 import { executeErrorKind, orderErrorKind, type TradeErrorKind } from "./errors";
 import { fromRaw } from "./amounts";
-import { toTradeQuote, type TradeQuote, type TradeSide } from "./quote";
+import { toTradeQuote, type JupiterOrder, type TradeQuote, type TradeSide } from "./quote";
 
 export class TradeInputError extends Error {
   readonly name = "TradeInputError";
@@ -32,11 +32,28 @@ export function checkTradeRequest(r: { asset: Asset | undefined; side: string; a
   }
 }
 
+/**
+ * Jupiter's order. A wallet too low on SOL gets a bare "Failed to get quotes" (see SAFE_SOL_LAMPORTS): if the same trade
+ * has a price without the wallet, and the wallet is under that line, SOL is the reason, so the quote comes back saying so.
+ */
+async function orderFor(p: OrderParams): Promise<{ order: JupiterOrder; lowSol: boolean }> {
+  try {
+    return { order: await getOrder(p), lowSol: false };
+  } catch (err) {
+    if (!p.taker || !(err instanceof JupiterError) || err.status !== 400 || !err.message.includes("Failed to get quotes")) throw err;
+    const { value } = await rpc<{ value: number }>("getBalance", [p.taker, { commitment: "confirmed" }]);
+    if (value >= SAFE_SOL_LAMPORTS) throw err;
+    const order = await getOrder({ ...p, taker: undefined });
+    console.error(`[trade] order not built: low SOL (${value} lamports)`);
+    return { order, lowSol: true };
+  }
+}
+
 /** A quote (no taker) or a built, unsigned order (taker), in display units. */
 export async function quoteTrade(r: TradeRequest): Promise<TradeQuote> {
   const buy = r.side === "buy";
-  const [order, units, solUsd] = await Promise.all([
-    getOrder({
+  const [{ order, lowSol }, units, solUsd] = await Promise.all([
+    orderFor({
       inputMint: buy ? USDC_MINT : r.asset.solanaMint,
       outputMint: buy ? r.asset.solanaMint : USDC_MINT,
       amount: r.amount,
@@ -46,7 +63,7 @@ export async function quoteTrade(r: TradeRequest): Promise<TradeQuote> {
     getMintUnits(r.asset.solanaMint),
     getSimplePrices(["solana"]).then((p) => p.solana?.usd ?? null, () => null), // only for the fee in dollars
   ]);
-  const quote = { ...toTradeQuote(order, r.side, units, orderErrorKind(order.errorCode)), solUsd };
+  const quote = { ...toTradeQuote(order, r.side, units, lowSol ? "insufficient_sol" : orderErrorKind(order.errorCode)), solUsd };
   // Sells are capped on their dollar value (+2% leeway: the screen checks at CoinGecko's price).
   if (!buy && quote.usd > TRADE_LIMITS.maxUsd * 1.02) throw new TradeInputError("amount outside the beta limits");
   if (order.errorCode !== undefined) console.error(`[trade] order not built: router=${order.router} code=${order.errorCode} ${order.errorMessage ?? ""}`);

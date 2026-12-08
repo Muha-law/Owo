@@ -7,7 +7,7 @@ import type { FairPrice } from "@/lib/fairprice/service";
 import { getJson } from "@/lib/getJson";
 import { pollWhileVisible } from "@/lib/poll";
 import { amountProblem, builtSolCost, estimateSolCost, percentOf, solProblem, toRaw, type SolCost } from "@/lib/trade/amounts";
-import { DEFAULT_SLIPPAGE_BPS, LAMPORTS, ORDER_MAX_AGE_MS, QUOTE_REFRESH_MS, USDC_DECIMALS, type SlippageBps } from "@/lib/trade/config";
+import { DEFAULT_SLIPPAGE_BPS, LAMPORTS, ORDER_MAX_AGE_MS, QUOTE_REFRESH_MS, SAFE_SOL_LAMPORTS, USDC_DECIMALS, type SlippageBps } from "@/lib/trade/config";
 import { fromBase64, toBase64 } from "@/lib/trade/encoding";
 import { isUserRejection, type TradeErrorKind } from "@/lib/trade/errors";
 import { priceVsMarket, type TradeQuote, type TradeSide } from "@/lib/trade/quote";
@@ -128,9 +128,8 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
     },
     [needsAccount, rent]
   );
-  // Jupiter's docs describe automatic gasless orders, but in testing (3 Dec 2026) none came back gasless for our
-  // key, and a 0-SOL taker gets "Failed to get quotes". So SOL is required unless a built order says gasless.
-  const solIssue = (q: TradeQuote | null) => (!w || q?.built?.gasless ? null : solProblem(costOf(q), w.solLamports));
+  // SOL is required unless a built order says gasless (none does with our fixed slippage, see SAFE_SOL_LAMPORTS).
+  const solIssue = (q: TradeQuote | null) => (!w || q?.built?.gasless ? null : solProblem(costOf(q), w.solLamports, buy && needsAccount ? SAFE_SOL_LAMPORTS : 0));
 
   // The official verdict is the asset page's card (CoinGecko's price vs other issuers); "Buy anyway" follows it.
   const priceOff = fair?.result.status === "off";
