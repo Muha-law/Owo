@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useSession } from "@/components/auth/session";
 import { AuthHold } from "@/components/auth/AuthHold";
@@ -7,6 +8,7 @@ import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { useCurrency } from "@/components/home/useCurrency";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { useFlags } from "@/components/layout/useFlags";
 import { shortAddress } from "@/lib/solana/address";
 import { AlertsPanel } from "@/components/alerts/Alerts";
 
@@ -26,6 +28,7 @@ function Row({ title, note, children }: { title: string; note: React.ReactNode; 
 export function ProfileView() {
   const session = useSession();
   const holding = useAuthRedirect();
+  const flags = useFlags();
   const [exportFailed, setExportFailed] = useState(false);
   const [currency, setCurrency] = useCurrency();
 
@@ -102,6 +105,13 @@ export function ProfileView() {
         <Row title="Alerts" note="Push notifications for a price, the naira rate or the Earn rate.">
           <AlertsPanel />
         </Row>
+        {flags?.payday_enabled && (
+          <Row title="Payday" note="Get paid in USDC with a payment link.">
+            <Link href="/payday" className="inline-flex min-h-10 items-center rounded-[10px] border border-line-strong px-4 text-sm font-medium hover:border-ink">
+              Open Payday
+            </Link>
+          </Row>
+        )}
         <Row
           title="Privacy"
           note="owó counts page visits with Vercel Web Analytics: no cookies, no personal data. For product numbers we keep totals only, such as how many buys happened; your wallet is never stored in readable form."

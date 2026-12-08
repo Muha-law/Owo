@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
+import { useFlags } from "@/components/layout/useFlags";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Sheet } from "@/components/ui/Sheet";
 import { getJson } from "@/lib/getJson";
@@ -99,6 +101,7 @@ function PayWithNaira({ address, mode }: { address: string; mode: Exclude<Mode, 
 
 export function AddMoneySheet({ address, open, onClose }: { address: string; open: boolean; onClose: () => void }) {
   const [mode, setMode] = useState<Mode>("off");
+  const flags = useFlags();
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
@@ -147,6 +150,12 @@ export function AddMoneySheet({ address, open, onClose }: { address: string; ope
           </li>
         ))}
       </ul>
+      {flags?.payday_enabled && (
+        <Link href="/payday" onClick={onClose} className="mt-2.5 block rounded-card border border-line p-4 hover:border-ink">
+          <span className="font-semibold">Get paid by link</span>
+          <span className="mt-1 block text-sm text-ink-2">Send a payment link, get paid in USDC</span>
+        </Link>
+      )}
       <p className="mt-4 text-sm text-muted">
         Buying and selling also needs a little SOL for network fees, sent to the same address.
       </p>
