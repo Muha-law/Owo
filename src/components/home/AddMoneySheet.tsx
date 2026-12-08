@@ -66,7 +66,7 @@ function PayWithNaira({ address, mode }: { address: string; mode: Exclude<Mode, 
       <label className="mt-3 block text-sm font-medium" htmlFor="naira-amount">
         Amount in naira
       </label>
-      <div className="mt-1 flex items-center gap-2 rounded-button border border-line px-3 focus-within:border-ink">
+      <div className="mt-1 flex items-center gap-2 rounded-button border border-field px-3 focus-within:border-ink">
         <span aria-hidden="true" className="text-muted">
           ₦
         </span>
@@ -126,7 +126,7 @@ export function AddMoneySheet({ address, open, onClose }: { address: string; ope
         <CopyButton text={address} what="wallet address" />
       </div>
       <p role="note" className="mt-3 rounded-button border border-down/30 bg-down-soft px-3 py-3 text-sm font-medium text-down">
-        Send USDC on the Solana network only. Other networks or tokens will be lost.
+        Send USDC on the Solana network only. Money sent on another network can be lost.
       </p>
 
       <h3 className="mt-5 font-semibold">How to get USDC</h3>
@@ -157,7 +157,7 @@ export function AddMoneySheet({ address, open, onClose }: { address: string; ope
         </Link>
       )}
       <p className="mt-4 text-sm text-muted">
-        Buying and selling also needs a little SOL for network fees, sent to the same address.
+        Network fees are paid in SOL. Keep at least 0.01 SOL in your wallet: send it to the same address, on Solana.
       </p>
     </Sheet>
   );

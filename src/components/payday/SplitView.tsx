@@ -6,6 +6,7 @@ import { fairPriceTitle } from "@/components/asset/FairPriceCard";
 import { AuthHold } from "@/components/auth/AuthHold";
 import { useSession } from "@/components/auth/session";
 import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
+import { useRiskConsent } from "@/components/legal/useRiskConsent";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { feeLine, Row } from "@/components/trade/TradeForm";
 import type { WalletBalances } from "@/components/trade/useTrade";
@@ -40,6 +41,7 @@ export function SplitView({ id }: { id: string }) {
   const holding = useAuthRedirect();
   const session = useSession();
   const { address } = session;
+  const consent = useRiskConsent();
   const names = useDestinations();
   const { data, failed, reload, call } = usePayday(!holding);
   const request = data?.requests.find((r) => r.id === id);
@@ -239,9 +241,10 @@ export function SplitView({ id }: { id: string }) {
                 </p>
               )}
               {off && !running && <p className="text-sm text-down">One of these prices is far from the market average. Consider waiting.</p>}
+              {consent.box}
               <button
                 type="button"
-                disabled={!!running || loading || !!problem || !ready.length || !session.canSign}
+                disabled={!consent.ok || !!running || loading || !!problem || !ready.length || !session.canSign}
                 onClick={() => void apply()}
                 className={`h-12 rounded-button font-semibold text-surface disabled:opacity-50 ${off ? "bg-down" : "bg-ink"}`}
               >

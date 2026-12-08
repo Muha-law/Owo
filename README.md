@@ -1,19 +1,19 @@
 # owó
 
-**Own US stocks and dollars from Nigeria, in your own wallet. We can't touch it.** Fractions of 27 tokenized US stocks and
-ETFs (Apple, Nvidia, SpaceX, Anthropic, the S&P 500, gold and more) plus dollars, from $0.50, priced in naira and
-dollars, held in your own Solana wallet.
+**Hold dollars and tokenized US stocks in your own wallet. owó can't move them.** Tokens (xStocks) that track US stocks,
+ETFs and gold (Apple, Nvidia, the S&P 500 and more; 28 assets at the last snapshot, dollars included) from $0.50,
+priced in naira and dollars, held in your own Solana wallet. You own the token, not the share.
 
-**Live app:** _[link coming soon]_ · **Demo video:** _[link coming soon]_
+**Live app (beta):** https://owo-flame.vercel.app · **Demo video:** _[link coming soon]_
 
 ## Problem and solution
 
-Nigerians want dollar assets to protect savings from naira inflation. Today's apps are **custodial**: they hold your
-shares, charge wide FX spreads, and accounts can be frozen when regulation shifts.
+Many Nigerians want dollar assets to protect savings from naira inflation. Most investing apps are **custodial**: the
+company holds your assets, so your access depends on it and on its regulators.
 
 owó gives every user a **self-custodial Solana wallet** (email or Google login, no seed phrase) and lets them buy
 tokenized US stocks (xStocks), ETFs and gold with USDC through Jupiter. Each asset page includes a **fair price check**:
-the xStock's price compared against the same stock from other issuers, so users can see when they'd overpay.
+the xStock's price compared against the same stock from other issuers, so users can spot a bad price. When there's nothing to compare with, it says so.
 Everything is real: mainnet, live CoinGecko data, real swaps and on-chain history.
 
 ## Screenshots
@@ -73,21 +73,21 @@ against **other issuers'** tokens; with none, the card says "No independent pric
 ## How we use Solana
 
 - **Self-custodial embedded wallets (Privy).** Users log in with email or Google, and a Solana wallet is created for
-  them that only they can sign with. They can also connect Phantom or Solflare. Trades are signed in the browser; the
+  them that only their login can sign with (Privy splits the key between its secure enclave and its login service). They can also connect Phantom or Solflare. Trades are signed in the browser; the
   server never holds keys. See `src/components/auth/PrivySession.tsx`.
 - **Token-2022 balances with dividend multipliers.** xStocks are Token-2022 tokens with a scaled-UI-amount extension:
   dividends raise a multiplier instead of minting tokens. We read SPL and Token-2022 accounts over JSON-RPC and apply
   the current (or scheduled) multiplier, so share counts match what the issuer reports. See `src/lib/solana/balances.ts`.
 - **Jupiter swaps.** `GET /order` quotes and builds the transaction for the user's wallet; the user signs; we forward
   it to `POST /execute`, which lands and confirms it. Slippage, expiry, congestion and low-balance failures are mapped
-  to plain-language messages. If Jupiter returns a gasless order (it pays the fees), the app shows "No SOL needed for
-  this trade"; otherwise the wallet needs a little SOL. See `src/lib/jupiter/client.ts` and `src/lib/trade/`.
+  to plain-language messages. The wallet needs a little SOL for fees; we advise 0.01, because under that
+  Jupiter can refuse a first buy of an asset. See `src/lib/jupiter/client.ts` and `src/lib/trade/`.
 - **Real rent handling.** The first buy of an xStock creates a 179-byte Token-2022 account. We measured its rent on
   mainnet (0.00156 SOL, more than Jupiter's 165-byte estimate) and check the wallet can cover fee + rent while staying
   rent-exempt, before the user signs. See `src/lib/trade/config.ts` and `amounts.ts`.
 - **Activity read from the chain.** History comes from the wallet's own transactions (Helius
   `getTransactionsForAddress`), parsed from token balance changes into "Bought 0.0034 Nvidia for $0.50", with a Solscan
-  link for each. Nothing is stored on our side. See `src/lib/solana/activity.ts`.
+  link for each. No trade history is stored on our side. See `src/lib/solana/activity.ts`.
 
 ## Architecture
 
@@ -141,7 +141,10 @@ Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Limitations and what's next
 
-- **Not launched publicly.** owó needs **KYC and a legal review** (Nigerian SEC rules on foreign securities, the
+- **xStocks' issuer doesn't serve Nigeria.** Backed lists Nigeria among its
+  [non-serviceable countries](https://assets.backed.fi/legal-documentation/restricted-countries) (checked 8 Dec 2026).
+  owó trades on the open market through Jupiter, not with Backed. This needs a lawyer's answer before a public launch.
+- **Beta, not a public launch.** owó needs **KYC and a legal review** (Nigerian SEC rules on foreign securities, the
   issuers' eligibility terms for tokenized stocks) before it's offered to the public.
 - **Issuer control:** the issuers of USDC (Circle) and xStocks can freeze their tokens at the issuer level; owó itself
   has no such power and can't freeze or move your money.
@@ -149,6 +152,11 @@ Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md).
   (off | sandbox | live, default off), live after KYB. Its signed link (USDC on Solana to the user's own wallet) is
   unit-tested; an end-to-end sandbox run needs sandbox credentials from Fonbnk's dashboard. Until then, Add money
   explains how to get USDC (Quidax, Busha, P2P, card via MoonPay, or someone sends it).
+- **Payday** (Add money → Get paid by link, and Profile; behind the `payday_enabled` flag): payment links paid in USDC
+  straight to the user's wallet, and a split the user confirms each time. Links show the first name, amount,
+  description and wallet address to anyone who has them.
+- **Legal pages** (`/privacy`, `/terms`, `/risks`) are drafts, not reviewed by a lawyer. A one-time "I understand the
+  risks" box comes before the first buy, Earn deposit or payment link. It's checked in the app, not by the trade routes.
 - **Self-custodial auto-invest:** a weekly buy using Privy's server-side signing permissions, limited to a weekly
   amount the user approves. Jupiter's recurring products don't fit yet: Recurring V1 doesn't support Token-2022
   (xStocks) and the newer DCA product holds funds in a custodial vault.
@@ -221,13 +229,15 @@ Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md).
   - **The app itself:** Withdraw, Earn, Buy and Sell still have users pay SOL, and Buy and Sell use `/order` +
     `/execute`.
 - Beta trade limits are $0.50 to $500. Until sponsoring reaches mainnet, users need a little SOL for network fees.
-  Jupiter documents automatic gasless orders, but in our tests none of our orders came back gasless, so we don't
-  promise it.
+  Jupiter's automatic gasless mode isn't used: the one order we saw take it (auto slippage, $1) carried a 9.3% fee.
 - Rate limits are in memory per server instance; they'd move to a shared store at scale.
 - The NYSE holiday calendar covers 2026–2027 and needs a yearly update.
 
 ## Attribution
 
-Prices and market data by [CoinGecko](https://www.coingecko.com). Charts by
+Price data: Powered by [CoinGecko](https://www.coingecko.com). Charts by
 [TradingView Lightweight Charts™](https://www.tradingview.com/) (Apache-2.0; the notice is shown under every chart).
 Swaps routed through [Jupiter](https://jup.ag). Wallets by [Privy](https://privy.io).
+Wallet connections use Reown software: Portions © 2025 Reown, Inc. All Rights Reserved (licences in `public/licenses/`).
+Font: Geist (SIL OFL 1.1). Company, fund and token names and logos belong to their owners; showing them doesn't imply
+they endorse owó.

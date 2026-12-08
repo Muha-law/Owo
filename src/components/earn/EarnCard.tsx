@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRiskConsent } from "@/components/legal/useRiskConsent";
 import { feeLine, Row } from "@/components/trade/TradeForm";
 import { Sheet } from "@/components/ui/Sheet";
 import { formatUsd } from "@/lib/format";
@@ -73,7 +74,7 @@ export function EarnCard({ address, readOnly, position }: { address: string; rea
             </button>
           </div>
           <p className="mt-3 text-xs text-muted">
-            {RISK} Your position is jlUSDC held in your own wallet. Jupiter&apos;s Earn API is in beta. Counted in Total
+            {RISK} Your USDC is lent out; your wallet holds a receipt token, jlUSDC. Jupiter&apos;s Earn API is in beta. Counted in Total
             value.
           </p>
         </>
@@ -91,6 +92,7 @@ function EarnSheet({ e, open, onClose, readOnly }: { e: Earn; open: boolean; onC
     onClose();
   };
   const deposit = e.mode === "deposit";
+  const consent = useRiskConsent(open && deposit && !readOnly);
   const amountUsd = e.built ? fromRaw(BigInt(e.built.usdcRaw), USDC_DECIMALS) : e.raw ? fromRaw(e.raw, USDC_DECIMALS) : 0;
   const reviewing = e.stage === "review" || e.stage === "signing" || e.stage === "sending" || (e.stage === "building" && !!e.built);
   const verb = deposit ? "Deposit" : "Withdraw";
@@ -123,7 +125,7 @@ function EarnSheet({ e, open, onClose, readOnly }: { e: Earn; open: boolean; onC
           </dl>
           <p role="note" className="mt-3 rounded-button bg-warn-bg px-3 py-2 text-sm text-warn-ink">
             {RISK} The rate can go up or down.{" "}
-            {deposit ? "You can withdraw any time; very large withdrawals can wait for Jupiter's limit to grow." : ""}
+            {deposit ? "Jupiter limits how much can be withdrawn at once, so you may have to wait to take it out." : ""}
           </p>
           {e.builtSol && (
             <p role="alert" className="mt-3 rounded-button bg-down-soft px-3 py-2 text-sm text-down">
@@ -164,7 +166,7 @@ function EarnSheet({ e, open, onClose, readOnly }: { e: Earn; open: boolean; onC
               {e.availableRaw === null ? "Loading…" : `${usd(e.availableRaw)} ${deposit ? "in your wallet" : "in Earn"}`}
             </span>
           </div>
-          <div className="mt-1 flex items-center gap-2 rounded-button border border-line px-3 focus-within:border-ink">
+          <div className="mt-1 flex items-center gap-2 rounded-button border border-field px-3 focus-within:border-ink">
             <span aria-hidden="true" className="text-muted">
               $
             </span>
@@ -183,9 +185,10 @@ function EarnSheet({ e, open, onClose, readOnly }: { e: Earn; open: boolean; onC
           </div>
           {e.amountIssue && <p className="mt-1.5 text-sm text-down">{e.amountIssue}</p>}
           {e.preSol && <p className="mt-3 rounded-button bg-down-soft px-3 py-2 text-sm text-down">{e.preSol}</p>}
+          {consent.box && <div className="mt-3">{consent.box}</div>}
           <button
             type="button"
-            disabled={!e.canReview}
+            disabled={!e.canReview || !consent.ok}
             onClick={() => void e.review()}
             className="mt-4 h-12 w-full rounded-button bg-ink text-[15px] font-semibold text-surface disabled:cursor-not-allowed disabled:opacity-50"
           >

@@ -20,7 +20,7 @@ export function useDestinations(): Record<string, string> {
   return names;
 }
 
-const FIELD = "min-h-11 rounded-[10px] border border-line bg-surface px-3";
+const FIELD = "min-h-11 rounded-[10px] border border-field bg-surface px-3";
 
 /** Set once, used for every payment until changed: whole percents that must total 100. `save` returns a problem or null. */
 export function SplitRuleForm({ rule, save }: { rule: SplitRule | null; save: (rule: SplitRule) => Promise<string | null> }) {

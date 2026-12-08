@@ -33,7 +33,7 @@ const RANGES: { range: ChartRange; label: string }[] = [
 ];
 
 /** Backing claims we show, keyed by issuer. xStocks' own CoinGecko description: "backed 1:1 by the underlying assets". */
-const BACKING_CLAIMS: Record<string, string> = { "xstocks-ecosystem": "1:1 backed" };
+const BACKING_CLAIMS: Record<string, string> = { "xstocks-ecosystem": "it's 1:1 backed" };
 
 function subline(asset: Asset, detail: AssetDetail | null): string {
   if (asset.subline) return asset.subline;
@@ -138,7 +138,7 @@ export function AssetView({ asset, canBuy = true }: { asset: Asset; canBuy?: boo
                 {claim && (
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium text-brand">
                     <span aria-hidden="true" className="size-1.5 rounded-full bg-brand" />
-                    {claim} by real shares
+                    Issuer says {claim} by real shares
                   </span>
                 )}
               </span>
