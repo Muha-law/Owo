@@ -14,7 +14,7 @@ const CARDS = [
   },
   {
     title: "Only you control your wallet",
-    body: "owó never holds your money. Your login made a wallet only you can sign for, so no one can freeze it. That also means no one can reverse a transfer: always check an address before you send.",
+    body: "owó never holds your money. Your login made a wallet only you can sign for, so owó can't freeze or move your money. That also means we can't reverse a transfer: always check an address before you send.",
   },
 ];
 
