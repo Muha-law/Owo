@@ -197,7 +197,7 @@ export function WelcomeView() {
             </h1>
             <p data-rise="" className="max-w-[440px] text-lg leading-[1.55] text-pretty text-ink-2">
               Hold dollars and own real US stocks like Apple and Nvidia from $1. No dom account, no card limits, no P2P wahala. It all sits in your own wallet, and
-              we can't touch it.
+              we can&apos;t touch it.
             </p>
             <div data-rise="" className="flex w-full max-w-[380px] flex-col items-stretch gap-2.5 pt-2.5">
               <button
