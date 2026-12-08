@@ -173,7 +173,7 @@ export function AlertsPanel() {
       <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col gap-1 text-xs text-muted">
           Alert me when
-          <select value={kind} onChange={(e) => setKind(e.target.value as "fx" | "apr")} className="min-h-10 rounded-[10px] border border-line bg-surface px-2 text-sm text-ink">
+          <select value={kind} onChange={(e) => setKind(e.target.value as "fx" | "apr")} className="min-h-10 rounded-[10px] border border-field bg-surface px-2 text-sm text-ink">
             <option value="fx">$1 in naira is</option>
             <option value="apr">Earn rate moves by</option>
           </select>
@@ -181,7 +181,7 @@ export function AlertsPanel() {
         {kind === "fx" && (
           <label className="flex flex-col gap-1 text-xs text-muted">
             Direction
-            <select value={direction} onChange={(e) => setDirection(e.target.value as "above" | "below")} className="min-h-10 rounded-[10px] border border-line bg-surface px-2 text-sm text-ink">
+            <select value={direction} onChange={(e) => setDirection(e.target.value as "above" | "below")} className="min-h-10 rounded-[10px] border border-field bg-surface px-2 text-sm text-ink">
               <option value="above">above</option>
               <option value="below">below</option>
             </select>
@@ -194,7 +194,7 @@ export function AlertsPanel() {
             value={value}
             onChange={(e) => setValue(e.target.value.replace(/[^\d.]/g, ""))}
             placeholder={kind === "fx" ? "1400" : "0.5"}
-            className="min-h-10 w-28 rounded-[10px] border border-line bg-surface px-3 text-sm text-ink"
+            className="min-h-10 w-28 rounded-[10px] border border-field bg-surface px-3 text-sm text-ink"
           />
         </label>
         <button type="submit" disabled={!(n > 0)} className="min-h-10 rounded-[10px] border border-line-strong px-4 text-sm font-semibold disabled:opacity-40">
@@ -250,7 +250,7 @@ export function NotifyMeAt({ assetId, name, priceUsd }: { assetId: string; name:
             </div>
             <label className="flex flex-col gap-1 text-sm">
               Price (USD)
-              <input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value.replace(/[^\d.]/g, ""))} className="min-h-11 rounded-[10px] border border-line px-3" />
+              <input inputMode="decimal" value={value} onChange={(e) => setValue(e.target.value.replace(/[^\d.]/g, ""))} className="min-h-11 rounded-[10px] border border-field px-3" />
             </label>
             <button type="submit" disabled={!(n > 0)} className="min-h-11 rounded-[10px] bg-ink font-semibold text-surface hover:bg-brand disabled:opacity-40">
               Save alert

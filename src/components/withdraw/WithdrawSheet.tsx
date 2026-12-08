@@ -110,7 +110,7 @@ export function WithdrawSheet({ address, open, onClose, readOnly = false }: { ad
               {w.balanceRaw === null ? "Loading…" : `${formatUsd(fromRaw(w.balanceRaw, USDC_DECIMALS))} available`}
             </span>
           </div>
-          <div className="mt-1 flex items-center gap-2 rounded-button border border-line px-3 focus-within:border-ink">
+          <div className="mt-1 flex items-center gap-2 rounded-button border border-field px-3 focus-within:border-ink">
             <span aria-hidden="true" className="text-muted">
               $
             </span>
@@ -149,7 +149,7 @@ export function WithdrawSheet({ address, open, onClose, readOnly = false }: { ad
             placeholder="Solana address"
             value={w.to}
             onChange={(e) => w.setTo(e.target.value)}
-            className="mt-1 w-full resize-none rounded-button border border-line px-3 py-2.5 font-mono text-xs break-all outline-none focus:border-ink"
+            className="mt-1 w-full resize-none rounded-button border border-field px-3 py-2.5 font-mono text-xs break-all outline-none focus:border-ink"
           />
           {w.toProblem && <p className="mt-1.5 text-sm text-down">{w.toProblem}</p>}
           {w.self && (

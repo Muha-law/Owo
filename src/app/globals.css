@@ -6,11 +6,12 @@
   --color-surface: #ffffff;
   --color-ink: #121714;
   --color-ink-2: #4f5550; /* body copy, inactive nav */
-  --color-muted: #6b716d;
-  --color-subtle: #8a908b; /* captions, mono labels */
+  --color-muted: #666c68; /* 4.5:1 or more on every light surface, as is subtle */
+  --color-subtle: #666c68; /* captions, mono labels */
   --color-line: #e6e6e0;
   --color-line-soft: #f0f0ea; /* row dividers */
   --color-line-strong: #e2e3dc; /* inputs, outline buttons */
+  --color-field: #7f8580; /* borders of text fields: 3:1 on white and bg */
   --color-hover: #f8f8f4;
   --color-brand: #0e6b45;
   --color-brand-hover: #0b5a3a;

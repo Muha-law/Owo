@@ -9,6 +9,7 @@ import { BUY_PRESETS_USD, LAMPORTS_PER_SOL, PLATFORM_FEE_BPS, SELL_PERCENTS, SLI
 import { TRADE_ERROR_COPY } from "@/lib/trade/errors";
 import { impactTone, type TradeQuote, type TradeSide } from "@/lib/trade/quote";
 import { useSession } from "@/components/auth/session";
+import { useRiskConsent } from "@/components/legal/useRiskConsent";
 import { useMarketOpen } from "@/components/market/useMarketOpen";
 import { Sheet } from "@/components/ui/Sheet";
 import { useTrade, type Trade } from "./useTrade";
@@ -94,6 +95,7 @@ export function TradeForm({
   const session = useSession();
   const marketOpen = useMarketOpen();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const consent = useRiskConsent(side === "buy" && !readOnly);
   const buy = side === "buy";
   const page = variant === "page";
   const loggedIn = session.authenticated || readOnly;
@@ -103,7 +105,7 @@ export function TradeForm({
   const headline = buy ? (t.amount ? `$${t.amount}` : "$0") : formatUsd(q?.usd ?? (Number.isFinite(t.estimateUsd) ? t.estimateUsd : 0));
   const ngnUsd = buy ? Number(t.amount) : (q?.usd ?? t.estimateUsd);
   const blocking = loggedIn ? (t.problem ?? t.solProblem) : null;
-  const canReview = loggedIn && !t.empty && !blocking && !!q && t.stage === "edit";
+  const canReview = loggedIn && !t.empty && !blocking && !!q && t.stage === "edit" && consent.ok;
   const cta = !loggedIn
     ? `Log in to ${buy ? "buy" : "sell"}`
     : t.empty
@@ -127,7 +129,7 @@ export function TradeForm({
       {/* Amount */}
       <div className={`flex flex-col items-center gap-1.5 ${page ? "pt-[18px] pb-1.5" : ""}`}>
         {buy ? (
-          <label className="flex items-baseline justify-center font-display font-semibold tracking-[-2px]">
+          <label className="flex items-baseline justify-center rounded-xl px-3 font-display font-semibold tracking-[-2px] focus-within:outline-2 focus-within:outline-brand">
             <span className={page ? "text-[56px]" : "text-[40px]"} aria-hidden="true">
               $
             </span>
@@ -260,6 +262,7 @@ export function TradeForm({
       )}
 
       <div className="flex flex-col gap-2.5">
+        {consent.box}
         {loggedIn ? (
           <button
             type="button"
@@ -274,7 +277,7 @@ export function TradeForm({
             {cta}
           </Link>
         )}
-        <span className="text-center text-[11px] text-muted">Prices by CoinGecko · Routed through Jupiter on Solana</span>
+        <span className="text-center text-[11px] text-muted">Routed through Jupiter on Solana</span>
       </div>
 
       <SlippageSheet t={t} open={settingsOpen} onClose={() => setSettingsOpen(false)} />

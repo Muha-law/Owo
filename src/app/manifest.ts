@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "owó",
     short_name: "owó",
-    description: "Hold dollars, US stocks, ETFs and gold. Self-custodial, on Solana.",
+    description: "Hold dollars and tokens that track US stocks, ETFs and gold. Self-custodial, on Solana.",
     start_url: "/",
     scope: "/",
     display: "standalone",

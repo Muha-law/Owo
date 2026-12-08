@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PriceAttribution } from "@/components/layout/PriceAttribution";
 import { TradeScreen, TradeScreenSkeleton } from "@/components/trade/TradeScreen";
 import { findKnownAsset, isListed } from "@/lib/assets/catalog";
 import { REGISTRY } from "@/lib/assets/registry";
@@ -23,8 +24,11 @@ async function Screen({ params }: { params: PageProps<"/buy/[id]">["params"] }) 
 export default function BuyPage({ params }: PageProps<"/buy/[id]">) {
   // Params and ?viewAddress= (dev only) are read behind this boundary, so the shell is instant.
   return (
-    <Suspense fallback={<TradeScreenSkeleton />}>
-      <Screen params={params} />
-    </Suspense>
+    <>
+      <Suspense fallback={<TradeScreenSkeleton />}>
+        <Screen params={params} />
+      </Suspense>
+      <PriceAttribution />
+    </>
   );
 }

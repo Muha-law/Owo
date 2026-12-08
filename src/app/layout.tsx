@@ -1,7 +1,7 @@
 import { InAppBanner } from "@/components/auth/InAppBanner";
-import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { SiteAnalytics } from "@/components/layout/SiteAnalytics";
 import { PrivySession } from "@/components/auth/PrivySession";
 import { ServiceWorker } from "@/components/pwa/ServiceWorker";
 import "./globals.css";
@@ -11,7 +11,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   title: { default: "owó", template: "%s · owó" },
-  description: "Hold dollars, US stocks, ETFs and gold. Self-custodial, on Solana.",
+  description: "Hold dollars and tokens that track US stocks, ETFs and gold. Self-custodial, on Solana.",
   applicationName: "owó",
   appleWebApp: { capable: true, title: "owó", statusBarStyle: "default" }, // full screen from the iOS home screen
   other: { "apple-mobile-web-app-capable": "yes" }, // Next emits only mobile-web-app-capable; older iOS needs this one
@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <InAppBanner />
         <PrivySession>{children}</PrivySession>
         <ServiceWorker />
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   );

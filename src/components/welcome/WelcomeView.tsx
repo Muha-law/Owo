@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useSession } from "@/components/auth/session";
 import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
 import { Logo } from "@/components/brand/Logo";
+import { PriceAttribution } from "@/components/layout/PriceAttribution";
 import { useFlags } from "@/components/layout/useFlags";
 import { Showcase, Tape, useLivePrices } from "./Showcase";
 
@@ -13,15 +14,15 @@ import { Showcase, Tape, useLivePrices } from "./Showcase";
 const STEPS = [
   { title: "Add dollars", body: "Send USDC on Solana to your owó wallet. We show you exactly how, and what it's worth in naira." },
   { title: "Buy from $1", body: "Before you buy, owó checks your price against other issuers, and tells you when it can't." },
-  { title: "Hold it yourself", body: "Your shares live in your own wallet, not ours. Sell, earn or cash out anytime." },
+  { title: "Hold it yourself", body: "Your tokens live in your own wallet, not ours. Sell back to dollars, earn, or send dollars to an exchange to cash out." },
 ];
 const WHY = [
   { title: "Priced in naira, live.", body: "See every holding in naira and dollars, with real prices from CoinGecko." },
-  { title: "A fair price, every time.", body: "Before you buy, owó compares your price with other issuers, so you can spot a bad price." },
-  { title: "Your dollars can earn.", body: "Put idle dollars to work through Jupiter Lend, still in your own wallet." },
-  { title: "Fees you can actually see.", body: "After your first buy, a trade costs less than a cent in network fees." },
+  { title: "Check the price first.", body: "Before you buy, owó compares your price with other issuers when it can, so you can spot a bad price." },
+  { title: "Your dollars can earn.", body: "Lend idle dollars through Jupiter Lend. The rate changes, and lending has risks." },
+  { title: "Fees you can actually see.", body: "After your first buy of an asset, trading it usually costs less than a cent in network fees. Jupiter's fee is in the price." },
 ];
-const WHY_PAYDAY = { title: "Get paid in dollars.", body: "Send a payment link, get paid in USDC, and split it into savings and stocks in one tap." };
+const WHY_PAYDAY = { title: "Get paid in dollars.", body: "Send a payment link, get paid in USDC, and split it into dollars, Earn and stock tokens." };
 const HEADLINE = ["Your naira keeps shrinking.", "Your savings don't have to."];
 const LINE = "M26 82 L50 60 L64 72 L100 34 M84 32 L102 32 L102 50"; // the logo's arrow (Logo.tsx)
 const EASE = "cubic-bezier(.2,.8,.2,1)";
@@ -181,7 +182,7 @@ export function WelcomeView() {
 
           <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col items-center justify-center gap-[22px] text-center">
             <span data-rise="" className="font-mono text-xs tracking-[0.08em] text-brand uppercase">
-              Your keys, your shares
+              Your wallet, your tokens
             </span>
             {/* 42px: the largest size that keeps each sentence on one line in the 560px column. */}
             <h1 aria-label={HEADLINE.join(" ")} className="text-[42px] leading-[1.08] font-semibold tracking-[-0.045em]">
@@ -199,7 +200,7 @@ export function WelcomeView() {
               ))}
             </h1>
             <p data-rise="" className="max-w-[440px] text-lg leading-[1.55] text-pretty text-ink-2">
-              Hold dollars and own real US stocks like Apple and Nvidia from $1. No dom account, no card limits, no P2P wahala. It all sits in your own wallet, and
+              Hold dollars and tokens that track US stocks like Apple and Nvidia, from $1. No dom account needed. It all sits in your own wallet, and
               we can&apos;t touch it.
             </p>
             <div data-rise="" className="flex w-full max-w-[380px] flex-col items-stretch gap-2.5 pt-2.5">
@@ -236,7 +237,7 @@ export function WelcomeView() {
                   Login isn&apos;t set up yet.
                 </p>
               )}
-              <p className="text-[13px] text-muted">No seed phrase needed. Not available to US persons. Investing involves risk.</p>
+              <p className="text-[13px] text-muted">No seed phrase needed. Not available to US persons. You can lose money, and token issuers can freeze their tokens.</p>
             </div>
           </div>
 
@@ -276,8 +277,9 @@ export function WelcomeView() {
           <button type="button" onClick={goToLogin} className={`${BUTTON} max-w-[380px] bg-ink text-surface hover:bg-brand`}>
             Get started
           </button>
-          <p className="text-[13px] text-muted">Built on Solana · Prices by CoinGecko · Swaps by Jupiter</p>
+          <p className="text-[13px] text-muted">Built on Solana · Swaps by Jupiter</p>
         </section>
+        <PriceAttribution />
       </div>
 
       <div data-panel="" aria-hidden="true" className="sticky top-0 flex h-dvh min-h-[584px] self-start p-3">
@@ -296,7 +298,7 @@ export function WelcomeView() {
             </span>
             <span className="inline-flex flex-none items-center gap-2 rounded-chip bg-brand px-3.5 py-2 text-[13px] font-semibold whitespace-nowrap text-surface">
               <LockIcon />
-              Your keys, your shares
+              Your wallet, your tokens
             </span>
           </div>
         </div>

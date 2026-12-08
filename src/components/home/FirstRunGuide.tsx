@@ -5,16 +5,16 @@ import { Sheet } from "@/components/ui/Sheet";
 
 const CARDS = [
   {
-    title: "Real US stocks, as tokens",
-    body: "Each stock here is a token on Solana backed 1:1 by a real share the issuer holds (xStocks for most). You can own a fraction from $0.50, and trading never closes.",
+    title: "US stocks, as tokens",
+    body: "Each stock here is a token on Solana that tracks a US stock. The issuer (xStocks) says it holds the real shares behind it, 1:1. You own the token, not the share. Buy from $0.50, even when US markets are closed.",
   },
   {
     title: "USDC is your dollars",
     body: "USDC is a digital dollar made by Circle: 1 USDC is meant to be worth $1, backed by cash and short-term US government debt. You add USDC, then buy stocks with it, and sell back to USDC.",
   },
   {
-    title: "Only you control your wallet",
-    body: "owó never holds your money. Your login made a wallet only you can sign for, so owó can't freeze or move your money. That also means we can't reverse a transfer: always check an address before you send.",
+    title: "Your login controls your wallet",
+    body: "owó never holds your money. Only you can sign for your wallet, so owó can't move your money. We can't reverse a transfer either: always check an address before you send. The issuers of USDC and xStocks can freeze their tokens.",
   },
 ];
 

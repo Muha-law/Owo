@@ -60,7 +60,7 @@ export async function GET(request: Request) {
         </div>
         <div style={{ display: "flex", flexDirection: "column", marginTop: "auto", fontSize: 36, color: "#a9b5ae", gap: 16 }}>
           <span>Own US stocks and dollars from Nigeria</span>
-          <span>Prices by CoinGecko</span>
+          <span>Powered by CoinGecko</span>
         </div>
       </div>
     ),

@@ -43,7 +43,7 @@ export function Sidebar() {
   const cash = useCash(address);
   const [addOpen, setAddOpen] = useState(false);
   return (
-    <aside className="sticky top-0 hidden h-screen w-[232px] shrink-0 flex-col gap-5 overflow-y-auto border-r border-line bg-surface px-3.5 pt-[22px] pb-3.5 md:flex">
+    <aside aria-label="Sidebar" className="sticky top-0 hidden h-screen w-[232px] shrink-0 flex-col gap-5 overflow-y-auto border-r border-line bg-surface px-3.5 pt-[22px] pb-3.5 md:flex">
       <div className="flex items-center justify-between px-2">
         <Link href="/" className="inline-flex min-h-11 items-center" aria-label="owó home">
           <Logo size={24} knockout="#FFFFFF" />
@@ -144,7 +144,7 @@ export function Sidebar() {
               <span className="truncate text-[13px] font-semibold">{displayName ?? "Your account"}</span>
               {email && <span className="truncate text-[11px] text-subtle">{email}</span>}
             </span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A908B" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#666C68" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M9 18l6-6-6-6" />
             </svg>
           </Link>

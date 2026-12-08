@@ -5,6 +5,7 @@ import { useState } from "react";
 import { AuthHold } from "@/components/auth/AuthHold";
 import { useSession } from "@/components/auth/session";
 import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
+import { useRiskConsent } from "@/components/legal/useRiskConsent";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { dollars, type OwnerRequest as Mine } from "@/lib/payday/request";
@@ -14,7 +15,7 @@ import { usePayday } from "./usePayday";
 
 const ngn = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 });
 const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-const FIELD = "min-h-11 w-full rounded-[10px] border border-line bg-surface px-3";
+const FIELD = "min-h-11 w-full rounded-[10px] border border-field bg-surface px-3";
 const NAME_KEY = "owo:payday-name";
 const linkOf = (id: string) => `${window.location.origin}/pay/${id}`;
 
@@ -93,6 +94,7 @@ function SplitLink({ r, rule }: { r: Mine; rule: SplitRule | null }) {
 
 function CreateForm({ call, onCreated }: { call: (path?: string, init?: RequestInit) => Promise<Response>; onCreated: (r: Mine) => void }) {
   const { getIdentityToken } = useSession();
+  const consent = useRiskConsent();
   // Mounted only after sign-in loads (never on the server), so localStorage is there.
   const [form, setForm] = useState(() => ({ amount: "", description: "", name: localStorage.getItem(NAME_KEY) ?? "", payer: "" }));
   const [error, setError] = useState<string | null>(null);
@@ -141,16 +143,17 @@ function CreateForm({ call, onCreated }: { call: (path?: string, init?: RequestI
         <input required maxLength={30} autoComplete="given-name" value={form.name} onChange={set("name")} className={FIELD} />
       </label>
       <label className="flex flex-col gap-1 text-sm">
-        Who&apos;s paying (optional, only you see it)
+        Who&apos;s paying (optional, not shown on the link)
         <input maxLength={40} value={form.payer} onChange={set("payer")} className={FIELD} />
       </label>
-      <p className="text-xs text-muted">The link shows only your first name, the amount and what it&apos;s for. They pay in USDC on Solana, straight to your wallet.</p>
+      <p className="text-xs text-muted">Anyone with the link sees your first name, the amount, what it&apos;s for and your wallet address, and a wallet&apos;s balance and history are public. They pay in USDC on Solana, straight to your wallet.</p>
       {error && (
         <p role="alert" className="text-sm text-ink-2">
           {error}
         </p>
       )}
-      <button type="submit" disabled={busy} className="min-h-11 rounded-button bg-brand font-semibold text-white disabled:opacity-60">
+      {consent.box}
+      <button type="submit" disabled={busy || !consent.ok} className="min-h-11 rounded-button bg-brand font-semibold text-white disabled:opacity-60">
         {busy ? "Making link…" : "Make payment link"}
       </button>
       {made && (

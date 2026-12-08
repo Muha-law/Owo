@@ -7,6 +7,7 @@ import { AuthHold } from "@/components/auth/AuthHold";
 import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { useCurrency } from "@/components/home/useCurrency";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { useFlags } from "@/components/layout/useFlags";
 import { shortAddress } from "@/lib/solana/address";
@@ -54,7 +55,7 @@ export function ProfileView() {
       <PageHeader eyebrow="Wallet and account" title="Settings" />
 
       <section aria-label="Settings" className="max-w-[760px] overflow-hidden rounded-card border border-line bg-surface">
-        <Row title="Wallet" note={session.embedded ? "Your owó wallet. Only you hold the keys: owó can't move or freeze it." : "A wallet you connected."}>
+        <Row title="Wallet" note={session.embedded ? "Your owó wallet, provided by Privy. Only your login can sign for it: owó can't move or freeze it. Token issuers can freeze their tokens." : "A wallet you connected."}>
           {session.address ? (
             <span className="flex items-center justify-between gap-2.5 rounded-[10px] bg-bg py-1 pr-1 pl-3">
               <code className="font-mono text-[13px]" title={session.address}>
@@ -113,10 +114,12 @@ export function ProfileView() {
           </Row>
         )}
         <Row
-          title="Privacy"
-          note="owó counts page visits with Vercel Web Analytics: no cookies, no personal data. For product numbers we keep totals only, such as how many buys happened; your wallet is never stored in readable form."
+          title="Privacy, terms and risks"
+          note="What owó stores and why, the terms, and what can go wrong. Page visits are counted without cookies."
         >
-          <span className="text-sm text-muted">Nothing to set.</span>
+          <span className="flex flex-wrap gap-x-5 text-sm font-medium text-brand">
+            <LegalLinks />
+          </span>
         </Row>
         <Row title="Account" note={[session.displayName, session.email ?? "No email linked"].filter(Boolean).join(" · ")}>
           <button

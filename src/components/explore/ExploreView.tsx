@@ -23,7 +23,7 @@ const BIG_TECH = new Set(["apple", "nvidia", "microsoft", "alphabet", "amazon", 
 const COLLECTIONS: { filter: Filter; name: string; unit: [string, string]; className: string }[] = [
   { filter: "bigtech", name: "Big Tech", unit: ["stock", "stocks"], className: "bg-night text-surface" },
   { filter: "etf", name: "Index funds", unit: ["fund", "funds"], className: "bg-[#1F3A8A] text-surface" },
-  { filter: "commodity", name: "Safe havens", unit: ["gold fund", "gold funds"], className: "bg-[#EAD9A6] text-[#2B2208]" },
+  { filter: "commodity", name: "Gold", unit: ["gold fund", "gold funds"], className: "bg-[#EAD9A6] text-[#2B2208]" },
 ];
 const inFilter = (a: CatalogRow, f: Filter) => f === "all" || (f === "bigtech" ? BIG_TECH.has(a.id) : a.kind === f);
 const TITLES: Record<Filter, string> = { all: "All assets", stock: "Stocks", etf: "ETFs", commodity: "Gold", cash: "Dollars", bigtech: "Big Tech" };
@@ -102,8 +102,8 @@ export function ExploreView() {
 
   return (
     <div className="flex flex-col gap-5">
-      <label className="flex h-12 items-center gap-2.5 rounded-button border border-line-strong bg-surface px-4 focus-within:border-brand">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A908B" strokeWidth="2" aria-hidden="true">
+      <label className="flex h-12 items-center gap-2.5 rounded-button border border-field bg-surface px-4 focus-within:border-brand focus-within:outline-2 focus-within:outline-brand">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#666C68" strokeWidth="2" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />
           <path d="M20 20l-3.5-3.5" />
         </svg>
@@ -174,7 +174,7 @@ export function ExploreView() {
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as Sort)}
-            className="min-h-11 rounded-[10px] border border-line-strong bg-surface px-3 text-[13px] font-medium text-ink md:min-h-[34px]"
+            className="min-h-11 rounded-[10px] border border-field bg-surface px-3 text-[13px] font-medium text-ink md:min-h-[34px]"
           >
             {Object.entries(SORTS).map(([value, label]) => (
               <option key={value} value={value}>

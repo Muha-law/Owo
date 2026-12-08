@@ -13,7 +13,7 @@ const csp = [
   `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:", // Privy's login modal shows wallet and provider logos from its own hosts
-  "font-src 'self'", // next/font serves Inter and Manrope from our origin
+  "font-src 'self'", // next/font serves Geist from our origin
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
