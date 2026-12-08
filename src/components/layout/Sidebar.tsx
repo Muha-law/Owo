@@ -11,7 +11,7 @@ import { getJson } from "@/lib/getJson";
 import type { Balances } from "@/lib/portfolio/value";
 import { shortAddress } from "@/lib/solana/address";
 import { isActive } from "./isActive";
-import { NavIcon, useNav } from "./nav";
+import { NAV, NavIcon } from "./nav";
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 
@@ -39,7 +39,6 @@ const ITEM = "relative flex min-h-10 items-center gap-[11px] rounded-[10px] px-2
 
 export function Sidebar() {
   const pathname = usePathname();
-  const nav = useNav();
   const { address, displayName, email } = useSession();
   const cash = useCash(address);
   const [addOpen, setAddOpen] = useState(false);
@@ -80,7 +79,7 @@ export function Sidebar() {
       <nav aria-label="Main" className="flex flex-col gap-0.5">
         <span className="px-2.5 pb-1.5 font-mono text-[10px] tracking-[0.08em] text-subtle uppercase">Menu</span>
         <ul className="flex flex-col gap-0.5">
-          {nav.map(({ label, href, icon }) => {
+          {NAV.map(({ label, href, icon }) => {
             const active = isActive(pathname, href);
             const body = (
               <>
