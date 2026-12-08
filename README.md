@@ -1,6 +1,6 @@
 # owó
 
-**Own US stocks and dollars from Nigeria, in a wallet nobody can freeze.** Fractions of 27 tokenized US stocks and
+**Own US stocks and dollars from Nigeria, in your own wallet. We can't touch it.** Fractions of 27 tokenized US stocks and
 ETFs (Apple, Nvidia, SpaceX, Anthropic, the S&P 500, gold and more) plus dollars, from $0.50, priced in naira and
 dollars, held in your own Solana wallet.
 
@@ -143,6 +143,8 @@ Deploying: [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 - **Not launched publicly.** owó needs **KYC and a legal review** (Nigerian SEC rules on foreign securities, the
   issuers' eligibility terms for tokenized stocks) before it's offered to the public.
+- **Issuer control:** the issuers of USDC (Circle) and xStocks can freeze their tokens at the issuer level; owó itself
+  has no such power and can't freeze or move your money.
 - **Naira on-ramp (Fonbnk):** naira bank-transfer on-ramp, built for Fonbnk's sandbox behind `FONBNK_MODE`
   (off | sandbox | live, default off), live after KYB. Its signed link (USDC on Solana to the user's own wallet) is
   unit-tested; an end-to-end sandbox run needs sandbox credentials from Fonbnk's dashboard. Until then, Add money
