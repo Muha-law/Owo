@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AssetTile } from "@/components/asset/AssetTile";
 import type { CatalogRow } from "@/lib/assets/quotes";
 import { REGISTRY, type Asset } from "@/lib/assets/registry";
-import { formatUsd } from "@/lib/format";
+import { formatNgn, formatUsd } from "@/lib/format";
 import { pollWhileVisible } from "@/lib/poll";
 
 // Right panel of the Welcome page (design_handoff_welcome/Owo Welcome.dc.html), ported with real data only:
@@ -12,7 +12,7 @@ import { pollWhileVisible } from "@/lib/poll";
 // fake activity (random price ticks, "Orders settled today", "+$25 NVDA" bubbles, filled orders, seeded sparklines)
 // is left out; the centre card is a labelled example worked out from the live price.
 
-export type Live = Record<string, { price: number | null; pct: number | null }>;
+export type Live = Record<string, { price: number | null; pct: number | null; ngn: number | null }>;
 type Flash = Record<string, "up" | "down">;
 
 const byId = Object.fromEntries(REGISTRY.map((a) => [a.id, a])) as Record<string, Asset>;
@@ -51,7 +51,7 @@ export function useLivePrices(): { live: Live; flash: Flash } {
         const moved: Flash = {};
         for (const r of rows) {
           if (!byId[r.id]) continue;
-          next[r.id] = { price: r.quote.priceUsd, pct: r.quote.change24hPct };
+          next[r.id] = { price: r.quote.priceUsd, pct: r.quote.change24hPct, ngn: r.quote.priceNgn };
           const before = last[r.id]?.price;
           if (before != null && r.quote.priceUsd != null && r.quote.priceUsd !== before) moved[r.id] = r.quote.priceUsd > before ? "up" : "down";
         }
@@ -132,13 +132,14 @@ function Card({
           </svg>
         </span>
       ) : (
-        <span className="flex flex-none flex-col items-end tabular-nums">
+        <span className="flex flex-none flex-col items-end leading-tight tabular-nums">
           <span className="-mr-1 rounded-[5px] px-1 text-[13px] font-semibold" style={{ background: tint, transition: "background 600ms ease" }}>
             {q?.price == null ? "–" : formatUsd(q.price)}
           </span>
           <span className={`text-[11px] font-medium ${cash || q?.pct == null ? "text-subtle" : up ? "text-brand" : "text-down"}`}>
             {cash ? "stable" : pctText(q?.pct ?? null)}
           </span>
+          {q?.ngn != null && <span className="text-[11px] text-muted">≈ {formatNgn(q.ngn)}</span>}
         </span>
       )}
     </div>
