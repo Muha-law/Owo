@@ -204,7 +204,10 @@ export function TradeForm({
       {/* Quote */}
       <dl className="flex flex-col rounded-[20px] border border-line bg-surface px-4 py-1.5" aria-busy={!q && !t.problem}>
         <Row label={buy ? "You get" : "You sell"}>{q ? shares(q.shares, q.usd < SMALL_TRADE_USD) : "–"}</Row>
-        <Row label="Price per share">{q ? formatUsd(q.pricePerShare) : "–"}</Row>
+        <Row label="Price per share">
+          {q ? formatUsd(q.pricePerShare) : "–"}
+          {q && t.ngnPerUsd != null && <span className="block text-xs font-normal text-muted">≈ {formatNgn(q.pricePerShare * t.ngnPerUsd)}</span>}
+        </Row>
         <Row label={<>Price impact<Explain topic="impact" /></>} ink={q ? IMPACT_INK[impactTone(q.impactPct)] : ""}>
           {q ? pct(q.impactPct) : "–"}
         </Row>
@@ -362,7 +365,10 @@ function ConfirmSheet({
             <Row label={buy ? "You pay" : "You sell"}>{buy ? formatUsd(q.usd) : shares(q.shares)}</Row>
             <Row label="You get">{buy ? `≈ ${shares(q.shares, small)}` : `≈ ${usdPrecise(q.usd, small)}`}</Row>
             <Row label="At least">{buy ? shares(q.minReceived, small) : usdPrecise(q.minReceived, small)}</Row>
-            <Row label="Price per share">{formatUsd(q.pricePerShare)}</Row>
+            <Row label="Price per share">
+              {formatUsd(q.pricePerShare)}
+              {t.ngnPerUsd != null && <span className="block text-xs font-normal text-muted">≈ {formatNgn(q.pricePerShare * t.ngnPerUsd)}</span>}
+            </Row>
             <Row label={<>Price impact<Explain topic="impact" /></>} ink={IMPACT_INK[impactTone(q.impactPct)]}>
               {pct(q.impactPct)}
             </Row>
