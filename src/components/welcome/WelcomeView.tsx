@@ -12,14 +12,14 @@ import { Showcase, Tape, useLivePrices } from "./Showcase";
 // splash is hidden by CSS and nothing animates.
 
 const STEPS = [
-  { title: "Add dollars", body: "Send USDC on Solana to your owó wallet. We show you how, and what it's worth in naira." },
-  { title: "Pick what to own", body: "Tokens that track US stocks, ETFs and gold. Before you buy, owó compares your price with other issuers, and tells you when it can't." },
-  { title: "Hold it yourself", body: "Your tokens stay in your own wallet. Sell or withdraw without asking us." },
+  { title: "Add dollars.", body: "Send USDC on Solana to your owó wallet. We show you how, and what it's worth in naira." },
+  { title: "Pick what to own.", body: "Tokens that track US stocks, ETFs and gold. Before you buy, owó compares your price with other issuers." },
+  { title: "Hold it yourself.", body: "Your tokens stay in your own wallet. Sell or withdraw without asking us." },
 ];
 const WHY = [
-  { title: "Priced in naira.", body: "Every holding in naira and dollars, with live prices from CoinGecko." },
-  { title: "Check the price first.", body: "See how your price compares with other issuers before you buy, so you can spot a bad one." },
-  { title: "Your wallet, not ours.", body: "A wallet only you can sign for. We can't freeze or move your money." },
+  { title: "Priced in naira.", body: "See your holdings in naira and dollars, with live prices from CoinGecko." },
+  { title: "Check the price first.", body: "Compare your price with other issuers before you buy, so you can spot a bad one." },
+  { title: "Your wallet, not ours.", body: "A wallet only you control. Sign in with email or Google, no seed phrase to manage." },
 ];
 const PAY_LINK = "Get paid by link"; // shown only while Payday is on
 const ALSO = ["Earn on idle dollars", "Price alerts", "Weekly recap", PAY_LINK, "Withdraw"];
@@ -200,8 +200,8 @@ export function WelcomeView() {
               ))}
             </h1>
             <p data-rise="" className="max-w-[440px] text-lg leading-[1.55] text-pretty text-ink-2">
-              owó lets you hold USDC and buy tokens that track Apple, Nvidia, the S&amp;P 500 and gold, starting from about $1, with your holdings shown in naira. It all
-              sits in your own Solana wallet, and we can&apos;t touch it.
+              Hold USDC and buy tokens that track Apple, Nvidia, the S&amp;P 500 and gold, starting from about $1, with your holdings shown in naira. It all sits
+              in your own Solana wallet.
             </p>
             <div data-rise="" className="flex w-full max-w-[380px] flex-col items-stretch gap-2.5 pt-2.5">
               <button
@@ -237,7 +237,7 @@ export function WelcomeView() {
                   Login isn&apos;t set up yet.
                 </p>
               )}
-              <p className="text-[13px] text-muted">No seed phrase needed. Not available to US persons. Investing involves risk. Network fees apply. Token issuers (like Circle and xStocks) can freeze their own tokens; owó can&apos;t.</p>
+              <p className="text-[13px] text-muted">No seed phrase needed. Not available to US persons. Investing involves risk. Network fees apply.</p>
             </div>
           </div>
 

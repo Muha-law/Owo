@@ -14,7 +14,7 @@ const CARDS = [
   },
   {
     title: "Your login controls your wallet",
-    body: "owó never holds your money. Only you can sign for your wallet, so owó can't move your money. We can't reverse a transfer either: always check an address before you send. The issuers of USDC and xStocks can freeze their tokens.",
+    body: "owó never holds your money. Only you can sign for your wallet. We can't reverse a transfer: always check an address before you send.",
   },
 ];
 
