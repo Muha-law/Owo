@@ -23,7 +23,7 @@ const WHY = [
 ];
 const PAY_LINK = "Get paid by link"; // shown only while Payday is on
 const ALSO = ["Earn on idle dollars", "Price alerts", "Weekly recap", PAY_LINK, "Withdraw"];
-const HEADLINE = ["Save in dollars.", "Invest in US stocks."];
+const HEADLINE = ["Invest in US stocks.", "See it all in naira."];
 const LINE = "M26 82 L50 60 L64 72 L100 34 M84 32 L102 32 L102 50"; // the logo's arrow (Logo.tsx)
 const EASE = "cubic-bezier(.2,.8,.2,1)";
 
@@ -193,15 +193,15 @@ export function WelcomeView() {
                       <span data-word="" className="inline-block">
                         {w}
                       </span>
-                      {w === "stocks." && <span data-underline="" className="absolute inset-x-0 bottom-[0.06em] h-[0.07em] origin-left rounded-[1px] bg-brand" />}
+                      {w === "naira." && <span data-underline="" className="absolute inset-x-0 bottom-[0.06em] h-[0.07em] origin-left rounded-[1px] bg-brand" />}
                     </span>
                   ))}
                 </span>
               ))}
             </h1>
             <p data-rise="" className="max-w-[440px] text-lg leading-[1.55] text-pretty text-ink-2">
-              Hold USDC and buy tokens that track Apple, Nvidia, the S&amp;P 500 and gold, starting from about $1, with your holdings shown in naira. It all sits
-              in your own Solana wallet.
+              Buy tokens that track Apple, Nvidia, the S&amp;P 500 and gold, from about $1, using USDC. Your holdings show in naira, and everything sits in
+              your own Solana wallet.
             </p>
             <div data-rise="" className="flex w-full max-w-[380px] flex-col items-stretch gap-2.5 pt-2.5">
               <button
