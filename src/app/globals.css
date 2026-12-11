@@ -1,9 +1,6 @@
 @import "tailwindcss";
 
 /* Design tokens from Owo App.dc.html: each becomes a utility (bg-surface, text-ink, rounded-card...) and a CSS variable (--color-ink...). */
-/* Phones with a short screen (e.g. 360x640, or an in-app browser's banner): the Welcome hero tightens to fit. */
-@custom-variant short (@media (max-width: 767.98px) and (max-height: 700px));
-
 @theme {
   --color-bg: #f4f4ef;
   --color-surface: #ffffff;
