@@ -28,7 +28,18 @@ describe("/api/assets/images", () => {
     expect(cache).toBe("public, max-age=3600");
   });
 
+  it("caches a partial map for a minute only", async () => {
+    catalog.getCatalog.mockResolvedValue({ entries: [entry(apple, "https://img/apple.png"), entry(nvidia, null)], filtered: [] });
+    markets.getCoinImages.mockResolvedValue({});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { images, cache } = await get();
+    expect(images).toEqual({ apple: "https://img/apple.png" });
+    expect(cache).toBe("public, max-age=60");
+  });
+
   it("never caches an empty answer, so letter tiles aren't pinned for an hour", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
     catalog.getCatalog.mockResolvedValue({ entries: [entry(apple, null)], filtered: [] });
     markets.getCoinImages.mockRejectedValue(new Error("CoinGecko 429"));
     const { images, cache } = await get();
