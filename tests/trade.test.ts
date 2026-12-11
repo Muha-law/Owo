@@ -16,6 +16,7 @@ import {
   fromRaw,
   networkFeeLamports,
   percentOf,
+  sellRawForUsd,
   solProblem,
   toRaw,
 } from "@/lib/trade/amounts";
@@ -41,6 +42,19 @@ describe("amounts", () => {
     const raw = BigInt("81642227");
     expect(percentOf(raw, 100)).toBe(raw); // Sell all leaves nothing behind
     expect(percentOf(raw, 25)).toBe(BigInt(20410556)); // rounds down, never more than held
+  });
+
+  it("turns a typed sell amount into raw units, capped at the holding, selling all within 1%", () => {
+    const raw = BigInt("81642227"); // worth $20.00 in this test
+    expect(sellRawForUsd(raw, 20, 5)).toEqual({ raw: BigInt(20410556), usd: 5, all: false }); // a quarter, rounded down
+    expect(sellRawForUsd(raw, 20, 19.79)).toMatchObject({ raw: BigInt(80784901), all: false }); // just outside 1%: partial, rounded down
+    expect(sellRawForUsd(raw, 20, 19.8)).toEqual({ raw, usd: 20, all: true }); // within 1% under: sell all, no dust
+    expect(sellRawForUsd(raw, 20, 20.2)).toEqual({ raw, usd: 20, all: true }); // within 1% over: sell all
+    expect(sellRawForUsd(raw, 20, 25)).toEqual({ raw, usd: 25, all: false }); // too much: capped, usd kept for the error
+    expect(amountProblem(25, 20)).toBe("You have $20.00 available.");
+    expect(amountProblem(sellRawForUsd(raw, 20, 0.4).usd, 20)).toBe("The minimum is $0.50.");
+    for (const bad of [0, NaN, -1]) expect(sellRawForUsd(raw, 20, bad).raw).toBe(BigInt(0));
+    expect(sellRawForUsd(BigInt(0), 0, 5).raw).toBe(BigInt(0)); // nothing held
   });
 
   it("validates the amount in plain words, including the beta min and max", () => {

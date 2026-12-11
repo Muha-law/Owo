@@ -102,14 +102,17 @@ export function TradeForm({
   const q = t.quote;
   const verb = buy ? "Buy" : "Sell";
 
-  const headline = buy ? (t.amount ? `$${t.amount}` : "$0") : formatUsd(q?.usd ?? (Number.isFinite(t.estimateUsd) ? t.estimateUsd : 0));
+  // Sell: what you typed, or the chip's dollar value (selected on focus, so typing replaces it).
+  const sellValue = t.sellUsd !== null ? t.sellUsd :Number.isFinite(t.estimateUsd) && t.estimateUsd > 0 ? (q?.usd ?? t.estimateUsd).toFixed(2) : "";
+  const amountValue = buy ? t.amount : sellValue;
+  const soldShares = buy ? null : (q?.shares ?? t.sellShares);
   const ngnUsd = buy ? Number(t.amount) : (q?.usd ?? t.estimateUsd);
   const blocking = loggedIn ? (t.problem ?? t.solProblem) : null;
   const canReview = loggedIn && !t.empty && !blocking && !!q && t.stage === "edit" && consent.ok;
   const cta = !loggedIn
     ? `Log in to ${buy ? "buy" : "sell"}`
     : t.empty
-      ? buy
+      ? buy || t.custom
         ? "Enter an amount"
         : `You don't own any ${asset.name}`
     : t.stage === "building"
@@ -120,32 +123,36 @@ export function TradeForm({
           ? `${verb} anyway`
           : buy
             ? `Buy ${t.amount ? `$${t.amount}` : ""} of ${asset.name}`
-            : t.percent === 100
+            : t.sellAll
               ? `Sell all ${asset.name}`
-              : `Sell ${t.percent}% of ${asset.name}`;
+              : t.custom
+                ? `Sell $${t.sellUsd} of ${asset.name}`
+                : `Sell ${t.percent}% of ${asset.name}`;
 
   return (
     <div className={page ? "flex flex-col gap-[18px]" : "flex flex-col gap-4"}>
       {/* Amount */}
       <div className={`flex flex-col items-center gap-1.5 ${page ? "pt-[18px] pb-1.5" : ""}`}>
-        {buy ? (
-          <label className="flex items-baseline justify-center rounded-xl px-3 font-display font-semibold tracking-[-2px] focus-within:outline-2 focus-within:outline-brand">
-            <span className={page ? "text-[56px]" : "text-[40px]"} aria-hidden="true">
-              $
-            </span>
-            <input
-              inputMode="decimal"
-              aria-label="Amount in dollars"
-              value={t.amount}
-              onChange={(e) => t.setAmount(e.target.value.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1"))}
-              style={{ width: `${Math.max(t.amount.length, 1)}ch` }}
-              className={`bg-transparent outline-none tabular-nums ${page ? "text-[56px]" : "text-[40px]"}`}
-            />
-          </label>
-        ) : (
-          <output aria-live="polite" className={`font-display font-semibold tracking-[-2px] tabular-nums ${page ? "text-[56px]" : "text-[40px]"}`}>
-            {headline}
-          </output>
+        <label className="flex items-baseline justify-center rounded-xl px-3 font-display font-semibold tracking-[-2px] focus-within:outline-2 focus-within:outline-brand">
+          <span className={page ? "text-[56px]" : "text-[40px]"} aria-hidden="true">
+            $
+          </span>
+          <input
+            inputMode="decimal"
+            aria-label={buy ? "Amount in dollars" : "Amount to sell in dollars"}
+            value={amountValue}
+            placeholder="0"
+            onFocus={(e) => !buy && e.target.select()}
+            onChange={(e) => (buy ? t.setAmount(e.target.value.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1")) : t.setSellUsd(e.target.value))}
+            style={{ width: `${Math.max(amountValue.length, 1)}ch` }}
+            className={`bg-transparent outline-none tabular-nums placeholder:text-subtle ${page ? "text-[56px]" : "text-[40px]"}`}
+          />
+        </label>
+        {!buy && soldShares !== null && soldShares > 0 && (
+          <span aria-live="polite" className="text-sm font-medium text-ink-2 tabular-nums">
+            ≈ {shares(soldShares)}
+            {t.sellAll && " · all you have"}
+          </span>
         )}
         <span className="text-sm text-muted">
           {t.ngnPerUsd && Number.isFinite(ngnUsd) && ngnUsd > 0 ? `≈ ${formatNgn(ngnUsd * t.ngnPerUsd)} at today’s rate` : " "}
@@ -186,7 +193,7 @@ export function TradeForm({
               <button
                 key={p}
                 type="button"
-                aria-pressed={t.percent === p}
+                aria-pressed={!t.custom && t.percent === p}
                 onClick={() => t.setPercent(p)}
                 className="h-11 rounded-xl border border-line bg-surface text-[15px] font-semibold aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-surface"
               >
