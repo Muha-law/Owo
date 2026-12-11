@@ -26,8 +26,19 @@ const loadImages = () =>
       return images;
     }));
 
-/** CoinGecko's logo for the asset; the coloured letter tile while it loads, or if it's missing or fails. */
-export function AssetTile({ asset, size = "md" }: { asset: Pick<Asset, "id" | "name" | "tile"> & { ticker?: string }; size?: keyof typeof SIZES }) {
+/**
+ * CoinGecko's logo for the asset; the coloured letter tile while it loads, or if it's missing or fails.
+ * Decorative (alt="") by default, since the name sits next to it; `alone` when nothing nearby names the asset.
+ */
+export function AssetTile({
+  asset,
+  size = "md",
+  alone = false,
+}: {
+  asset: Pick<Asset, "id" | "name" | "tile"> & { ticker?: string };
+  size?: keyof typeof SIZES;
+  alone?: boolean;
+}) {
   const { px, className } = SIZES[size];
   const [src, setSrc] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -52,7 +63,7 @@ export function AssetTile({ asset, size = "md" }: { asset: Pick<Asset, "id" | "n
       {showImage && (
         <Image
           src={src}
-          alt={`${asset.name}${asset.ticker ? ` (${asset.ticker})` : ""} logo`}
+          alt={alone ? `${asset.name}${asset.ticker ? ` (${asset.ticker})` : ""} logo` : ""}
           width={px}
           height={px}
           onLoad={() => setLoaded(true)}

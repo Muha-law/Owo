@@ -67,7 +67,7 @@ function ActivityRow({ item }: { item: Item }) {
   const what = earn ? "Earn transfer" : received ? "deposit" : sent ? "withdrawal" : bought ? "purchase" : "sale";
   return (
     <li className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3.5 border-t border-line-soft px-4 py-3 tabular-nums md:px-[22px]">
-      <AssetTile asset={asset} size="row" />
+      <AssetTile asset={asset} size="row" alone={!!earn} />
       <span className="flex min-w-0 flex-col">
         <span className="truncate text-sm font-medium">
           {earn
