@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { AssetTile } from "@/components/asset/AssetTile";
+import { findAsset } from "@/lib/assets/registry";
 import { useRiskConsent } from "@/components/legal/useRiskConsent";
 import { feeLine, Row } from "@/components/trade/TradeForm";
 import { Sheet } from "@/components/ui/Sheet";
@@ -28,7 +30,8 @@ export function EarnCard({ address, readOnly, position }: { address: string; rea
   return (
     <section aria-labelledby="earn-title" className="rounded-[20px] border border-line bg-surface p-4 md:p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="earn-title" className="text-lg font-semibold tracking-[-0.02em]">
+        <h2 id="earn-title" className="flex items-center gap-2 text-lg font-semibold tracking-[-0.02em]">
+          <AssetTile asset={findAsset("usdc")!} size="xs" />
           Earn on your dollars
         </h2>
         {s && (
