@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "@/components/auth/session";
 import { Sheet } from "@/components/ui/Sheet";
+import { AssetTile } from "@/components/asset/AssetTile";
+import { findAsset } from "@/lib/assets/registry";
 import type { Alert, NewAlert } from "@/lib/alerts/rules";
 
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -162,7 +164,16 @@ export function AlertsPanel() {
         <ul className="flex flex-col divide-y divide-line-soft rounded-xl border border-line">
           {al.alerts.map((a) => (
             <li key={a.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-              <span>{describe(a)}</span>
+              <span className="flex items-center gap-2">
+                {a.type === "price" && (
+                  <AssetTile
+                    size="xs"
+                    // Catalogue-only assets aren't in the registry: a plain letter tile until the logo loads.
+                    asset={findAsset(a.assetId) ?? { id: a.assetId, name: a.assetName ?? a.assetId, tile: { bg: "#101814", fg: "#FFFFFF", mark: (a.assetName ?? a.assetId).slice(0, 1).toUpperCase() } }}
+                  />
+                )}
+                {describe(a)}
+              </span>
               <button type="button" onClick={() => void al.remove(a.id)} aria-label={`Delete alert: ${describe(a)}`} className="min-h-9 px-2 text-down">
                 Delete
               </button>

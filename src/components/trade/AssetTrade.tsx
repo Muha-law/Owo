@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Asset } from "@/lib/assets/registry";
+import { AssetTile } from "@/components/asset/AssetTile";
 import { getJson } from "@/lib/getJson";
 import { useSession } from "@/components/auth/session";
 import { useIsDesktop } from "@/components/ui/useIsDesktop";
@@ -47,7 +48,8 @@ function TradePanel({ asset, canBuy }: { asset: Asset; canBuy: boolean }) {
   return (
     <section aria-label={`Trade ${asset.name}`} className="rounded-card border border-line bg-surface p-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-[15px] font-semibold tracking-[-0.015em]">
+        <h2 className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.015em]">
+          <AssetTile asset={asset} size="xs" />
           {current === "buy" ? "Buy" : "Sell"} {asset.name}
         </h2>
         {held && canBuy && (

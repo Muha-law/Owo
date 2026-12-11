@@ -9,6 +9,7 @@ import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
 import { useEarnSummary } from "@/components/earn/useEarn";
 import { firstBuys, useActivity } from "@/components/home/useActivity";
 import { usePortfolio } from "@/components/home/usePortfolio";
+import { AssetTile } from "@/components/asset/AssetTile";
 import { devViewAddress } from "@/lib/dev/viewAddress";
 import { formatNgn, formatPct, formatUsd } from "@/lib/format";
 import { getJson } from "@/lib/getJson";
@@ -95,7 +96,7 @@ function useRecap(address: string | null) {
       };
     }),
   });
-  return { recap, failed: false };
+  return { recap, failed: false, driverAsset: portfolio.holdings!.find((h) => h.asset.id === recap.driver?.id)?.asset ?? null };
 }
 
 function Slide({ eyebrow, title, children }: { eyebrow: string; title: React.ReactNode; children?: React.ReactNode }) {
@@ -116,7 +117,7 @@ export function WeeklyView() {
   const viewAddress = devViewAddress(useSearchParams().get("viewAddress"));
   const holding = useAuthRedirect(viewAddress);
   const address = holding ? null : (viewAddress ?? session.address);
-  const { recap: r, failed } = useRecap(address);
+  const { recap: r, failed, driverAsset } = useRecap(address);
 
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -174,6 +175,11 @@ export function WeeklyView() {
               <p>What your portfolio as it is today ({formatUsd(r.valueUsd)}) did over this period. It&apos;s based on what you hold now, not a return on past trades.</p>
               {r.driver && (
                 <p>
+                  {driverAsset && (
+                    <span className="mr-1.5 inline-flex align-middle">
+                      <AssetTile asset={driverAsset} size="xs" />
+                    </span>
+                  )}
                   <strong className="text-white">{r.driver.name}</strong> moved it most: {formatPct(r.driver.pct, 1)} ({r.driver.usd >= 0 ? "+" : "−"}
                   {formatUsd(Math.abs(r.driver.usd))}).
                 </p>

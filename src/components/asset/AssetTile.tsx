@@ -6,6 +6,7 @@ import type { Asset } from "@/lib/assets/registry";
 
 // Sizes from Owo App.dc.html: sm 32px (holdings table, trade rail), row 36px (lists), md 36px (Explore), lg 44px (asset header).
 const SIZES = {
+  xs: { px: 24, className: "size-6 rounded-md text-[10px]" }, // headers and inline mentions (trade, Earn, alerts, recap)
   sm: { px: 32, className: "size-8 rounded-lg text-[11px]" },
   row: { px: 36, className: "size-9 rounded-[9px] text-[11px]" },
   md: { px: 36, className: "size-9 rounded-[9px] text-[11px]" },
@@ -19,10 +20,14 @@ const loadImages = () =>
   (imagesPromise ??= fetch("/api/assets/images")
     .then((r) => (r.ok ? r.json() : { images: {} }))
     .then((j: { images?: Record<string, string> }) => j.images ?? {})
-    .catch((): Record<string, string> => ({})));
+    .catch((): Record<string, string> => ({}))
+    .then((images) => {
+      if (!Object.keys(images).length) imagesPromise = null; // nothing came back: tiles mounted later ask again
+      return images;
+    }));
 
 /** CoinGecko's logo for the asset; the coloured letter tile while it loads, or if it's missing or fails. */
-export function AssetTile({ asset, size = "md" }: { asset: Pick<Asset, "id" | "name" | "tile">; size?: keyof typeof SIZES }) {
+export function AssetTile({ asset, size = "md" }: { asset: Pick<Asset, "id" | "name" | "tile"> & { ticker?: string }; size?: keyof typeof SIZES }) {
   const { px, className } = SIZES[size];
   const [src, setSrc] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -40,15 +45,14 @@ export function AssetTile({ asset, size = "md" }: { asset: Pick<Asset, "id" | "n
   // removed then rather than left behind).
   return (
     <span
-      aria-hidden="true"
       className={`relative flex shrink-0 items-center justify-center overflow-hidden font-display font-semibold ${className}`}
       style={loaded ? undefined : { backgroundColor: asset.tile.bg, color: asset.tile.fg }}
     >
-      {!loaded && asset.tile.mark}
+      {!loaded && <span aria-hidden="true">{asset.tile.mark}</span>}
       {showImage && (
         <Image
           src={src}
-          alt=""
+          alt={`${asset.name}${asset.ticker ? ` (${asset.ticker})` : ""} logo`}
           width={px}
           height={px}
           onLoad={() => setLoaded(true)}

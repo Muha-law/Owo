@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { Asset } from "@/lib/assets/registry";
+import { AssetTile } from "@/components/asset/AssetTile";
 import { devViewAddress } from "@/lib/dev/viewAddress";
 import type { TradeSide } from "@/lib/trade/quote";
 import { AuthHold } from "@/components/auth/AuthHold";
@@ -44,6 +45,7 @@ export function TradeScreen({ asset, side }: { asset: Asset; side: TradeSide }) 
             <path d="M15 6l-6 6 6 6" />
           </svg>
         </Link>
+        <AssetTile asset={asset} size="sm" />
         <h1 className="text-lg font-semibold tracking-[-0.02em]">
           {side === "buy" ? "Buy" : "Sell"} {asset.name}
         </h1>
