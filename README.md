@@ -31,7 +31,7 @@ Everything is real: mainnet, live CoinGecko data, real swaps and on-chain histor
 | Activity | <img src="docs/screenshots/activity-390-top.png" width="220"> | <img src="docs/screenshots/activity-1440-top.png" width="520"> |
 
 The screenshots show a real mainnet wallet in the development-only read-only view, which is why the Buy screen notes
-that signing is off. The Activity entries are real $0.50 buys and sells. The success screens are from real
+that signing is off. The Activity entries are real small buys and sells. The success screens are from real
 trades on that wallet, signed with its Privy embedded wallet, and predate the current design.
 
 ## How we use CoinGecko
