@@ -22,6 +22,21 @@ export function percentOf(raw: bigint, percent: number): bigint {
   return (raw * BigInt(percent)) / BigInt(100);
 }
 
+/** Within this share of the whole holding, a typed sell amount sells everything, so no dust is left behind. */
+export const SELL_ALL_TOLERANCE = 0.01;
+
+/**
+ * A typed sell amount in dollars → raw token units, in proportion to the holding (so Token-2022 multipliers need no
+ * special case), never more than held. `usd` is what to check and show: the whole holding when it snaps to sell all.
+ * Over the holding by more than the tolerance it stays as typed, so amountProblem says "You have $X available".
+ */
+export function sellRawForUsd(heldRaw: bigint, heldUsd: number, usd: number): { raw: bigint; usd: number; all: boolean } {
+  if (!(usd > 0) || !(heldUsd > 0) || heldRaw <= BigInt(0)) return { raw: BigInt(0), usd, all: false };
+  if (usd > heldUsd * (1 + SELL_ALL_TOLERANCE)) return { raw: heldRaw, usd, all: false };
+  if (usd >= heldUsd * (1 - SELL_ALL_TOLERANCE)) return { raw: heldRaw, usd: heldUsd, all: true };
+  return { raw: (heldRaw * BigInt(Math.floor((usd / heldUsd) * 1e6))) / BigInt(1_000_000), usd, all: false };
+}
+
 /**
  * Plain-words problem with the amount, or null when it's fine. `availableUsd` null means not loaded yet.
  * `sellAll` skips the minimum: a $0.50 buy is worth a little less after fees, and must still be sellable.

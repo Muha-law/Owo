@@ -6,7 +6,7 @@ import type { Asset } from "@/lib/assets/registry";
 import type { FairPrice } from "@/lib/fairprice/service";
 import { getJson } from "@/lib/getJson";
 import { pollWhileVisible } from "@/lib/poll";
-import { amountProblem, builtSolCost, estimateSolCost, percentOf, solProblem, toRaw, type SolCost } from "@/lib/trade/amounts";
+import { amountProblem, builtSolCost, estimateSolCost, percentOf, sellRawForUsd, solProblem, toRaw, type SolCost } from "@/lib/trade/amounts";
 import { DEFAULT_SLIPPAGE_BPS, LAMPORTS, ORDER_MAX_AGE_MS, QUOTE_REFRESH_MS, SAFE_SOL_LAMPORTS, USDC_DECIMALS, type SlippageBps } from "@/lib/trade/config";
 import { fromBase64, toBase64 } from "@/lib/trade/encoding";
 import { isUserRejection, type TradeErrorKind } from "@/lib/trade/errors";
@@ -34,7 +34,13 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
   const session = useSession();
   const buy = side === "buy";
   const [amount, setAmount] = useState("5"); // dollars, when buying
-  const [percent, setPercent] = useState(100); // of the holding, when selling; small holdings can only be sold whole
+  const [percent, setPercentState] = useState(100); // of the holding, when selling; small holdings can only be sold whole
+  const [sellUsd, setSellUsdState] = useState<string | null>(null); // a typed dollar amount to sell; null: the % chip is used
+  const setPercent = (p: number) => {
+    setSellUsdState(null);
+    setPercentState(p);
+  };
+  const setSellUsd = (v: string) => setSellUsdState(v.replace(/[^\d.]/g, "").replace(/(\..*)\./g, "$1"));
   const [slippageBps, setSlippageBps] = useState<SlippageBps>(DEFAULT_SLIPPAGE_BPS);
 
   // Wallet: on load, on focus, and after every trade.
@@ -80,12 +86,16 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
   // What's being spent, in raw units, and its rough dollar value for the checks.
   const heldShares = w?.balances[asset.id] ?? 0;
   const heldRaw = BigInt(w?.raw[asset.id] ?? "0");
-  const raw = buy ? toRaw(amount, USDC_DECIMALS) : percentOf(heldRaw, percent);
-  const estimateUsd = buy ? Number(amount) : priceUsd === null ? NaN : heldShares * (percent / 100) * priceUsd;
-  const availableUsd = !w ? null : buy ? (w.balances.usdc ?? 0) : priceUsd === null ? null : heldShares * priceUsd;
-  const sellAll = !buy && percent === 100;
+  const heldUsd = priceUsd === null ? null : heldShares * priceUsd;
+  // A typed sell amount is converted at CoinGecko's price; the quote then shows the exact shares and dollars.
+  const custom = !buy && sellUsd !== null;
+  const typed = custom && w && heldUsd !== null ? sellRawForUsd(heldRaw, heldUsd, Number(sellUsd)) : null;
+  const raw = buy ? toRaw(amount, USDC_DECIMALS) : custom ? (typed?.raw ?? null) : percentOf(heldRaw, percent);
+  const estimateUsd = buy ? Number(amount) : custom ? (typed?.usd ?? NaN) : heldUsd === null ? NaN : heldUsd * (percent / 100);
+  const availableUsd = !w ? null : buy ? (w.balances.usdc ?? 0) : heldUsd;
+  const sellAll = !buy && (custom ? !!typed?.all : percent === 100);
   // Nothing typed, or nothing held to sell: a neutral state (disabled button), not an error to show in red.
-  const empty = buy ? !(Number(amount) > 0) : !!w && heldRaw === BigInt(0);
+  const empty = buy ? !(Number(amount) > 0) : (!!w && heldRaw === BigInt(0)) || (custom && !(Number(sellUsd) > 0));
   const problem = amountProblem(estimateUsd, availableUsd, sellAll);
   const rawKey = raw && raw > BigInt(0) ? raw.toString() : null;
 
@@ -226,7 +236,7 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
     // After a trade the old amount no longer fits the new balance: start again quietly.
     if (result?.status === "success") {
       if (buy) setAmount("");
-      else setPercent(100);
+      else setPercent(100); // also clears a typed amount
     }
     setStage("edit");
     setOrder(null);
@@ -238,6 +248,12 @@ export function useTrade(asset: Asset, side: TradeSide, address: string | null, 
     setAmount,
     percent,
     setPercent,
+    sellUsd,
+    setSellUsd,
+    custom,
+    sellAll,
+    // Shares a sell would spend: the quote's when it's in, else in proportion to the holding.
+    sellShares: buy || !Number.isFinite(estimateUsd) || !heldUsd ? null : sellAll ? heldShares : (heldShares * Math.min(estimateUsd, heldUsd)) / heldUsd,
     slippageBps,
     setSlippageBps,
     wallet: w,
