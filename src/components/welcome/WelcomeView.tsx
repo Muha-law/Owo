@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Sheet } from "@/components/ui/Sheet";
 import { useSession } from "@/components/auth/session";
 import { useAuthRedirect } from "@/components/auth/useAuthRedirect";
 import { Logo } from "@/components/brand/Logo";
@@ -126,6 +127,56 @@ function useIntro(root: React.RefObject<HTMLElement | null>) {
   }, [root]);
 }
 
+/** Steps, Why owó, Also in owó and the closing call: inline on desktop, in the "How owó works" sheet on phones. */
+function More({ sheet, payday, onGetStarted }: { sheet: boolean; payday: boolean; onGetStarted: () => void }) {
+  const why = sheet ? "why-sheet" : "why";
+  return (
+    <>
+      {/* Only the inline copy carries the data-* hooks the intro animation looks for. */}
+      <ol data-rise={sheet ? undefined : ""} className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-5">
+        {STEPS.map((step, i) => (
+          <li key={step.title} className="flex flex-col gap-1.5">
+            <span aria-hidden="true" className="relative mb-3 block h-0.5 overflow-hidden rounded-[2px] bg-line-strong">
+              {!sheet && <span data-step-fill="" className="absolute inset-0 origin-left bg-brand [transform:scaleX(0)]" />}
+            </span>
+            <span className="font-mono text-[11px] text-brand">{String(i + 1).padStart(2, "0")}</span>
+            <span data-step-title={sheet ? undefined : ""} className="text-[15px] font-semibold tracking-[-0.015em] transition-colors duration-300">
+              {step.title}
+            </span>
+            <span className="text-[13px] leading-normal text-pretty text-muted">{step.body}</span>
+          </li>
+        ))}
+      </ol>
+
+      <section aria-labelledby={why} className="flex flex-col gap-6">
+        <h2 id={why} className="font-mono text-xs tracking-[0.08em] text-brand">
+          Why owó
+        </h2>
+        <ul className="grid grid-cols-2 gap-x-5 gap-y-8">
+          {WHY.map((card) => (
+            <li key={card.title} className="flex flex-col gap-1.5 last:odd:col-span-2">
+              <span aria-hidden="true" className="mb-3 block h-0.5 rounded-[2px] bg-line-strong" />
+              <span className="text-[15px] font-semibold tracking-[-0.015em]">{card.title}</span>
+              <span className="text-[13px] leading-normal text-pretty text-muted">{card.body}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="text-[13px] leading-normal text-pretty text-muted">
+          <span className="font-semibold text-ink-2">Also in owó:</span> {ALSO.filter((x) => x !== PAY_LINK || payday).join(" · ")}
+        </p>
+      </section>
+
+      <section className={`flex flex-col items-center gap-5 text-center ${sheet ? "" : "py-8"}`}>
+        <h2 className="text-[32px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance">Start small. Hold it yourself.</h2>
+        <button type="button" onClick={onGetStarted} className={`${BUTTON} max-w-[380px] bg-ink text-surface hover:bg-brand`}>
+          Get started
+        </button>
+        <p className="text-[13px] text-muted">Built on Solana · Swaps by Jupiter</p>
+      </section>
+    </>
+  );
+}
+
 const BUTTON = "flex h-[52px] w-full items-center justify-center gap-2.5 rounded-button text-[15px] font-semibold tracking-[-0.01em] transition-[background-color,border-color,transform] active:scale-[.99] disabled:opacity-60";
 
 export function WelcomeView() {
@@ -142,6 +193,7 @@ export function WelcomeView() {
   };
   const { live, flash } = useLivePrices();
   const flags = useFlags();
+  const [more, setMore] = useState(false);
 
   return (
     <main ref={root} className="grid min-h-dvh grid-cols-[repeat(auto-fit,minmax(min(100%,480px),1fr))] bg-bg">
@@ -161,7 +213,7 @@ export function WelcomeView() {
         </div>
       </div>
 
-      <div className="relative isolate flex flex-col gap-16 overflow-hidden px-[clamp(24px,5vw,72px)] pt-8 pb-[calc(1.75rem+env(safe-area-inset-bottom))]">
+      <div className="relative isolate flex flex-col gap-16 overflow-hidden px-[clamp(24px,5vw,72px)] pt-8 short:pt-4 pb-[calc(1.75rem+env(safe-area-inset-bottom))]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10"
@@ -173,19 +225,19 @@ export function WelcomeView() {
           }}
         />
         <LeftGlow />
-        {/* Hero and steps fill the first screen (its height minus this column's padding). */}
-        <div className="flex min-h-[calc(100dvh-3.75rem-env(safe-area-inset-bottom))] flex-col gap-10">
+        {/* Sized to content, so the steps follow the hero directly; on phones it fits one screen (checked at 360x640). */}
+        <div className="flex flex-col gap-6 short:gap-3 md:gap-10">
           <div data-rise="" className="flex items-center justify-between gap-6">
             <Logo size={26} knockout="#F4F4EF" />
             <Tape live={live} />
           </div>
 
-          <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col items-center justify-center gap-[22px] text-center">
+          <div className="mx-auto flex w-full max-w-[560px] flex-col items-center gap-4 text-center short:gap-2.5 md:gap-[22px]">
             <span data-rise="" className="font-mono text-xs tracking-[0.08em] text-brand uppercase">
               Your wallet, your tokens
             </span>
             {/* 42px: the largest size that keeps each sentence on one line in the 560px column. */}
-            <h1 aria-label={HEADLINE.join(" ")} className="text-[42px] leading-[1.08] font-semibold tracking-[-0.045em]">
+            <h1 aria-label={HEADLINE.join(" ")} className="text-[34px] leading-[1.08] font-semibold tracking-[-0.045em] short:text-[30px] md:text-[42px]">
               {HEADLINE.map((line, i) => (
                 <span key={line} aria-hidden="true" className={`flex flex-wrap justify-center gap-x-[0.24em] ${i ? "font-bold text-brand" : ""}`}>
                   {line.split(" ").map((w) => (
@@ -199,17 +251,17 @@ export function WelcomeView() {
                 </span>
               ))}
             </h1>
-            <p data-rise="" className="max-w-[440px] text-lg leading-[1.55] text-pretty text-ink-2">
+            <p data-rise="" className="max-w-[440px] text-base leading-[1.5] text-pretty text-ink-2 short:text-[15px] short:leading-[1.4] md:text-lg md:leading-[1.55]">
               Buy tokens that track Apple, Nvidia, the S&amp;P 500 and gold, from about $1, using USDC. Your holdings show in naira, and everything sits in
               your own Solana wallet.
             </p>
-            <div data-rise="" className="flex w-full max-w-[380px] flex-col items-stretch gap-2.5 pt-2.5">
+            <div data-rise="" className="flex w-full max-w-[380px] flex-col items-stretch gap-2.5 pt-2.5 short:gap-2 short:pt-1">
               <button
                 ref={login}
                 type="button"
                 onClick={session.loginWithEmail}
                 disabled={disabled}
-                className={`${BUTTON} relative overflow-hidden bg-ink text-surface hover:bg-brand`}
+                className={`${BUTTON} short:h-11 relative overflow-hidden bg-ink text-surface hover:bg-brand`}
               >
                 <span className="relative">Continue with email</span>
                 <span data-shimmer="" aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-2/5 [transform:translateX(-120%)] bg-[linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent)]" />
@@ -219,19 +271,25 @@ export function WelcomeView() {
                 onClick={session.loginWithGoogle}
                 disabled={disabled}
                 // Google's light theme: white fill, 1px #747775 border, #1F1F1F text, G then 10px then text.
-                className={`${BUTTON} border border-[#747775] bg-white px-3 text-[#1F1F1F] hover:border-ink`}
+                className={`${BUTTON} short:h-11 border border-[#747775] bg-white px-3 text-[#1F1F1F] hover:border-ink`}
               >
                 <GoogleG />
                 Continue with Google
               </button>
-              <button
-                type="button"
-                onClick={session.connectWallet}
-                disabled={disabled}
-                className="min-h-11 pt-1 text-sm font-semibold text-brand underline-offset-[3px] hover:underline disabled:opacity-60"
-              >
-                I already have a Solana wallet
-              </button>
+              {/* One row on phones, to keep the first screen short. */}
+              <div className="flex flex-wrap items-center justify-center gap-x-5 short:gap-x-3">
+                <button
+                  type="button"
+                  onClick={session.connectWallet}
+                  disabled={disabled}
+                  className="min-h-11 text-sm font-semibold text-brand short:text-[13px] underline-offset-[3px] hover:underline disabled:opacity-60"
+                >
+                  I already have a Solana wallet
+                </button>
+                <button type="button" onClick={() => setMore(true)} className="min-h-11 text-sm font-medium text-ink-2 underline underline-offset-[3px] short:text-[13px] md:hidden">
+                  How owó works
+                </button>
+              </div>
               {!session.configured && (
                 <p role="status" className="text-sm text-down">
                   Login isn&apos;t set up yet.
@@ -241,47 +299,24 @@ export function WelcomeView() {
             </div>
           </div>
 
-          <ol data-rise="" className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-5">
-            {STEPS.map((step, i) => (
-              <li key={step.title} className="flex flex-col gap-1.5">
-                <span aria-hidden="true" className="relative mb-3 block h-0.5 overflow-hidden rounded-[2px] bg-line-strong">
-                  <span data-step-fill="" className="absolute inset-0 origin-left bg-brand [transform:scaleX(0)]" />
-                </span>
-                <span className="font-mono text-[11px] text-brand">{String(i + 1).padStart(2, "0")}</span>
-                <span data-step-title="" className="text-[15px] font-semibold tracking-[-0.015em] transition-colors duration-300">
-                  {step.title}
-                </span>
-                <span className="text-[13px] leading-normal text-pretty text-muted">{step.body}</span>
-              </li>
-            ))}
-          </ol>
         </div>
 
-        <section aria-labelledby="why" className="flex flex-col gap-6">
-          <h2 id="why" className="font-mono text-xs tracking-[0.08em] text-brand">
-            Why owó
-          </h2>
-          <ul className="grid grid-cols-2 gap-x-5 gap-y-8">
-            {WHY.map((card) => (
-              <li key={card.title} className="flex flex-col gap-1.5 last:odd:col-span-2">
-                <span aria-hidden="true" className="mb-3 block h-0.5 rounded-[2px] bg-line-strong" />
-                <span className="text-[15px] font-semibold tracking-[-0.015em]">{card.title}</span>
-                <span className="text-[13px] leading-normal text-pretty text-muted">{card.body}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-[13px] leading-normal text-pretty text-muted">
-            <span className="font-semibold text-ink-2">Also in owó:</span> {ALSO.filter((x) => x !== PAY_LINK || flags?.payday_enabled).join(" · ")}
-          </p>
-        </section>
-
-        <section className="flex flex-col items-center gap-5 py-8 text-center">
-          <h2 className="text-[32px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance">Start small. Hold it yourself.</h2>
-          <button type="button" onClick={goToLogin} className={`${BUTTON} max-w-[380px] bg-ink text-surface hover:bg-brand`}>
-            Get started
-          </button>
-          <p className="text-[13px] text-muted">Built on Solana · Swaps by Jupiter</p>
-        </section>
+        {/* Phones get this in the "How owó works" sheet, so the first screen is only the hero. */}
+        <div className="flex flex-col gap-16 max-md:hidden">
+          <More sheet={false} payday={!!flags?.payday_enabled} onGetStarted={goToLogin} />
+        </div>
+        <Sheet title="How owó works" open={more} onClose={() => setMore(false)}>
+          <div className="mt-5 flex flex-col gap-10">
+            <More
+              sheet
+              payday={!!flags?.payday_enabled}
+              onGetStarted={() => {
+                setMore(false);
+                setTimeout(goToLogin, 0); // after the dialog has closed and given focus back
+              }}
+            />
+          </div>
+        </Sheet>
         <PriceAttribution />
       </div>
 
